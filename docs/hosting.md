@@ -32,19 +32,45 @@ err = producer.Validate(batch)
 | `ForKnowledge(ctx, query)` | Marks the reads made with that context for `evidence.knowledge`; `Hooks.Rerank` must score them or they fall back to tool results |
 | Ids | `call_<n>`, `read_<n>`, `prompt_<n>` per method; `Options.ID` substitutes the host's ids |
 | Transport errors | A `tools/call` or `resources/read` that fails without a JSON-RPC error is reported as suppressed with `why: rpc_error` and code 0 |
+| `Options.Producer.TokenBudgets` | Per tool name, the `token_budget` of that tool's item. With a shorter variant from `Hooks.Variants` the assembler takes the variant within the cap; without one it omits the item as `over_budget`. For a log or list tool, set both |
 
 ### The SDK's cache
 
 go-sdk v1.9.1 caches `tools/list`, `resources/list` and `resources/read` results whose `ttlMs` is positive (SEP-2549) and serves repeats from the cache without sending them, so a served request never reaches the middleware. Two consequences:
 
 - A repeated `tools/list` within `ttlMs` is the cached list. The snapshot behind `Proposals()` is the same list, so nothing is lost. `tools/list_changed` empties the SDK cache and marks the snapshot stale; the next `ListTools` is sent and refreshes it.
-- A repeated `resources/read` within `ttlMs` is the cached result and the binding does not see it. The binding therefore keeps the items of every read with a positive `ttlMs`, with their original `freshness` and `expires`, and puts them in every `Batch()` until they expire, the server sends `resources/updated` for the URI, or the host reads the URI again. A host that wants each read's items once sets `Options.DropCachedReads`.
+- A repeated `resources/read` within `ttlMs` is the cached result and the binding does not see it. The binding therefore keeps the items of every read with a positive `ttlMs`, with their original `freshness` and `expires`, and puts them in every `Batch()` until they expire, the server sends `resources/updated` for the URI, or the host reads the URI again. The first `Batch()` after such a read's `ttlMs` has elapsed lists its items in `excluded` with reason `expired` and stage `producer`, as `guides/mcp.md` asks for a cached read reused in a later snapshot; later batches omit them. A read made in the current model call is a candidate whatever its `expires`, and the assembler excludes it itself when it has expired. A host that wants each read's items once sets `Options.DropCachedReads`.
 
 `resources/updated` is sent only for URIs the session subscribed to (`session.Subscribe`); a server without `SubscribeHandler` refuses the subscription. The SDK's `Subscribe` returns before the server has registered the listen, so an update sent at once can be missed.
 
 ### Stateless servers
 
 `openshift-mcp-server` with `stateless = true` holds no session and sends no notifications. The binding then learns of a changed tool list only from `ttlMs`; a host lists tools at the start of each session and proposes from that list.
+
+## The round trip
+
+`examples/host` is a complete host for one model call: `go run ./examples/host` runs it against the in-process test server, `-url` or `-cmd` against another server, with `-allow`, `-call` and `-args` naming the tools and the call. It freezes four batches, each under the identity the host authenticated:
+
+| Batch | Producer | Items |
+| :-- | :-- | :-- |
+| `policy-registry` (`policy`) | The host | One `governance.instructions` item, `trust: verified` |
+| `capability-policy` (`capability_policy`) | `capability/allowlist` | One `governance.capabilities` item per admitted tool; the snapshot's `capabilities` is the stub's `Grant` |
+| The MCP producer (`mcp`) | `binding.Batch()` | The call's items as the producer emitted them, `producer: { id, kind: "mcp" }` added by the host |
+| `conversation` (`interaction`) | The host | One `interaction.query` item |
+
+The route policy is the `odh-agent-loop` draft in `mapping.md`, which lists the MCP producer for `evidence.tool_results` and `evidence.knowledge` with `supersede: source`, `max_age_seconds: 3600`, `required_scope: ["user"]` and `max_per_source: 3`; the profile is the specification's `tool-agent` placement. The host's hooks give one-object tools a `k8s:<cluster>/<apiVersion>/<kind>/<namespace>/<name>` source, every long body a 200-character head variant, and the log and list tools a `token_budget`.
+
+`assembler.Assemble` takes the snapshot bytes and returns the payload and the trace, or a refusal and the trace, or `*assembler.SnapshotRejectedError` for a snapshot it will not assemble. The host's tests show what the assembler does with this producer's batches:
+
+| Check | How the test produces it | Trace |
+| :-- | :-- | :-- |
+| Producer rows precede assembler rows | A read from an earlier model call, kept past its `ttlMs`, and two identical calls | `producer:expired` then `assembler:superseded` |
+| `producer_slot_not_allowed` | The route lists the producer for `evidence.knowledge` only; a tool result arrives | The item is excluded |
+| `untrusted_content_unmarked` | The assembler fills an absent `injection_risk` with the slot default, so a `Context.Verified` batch is admitted as untrusted content. The test sets `injection_risk: "none"` on the item, which the producer never writes | Excluded without `verified: true` on the route's listing; admitted with it |
+| `tier_upgrade_not_allowed` | The test sets `tier: "protected"` on the item, which the producer never writes | The item is excluded |
+| Snapshot rejected | The MCP batch is listed twice | `SnapshotRejectedError`: the producer heads two batches |
+| `superseded` | Two `resources_get` of one object share a source; two pages of `pods_table` do not | One row, `superseded_by` the later call; none for the pages |
+| `token_budget` | `long_log` with a budget of 60 tokens and a head variant, then a budget of 20 | A `compressed` row with the head variant, then `over_budget` |
 
 ## Result shapes: `openshift-mcp-server`
 

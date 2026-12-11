@@ -2,7 +2,7 @@
 
 mcp-producer-go is a Go library that turns the results a Model Context Protocol (MCP) client receives into Context Window Architecture (CWA) producer batches, for applications that assemble model context with a CWA assembler.
 
-Status: candidate reference implementation. The mapper, tool-definition proposals, the allow-list stub policy, a fixture corpus of 30 cases with its runner and the go-sdk binding are in place with their tests; the example host and the assembler round trip follow.
+Status: candidate reference implementation. The mapper, tool-definition proposals, the allow-list stub policy, a fixture corpus of 31 cases with its runner, the go-sdk binding and an example host that freezes a snapshot and runs `assembler-go` on it are in place with their tests; the `MCPServer` discovery package for Open Data Hub follows.
 
 ## How an application uses it
 
@@ -72,6 +72,17 @@ go run ./cmd/mcp-producer probe -url http://localhost:3001/mcp -record conforman
 
 `probe` connects over Streamable HTTP (`-url`), stdio (`-cmd`) or to the in-process test server (`-testserver`), prints one result and with `-record` appends it to a case's `input.json`. `conformance/testserver` is a go-sdk server that returns the shapes the reference server never emits: embedded resources, resource links, annotated blocks, image and audio, a Status-style error with `structuredContent`, a paged table, cache hints on reads and a prompt with an embedded resource.
 
+## The example host
+
+`examples/host` is the application around the producer, written against the in-process test server: it connects, lists the tools, lets the allow-list stub decide which the model may call, makes one call, freezes a snapshot with the batch under `producer: { id, kind: "mcp" }` and runs `assembler-go` on it. It prints the rendered payload and the trace rows.
+
+```sh
+go run ./examples/host
+go run ./examples/host -url http://localhost:3001/mcp -allow get-structured-content -call get-structured-content -args '{"location":"Chicago"}'
+```
+
+The route policy is the `odh-agent-loop` draft and the profile the specification's `tool-agent` placement. The host's tests run the round trip and show, through the assembler, what each of its checks does to this producer's batches: producer rows ahead of assembler rows in the trace, `producer_slot_not_allowed`, `untrusted_content_unmarked`, `tier_upgrade_not_allowed`, a rejected snapshot when one producer heads two batches, `superseded` for two reads of one object under `supersede: source` and none for two pages of one list, and a `token_budget` that takes the head variant and then `over_budget`. `docs/hosting.md` describes the round trip.
+
 ## The embedded contract
 
 `internal/contract/` embeds the item, batch and route-policy schemas, the exclusion and refusal codes and the slot defaults from the specification repository, pinned by commit and SHA-256 in `internal/contract/cwa.lock.json`. The package's tests hold the embedded files to the lock. To move to a newer specification commit, with a checkout of [contextwindowarchitecture/contextwindowarchitecture](https://github.com/contextwindowarchitecture/contextwindowarchitecture) beside this repository:
@@ -86,7 +97,7 @@ Commit the refreshed files and the lock together.
 
 - `docs/decisions.md`: the defaults this library takes where `guides/mcp.md` leaves a choice open, and the item-field defaults it carries from the guide.
 - `docs/fixtures.md`: the fixture file layout, the built-in hooks a case may name, and how to regenerate expectations.
-- `docs/hosting.md`: binding to the Go SDK, the SDK's cache, and the result shapes of `openshift-mcp-server` and `server-everything`.
+- `docs/hosting.md`: binding to the Go SDK, the SDK's cache, the round trip through `assembler-go`, and the result shapes of `openshift-mcp-server` and `server-everything`.
 - `guides/mcp.md` and `guides/producers.md` in the specification repository: the rules this library implements.
 
 ## License

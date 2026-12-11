@@ -3,6 +3,7 @@ module github.com/contextwindowarchitecture/mcp-producer-go
 go 1.26
 
 require (
+	github.com/contextwindowarchitecture/assembler-go v0.0.0-20261022073530-68fbb25ddc93
 	github.com/dlclark/regexp2 v1.11.0
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
