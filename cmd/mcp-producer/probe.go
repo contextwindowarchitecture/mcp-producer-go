@@ -1,9 +1,233 @@
 package main
 
-import "errors"
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"os"
+	"os/exec"
+	"strings"
+	"time"
 
-// runProbe connects to a live MCP server and records responses. It arrives
-// with the go-sdk client in the next change.
+	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"github.com/contextwindowarchitecture/mcp-producer-go/conformance/testserver"
+)
+
+// runProbe connects to a live MCP server, makes one request and prints its
+// JSON-RPC result. With -record it also appends the request and result to a
+// case's input.json, as docs/fixtures.md lays it out.
+//
+//	probe [-url URL | -cmd "command args" | -testserver] tools
+//	probe ... call <tool> [arguments JSON]
+//	probe ... read <uri>
+//	probe ... prompt <name> [arguments JSON]
+//	probe ... -record <input.json> -id <entry id> call ...
 func runProbe(args []string) error {
-	return errors.New("probe is not available yet")
+	fs := flag.NewFlagSet("probe", flag.ExitOnError)
+	url := fs.String("url", "", "a Streamable HTTP endpoint")
+	cmd := fs.String("cmd", "", "a command to run as a stdio server")
+	inProcess := fs.Bool("testserver", false, "use the in-process test server")
+	record := fs.String("record", "", "an input.json to append the request and result to")
+	id := fs.String("id", "", "the entry id to record under")
+	purpose := fs.String("purpose", "", "for a recorded read: tool_results or knowledge")
+	query := fs.String("query", "", "for a recorded knowledge read: the query")
+	timeout := fs.Duration("timeout", 30*time.Second, "request timeout")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	rest := fs.Args()
+	if len(rest) == 0 {
+		return errors.New("probe needs tools, call, read or prompt")
+	}
+	if *record != "" && *id == "" {
+		return errors.New("-record needs -id")
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), *timeout)
+	defer cancel()
+	client := mcp.NewClient(&mcp.Implementation{Name: "mcp-producer-probe", Version: "0.1.0"}, nil)
+	var session *mcp.ClientSession
+	var err error
+	switch {
+	case *inProcess:
+		session, err = testserver.Connect(ctx, client)
+	case *url != "":
+		session, err = client.Connect(ctx, &mcp.StreamableClientTransport{Endpoint: *url}, nil)
+	case *cmd != "":
+		parts := strings.Fields(*cmd)
+		session, err = client.Connect(ctx, &mcp.CommandTransport{Command: exec.Command(parts[0], parts[1:]...)}, nil)
+	default:
+		return errors.New("probe needs -url, -cmd or -testserver")
+	}
+	if err != nil {
+		return err
+	}
+	defer session.Close()
+
+	var result any
+	var rpcErr *jsonrpc.Error
+	var entry any
+	var list string
+	received := time.Now().UTC().Truncate(time.Second).Format(time.RFC3339)
+	switch rest[0] {
+	case "tools":
+		res, err := session.ListTools(ctx, nil)
+		if err != nil {
+			return err
+		}
+		result = res
+		list = "tools"
+		entry = res.Tools
+	case "call":
+		if len(rest) < 2 {
+			return errors.New("call needs a tool name")
+		}
+		var arguments json.RawMessage
+		if len(rest) > 2 {
+			arguments = json.RawMessage(rest[2])
+		}
+		res, err := session.CallTool(ctx, &mcp.CallToolParams{Name: rest[1], Arguments: arguments})
+		if err != nil {
+			if !errors.As(err, &rpcErr) {
+				return err
+			}
+		}
+		result = res
+		list = "calls"
+		entry = recordedCall(*id, rest[1], arguments, received, res, rpcErr)
+	case "read":
+		if len(rest) < 2 {
+			return errors.New("read needs a uri")
+		}
+		res, err := session.ReadResource(ctx, &mcp.ReadResourceParams{URI: rest[1]})
+		if err != nil {
+			if !errors.As(err, &rpcErr) {
+				return err
+			}
+		}
+		result = res
+		list = "reads"
+		entry = recordedRead(*id, rest[1], *purpose, *query, received, res, rpcErr)
+	case "prompt":
+		if len(rest) < 2 {
+			return errors.New("prompt needs a name")
+		}
+		arguments := map[string]string{}
+		if len(rest) > 2 {
+			if err := json.Unmarshal([]byte(rest[2]), &arguments); err != nil {
+				return err
+			}
+		}
+		res, err := session.GetPrompt(ctx, &mcp.GetPromptParams{Name: rest[1], Arguments: arguments})
+		if err != nil {
+			return err
+		}
+		result = res
+		list = "prompts"
+		entry = map[string]any{"id": *id, "name": rest[1], "received_at": received, "result": res}
+	default:
+		return fmt.Errorf("unknown request %q", rest[0])
+	}
+
+	out := map[string]any{"result": result}
+	if rpcErr != nil {
+		out = map[string]any{"error": map[string]any{"code": rpcErr.Code, "message": rpcErr.Message, "data": rpcErr.Data}}
+	}
+	pretty, err := json.MarshalIndent(out, "", "  ")
+	if err != nil {
+		return err
+	}
+	fmt.Println(string(pretty))
+	if *record == "" {
+		return nil
+	}
+	return appendRecord(*record, list, entry, session.InitializeResult().ServerInfo)
+}
+
+func rpcError(e *jsonrpc.Error) map[string]any {
+	m := map[string]any{"code": e.Code, "message": e.Message}
+	if len(e.Data) > 0 {
+		m["data"] = e.Data
+	}
+	return m
+}
+
+func recordedCall(id, tool string, arguments json.RawMessage, received string, res *mcp.CallToolResult, e *jsonrpc.Error) map[string]any {
+	m := map[string]any{"id": id, "tool": tool, "received_at": received}
+	if len(arguments) > 0 {
+		m["arguments"] = arguments
+	}
+	if e != nil {
+		m["error"] = rpcError(e)
+	} else {
+		m["result"] = res
+	}
+	return m
+}
+
+func recordedRead(id, uri, purpose, query, received string, res *mcp.ReadResourceResult, e *jsonrpc.Error) map[string]any {
+	m := map[string]any{"id": id, "uri": uri, "received_at": received}
+	if purpose != "" {
+		m["purpose"] = purpose
+	}
+	if query != "" {
+		m["query"] = query
+	}
+	if e != nil {
+		m["error"] = rpcError(e)
+	} else {
+		m["result"] = res
+	}
+	return m
+}
+
+// appendRecord adds entry to the named list of an input.json, creating the
+// file with an empty context when it does not exist, and notes the server in
+// recorded_from.
+func appendRecord(path, list string, entry any, server *mcp.Implementation) error {
+	doc := map[string]any{
+		"context": map[string]any{"producer_id": "", "scope": map[string]any{}, "verified": false, "received_at": ""},
+		"options": map[string]any{},
+		"calls":   []any{}, "reads": []any{}, "prompts": []any{},
+	}
+	if body, err := os.ReadFile(path); err == nil {
+		if err := json.Unmarshal(body, &doc); err != nil {
+			return fmt.Errorf("%s: %w", path, err)
+		}
+	}
+	if server != nil {
+		doc["recorded_from"] = map[string]any{"server": server.Name, "version": server.Version}
+	}
+	raw, err := json.Marshal(entry)
+	if err != nil {
+		return err
+	}
+	var generic any
+	if err := json.Unmarshal(raw, &generic); err != nil {
+		return err
+	}
+	if list == "tools" {
+		tools, _ := doc["tools"].(map[string]any)
+		if tools == nil {
+			tools = map[string]any{"allowlist": map[string]any{}, "request": map[string]any{}}
+		}
+		tools["list"] = generic
+		doc["tools"] = tools
+	} else {
+		items, _ := doc[list].([]any)
+		doc[list] = append(items, generic)
+	}
+	pretty, err := json.MarshalIndent(doc, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := os.WriteFile(path, append(pretty, '\n'), 0o644); err != nil {
+		return err
+	}
+	fmt.Fprintf(os.Stderr, "recorded %s into %s\n", list, path)
+	return nil
 }
