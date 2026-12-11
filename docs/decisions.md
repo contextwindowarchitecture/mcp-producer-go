@@ -12,7 +12,7 @@ Rows 1 to 7 are the open questions in `guides/mcp.md`; row 8 is one this library
 | 2 | `audience: ["user"]` content | Never a candidate. Reported in the `Report` struct returned beside the batch, not in `excluded`, because no exclusion code fits | `Report.Suppressed[]` with `why: audience_user` |
 | 3 | Images, audio, blobs | Never candidates. Reported as suppressed. Optional `Describer` hook returns text emitted with `lineage: extracted` or `generated` | `Report.Suppressed[]` with `why: non_text`; `Hooks.Describer` |
 | 4 | Prompts | The messages are not the producer's. `Mapper.ResourceItems(prompt)` emits the embedded resources in a `prompts/get` result as `evidence.tool_results` items with id `<prompt id>#<message index>.<block index>` and eligibility `"<producer id> prompt <name> embedded resource <uri>"`; text blocks are left to the application's interaction producer | `Mapper.ResourceItems` |
-| 5 | Pinning the capability grant | The stub policy stores the SHA-256 it approved per tool id and declines a definition whose hash changed, with `Declined{reason: hash_changed}` | `capability/allowlist` |
+| 5 | Pinning the capability grant | The stub policy carries the reviewed SHA-256 per tool id in its file; an entry without one is pinned at first sight. A definition whose hash differs is declined with `hash_changed`, and the grant names only admitted ids. `source_version` is `<allow-list version>+sha256:<hash>`, as the guide's worked example shows | `capability/allowlist`; `Policy.Pinned()` |
 | 6 | `_meta` hints | Ignored. No vendor keys are defined | `docs/decisions.md` |
 | 7 | Producer fixtures | Defined by this repository under `conformance/`, in the layout `docs/fixtures.md` describes; lifted unchanged into the spec repository's `conformance/producer/` once accepted | `conformance/` |
 | 8 | `isError` with `structuredContent` (not in `mcp.md`; found in `openshift-mcp-server`, which returns the error text plus `{ code, reason }` for a Kubernetes `Status` error) | Body is the text blocks, a blank line, then the canonical `structuredContent`; `lineage: extracted`. The `mcp.md` body rule would drop the text the model needs | `docs/decisions.md`; upstream issue |
@@ -49,4 +49,13 @@ Rows 1 to 7 are the open questions in `guides/mcp.md`; row 8 is one this library
 | Resource `blob` | No item; reported as suppressed with `why: non_text` unless `Hooks.DescribeResource` returns text | `Hooks.DescribeResource` |
 | Variants | None by default. `Hooks.Variants` returns bodies cached by content hash. Per-tool `NoVariants` for tools whose output must stay whole, such as a result that carries a token the next call must present | `Hooks.Variants`, `Options.NoVariants` |
 
-The library validates every batch it returns against the embedded `producer_batch.schema.json` in its tests, and offers `producer.Validate(batch)` to hosts.
+The library validates every batch it returns against the embedded `producer_batch.schema.json` in its tests, and offers `producer.Validate(batch)` to hosts. `Validate` also refuses any item outside `evidence.tool_results` and `evidence.knowledge`, the slots an mcp producer may send (R-15); `producer.ValidateJSON` checks the schema alone.
+
+## 3. Tool definitions
+
+| Field | Default | Hook |
+| :-- | :-- | :-- |
+| Proposal id | `tool:<producer id>/<tool name>` | none |
+| Proposal body | Canonical JSON of `name`, `description` and `inputSchema`; `outputSchema` only with `Options.IncludeOutputSchema`; `title`, `icons`, `annotations` and `_meta` dropped | `capability.Options.IncludeOutputSchema` |
+| Annotations | Passed beside the body in `Proposal.Annotations` for a policy that trusts the server; never in the body or the hash | none |
+| Policy result | `Admitted` items under the policy's identity, `Declined` with `not_listed`, `hash_changed` or `unknown_route`, and the snapshot `Grant` | `capability.Policy` |

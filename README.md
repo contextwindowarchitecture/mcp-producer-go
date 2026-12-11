@@ -2,7 +2,7 @@
 
 mcp-producer-go is a Go library that turns the results a Model Context Protocol (MCP) client receives into Context Window Architecture (CWA) producer batches, for applications that assemble model context with a CWA assembler.
 
-Status: candidate reference implementation. The mapper for `tools/call` and `resources/read` results and for the resources embedded in prompts is in place with its tests; capability proposals, the go-sdk middleware and the fixtures follow.
+Status: candidate reference implementation. The mapper for `tools/call` and `resources/read` results and for the resources embedded in prompts is in place with its tests, as are tool-definition proposals and the allow-list stub policy; the go-sdk middleware and the fixtures follow.
 
 ## How an application uses it
 
@@ -27,6 +27,8 @@ err = producer.Validate(batch)
 ```
 
 `MapResource` does the same for one `resources/read`, with `Read.Purpose` choosing between `evidence.tool_results` and `evidence.knowledge`, and `ResourceItems` emits the resources embedded in a `prompts/get` result. `Call.ID` is the host's id for the model's tool call and becomes the item's id; a read's or prompt's items take the host's id plus `#` and the entry index. `suppressed` lists content the mapper did not emit and why: user-only blocks, images and audio without a `Describer`, JSON-RPC errors, `input_required` results and results with no text. The application adds `producer: { id, kind: "mcp" }` when it freezes the snapshot.
+
+Tool definitions from `tools/list` never become items of this producer. Package `capability` turns each into a `Proposal`, the canonical definition the model would see with its hash, and the application's capability policy decides; package `capability/allowlist` is a stub policy for tests and examples that admits listed tools, pins the hash it reviewed and returns the snapshot's grant. `producer.Validate` refuses a batch that carries a `governance.capabilities` item, so a host cannot bypass the policy by accident.
 
 ## Prerequisites
 
