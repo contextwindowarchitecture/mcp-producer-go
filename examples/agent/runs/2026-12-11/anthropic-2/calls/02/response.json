@@ -1,0 +1,98 @@
+{
+  "text": "",
+  "tool_calls": [
+    {
+      "id": "toolu_01SeAmWhYhkKAyagXWbFRv5b",
+      "name": "directory_tree",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases"
+      }
+    },
+    {
+      "id": "toolu_01AqW2u8R6HZnQxxGRNRfkQk",
+      "name": "git_log",
+      "input": {
+        "max_count": 50,
+        "repo_path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go"
+      }
+    }
+  ],
+  "stop_reason": "tool_use",
+  "usage": {
+    "input": 376,
+    "output": 215,
+    "cache_read": 2855,
+    "cache_write": 0
+  },
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChvWv3wE12uxFrkNBLuXX",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQSpwUKEAgUGAI4AUIIdGhpbmtpbmcSDLC6OcXY9G/2I1Aq0xoMYWNo16C+/Vz6fsEYIjB5cUSwIfH+TaiCFyjqXE3twynvAo2mvSghJ0orhy5GPy+/PeRWX13JilW8+C8IFBAqxASnMiqlWjo+xZTKPPK0/IDw1NlYoKwM4qrSULTw2f3Ccf0kOXeLeKjpqZ1UB6FJ4BG0lpASI48JQSEk5IyP2RJi2Qh2jEXi6Znhzk9AYrjb+uTMwHjTX39XRm+L2XW/w/yFeRCCQ55yCc9GiqNyex452TItTQiQCWtSUwj4EARw/UQ36lvGc3NFRQ7b474mcw51IJR1MyMjQ9DBZHAZJ97O+xC0zYOHfNtkEjAscDD2a97Sm7+RelOuhN1JYHgRiOcYiN63fnXpzs0MzAoEdDzO6ncNj9rCCx03ze34sPj6FI+WvttR+QzSoZ5boOJ19fE6LXS2vXwKxTZdXBRHNYUG2HJ6iwGr/bV/+JwSjXD3amyE76j0dJkvkxFYoLw/In5lPDfO+WTPcR4FWuwMpFoXKEAIMhiqBH6qg+6Zzaq8Hbkegy5TnUP0aqymzwc0YpjJc/bmGn0W7PjpIXlWg9W7H9NvJA09noj3y6Id+BCLyyi1+NhL5tU3pCHELMfxo8Ta6NDaBgCg2PNlDO692n4Jvn0RuV4ROoiE78fam2HfLazqYRfMMdZhj84nAqiWt8wKQ9l+zTDUSADO0MhTjvCp497YLMqAB8jU4x77lXSliNCqoBOMMjLlK4Z95/98UZQ4z4utVp8xGenU51oiGhey46bzuFQmZ+o/8IsUoF61JqZBYtolRlFdp9H5Gm2Lk52xQvghXVOeo5gym0m9TDS/YnRi2F/VIjwnMBcw/jIAeouFSW58ZcXrgFWBdY1qWt2yH8vdGAE="
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01SeAmWhYhkKAyagXWbFRv5b",
+        "name": "directory_tree",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01AqW2u8R6HZnQxxGRNRfkQk",
+        "name": "git_log",
+        "input": {
+          "repo_path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go",
+          "max_count": 50
+        },
+        "caller": {
+          "type": "direct"
+        }
+      }
+    ],
+    "container": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 376,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 2855,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "iterations": [
+        {
+          "input_tokens": 376,
+          "output_tokens": 215,
+          "cache_read_input_tokens": 2855,
+          "cache_creation_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message",
+          "model": null
+        }
+      ],
+      "output_tokens": 215,
+      "output_tokens_details": {
+        "thinking_tokens": 20
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

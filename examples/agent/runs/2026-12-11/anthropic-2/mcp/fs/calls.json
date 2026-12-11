@@ -1,0 +1,792 @@
+[
+  {
+    "name": "list_allowed_directories",
+    "arguments": {},
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Allowed directories:\n/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go"
+        }
+      ],
+      "structuredContent": {
+        "content": "Allowed directories:\n/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "directory_tree",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "[\n  {\n    \"name\": \"call-audience-user\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-embedded-resource\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-image-described\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-image-suppressed\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-is-error\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-is-error-structured\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-jsonrpc-error\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-key-by-call\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-paged-list\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-redacted\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-resource-link-unread\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-structured-content\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-structured-list-items\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-text-blocks\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-token-budget\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-variants-head\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"prompt-embedded-resource\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"read-blob-suppressed\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"read-cache-scope-private\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"read-cache-scope-public\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"read-knowledge-no-rerank\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"read-knowledge-relevance\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"read-last-modified\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"read-multi-contents\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"read-ttl-expires\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"read-ttl-zero\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"scope-copied\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"source-cluster-prefix\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"tool-proposal-canonical\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"tool-proposal-hash-changed\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"verified-unmarked\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  }\n]"
+        }
+      ],
+      "structuredContent": {
+        "content": "[\n  {\n    \"name\": \"call-audience-user\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-embedded-resource\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-image-described\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-image-suppressed\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-is-error\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-is-error-structured\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-jsonrpc-error\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-key-by-call\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-paged-list\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-redacted\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-resource-link-unread\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-structured-content\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-structured-list-items\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-text-blocks\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-token-budget\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"call-variants-head\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"prompt-embedded-resource\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"read-blob-suppressed\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"read-cache-scope-private\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"read-cache-scope-public\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"read-knowledge-no-rerank\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"read-knowledge-relevance\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"read-last-modified\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"read-multi-contents\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"read-ttl-expires\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"read-ttl-zero\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"scope-copied\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"source-cluster-prefix\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"tool-proposal-canonical\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"tool-proposal-hash-changed\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  },\n  {\n    \"name\": \"verified-unmarked\",\n    \"type\": \"directory\",\n    \"children\": [\n      {\n        \"name\": \"case.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.batch.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"expected.report.json\",\n        \"type\": \"file\"\n      },\n      {\n        \"name\": \"input.json\",\n        \"type\": \"file\"\n      }\n    ]\n  }\n]"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-audience-user/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"call-audience-user\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"A block whose audience is only the user is for display, not for the model: it is suppressed with why audience_user; blocks for the assistant or for both stay in the body.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"call-audience-user\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"A block whose audience is only the user is for display, not for the model: it is suppressed with why audience_user; blocks for the assistant or for both stay in the body.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-embedded-resource/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"call-embedded-resource\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"Each embedded resource block becomes its own item with id \u003ccall id\u003e#\u003cblock index\u003e, source the resource uri, source_version the block's lastModified annotation else the text hash; a blob with no describer is suppressed as non_text; the call's text blocks form the call's own item.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"call-embedded-resource\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"Each embedded resource block becomes its own item with id \u003ccall id\u003e#\u003cblock index\u003e, source the resource uri, source_version the block's lastModified annotation else the text hash; a blob with no describer is suppressed as non_text; the call's text blocks form the call's own item.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-image-described/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"call-image-described\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"With a describer, an image block and a blob read become text with lineage extracted, so the model learns that a binary was returned and what kind.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"call-image-described\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"With a describer, an image block and a blob read become text with lineage extracted, so the model learns that a binary was returned and what kind.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-image-suppressed/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"call-image-suppressed\",\n  \"rules\": [\n    \"R-10\"\n  ],\n  \"description\": \"Image and audio blocks have no text and no describer here: each is suppressed with why non_text, and a result left with no text yields no item and is reported as empty_result.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"call-image-suppressed\",\n  \"rules\": [\n    \"R-10\"\n  ],\n  \"description\": \"Image and audio blocks have no text and no describer here: each is suppressed with why non_text, and a result left with no text yields no item and is reported as empty_result.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-is-error/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"call-is-error\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"A result with isError true is still evidence: one item with the error text as body, authority observation, so the model sees that the call failed.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"call-is-error\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"A result with isError true is still evidence: one item with the error text as body, authority observation, so the model sees that the call failed.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-is-error-structured/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"call-is-error-structured\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"An isError result that also carries structuredContent, as a Kubernetes Status error does, keeps both: the text, a blank line, then the canonical structuredContent, lineage extracted.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"call-is-error-structured\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"An isError result that also carries structuredContent, as a Kubernetes Status error does, keeps both: the text, a blank line, then the canonical structuredContent, lineage extracted.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-jsonrpc-error/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"call-jsonrpc-error\",\n  \"rules\": [\n    \"R-10\"\n  ],\n  \"description\": \"A JSON-RPC error on tools/call or resources/read is a transport failure, not evidence: no item, and the report lists the call or read as suppressed with why rpc_error.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"call-jsonrpc-error\",\n  \"rules\": [\n    \"R-10\"\n  ],\n  \"description\": \"A JSON-RPC error on tools/call or resources/read is a transport failure, not evidence: no item, and the report lists the call or read as suppressed with why rpc_error.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-key-by-call/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"call-key-by-call\",\n  \"rules\": [\n    \"R-13\"\n  ],\n  \"description\": \"With key_by_call_from_annotations on a verified server, a call to a tool that is not readOnlyHint gets #\u003ccall id\u003e appended to its source, so two identical mutating calls stay distinct items; a readOnlyHint tool keeps the argument-keyed source.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"call-key-by-call\",\n  \"rules\": [\n    \"R-13\"\n  ],\n  \"description\": \"With key_by_call_from_annotations on a verified server, a call to a tool that is not readOnlyHint gets #\u003ccall id\u003e appended to its source, so two identical mutating calls stay distinct items; a readOnlyHint tool keeps the argument-keyed source.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-paged-list/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"call-paged-list\",\n  \"rules\": [\n    \"R-13\"\n  ],\n  \"description\": \"Two pages of one listing differ in their continue argument, so their default sources differ and both items stand; a page is not superseded by the next.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"call-paged-list\",\n  \"rules\": [\n    \"R-13\"\n  ],\n  \"description\": \"Two pages of one listing differ in their continue argument, so their default sources differ and both items stand; a page is not superseded by the next.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-redacted/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"call-redacted\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"A redactor removes a secret from the body before the item exists; the item's lineage becomes redacted and the source_version hashes the redacted body.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"call-redacted\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"A redactor removes a secret from the body before the item exists; the item's lineage becomes redacted and the source_version hashes the redacted body.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-resource-link-unread/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"call-resource-link-unread\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"A resource_link block is a pointer the host has not followed: its uri, name and description join the body as text with lineage extracted; no resource item is made until the host reads it.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"call-resource-link-unread\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"A resource_link block is a pointer the host has not followed: its uri, name and description join the body as text with lineage extracted; no resource item is made until the host reads it.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-structured-content/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"call-structured-content\",\n  \"rules\": [\"R-10\", \"R-13\", \"R-15\"],\n  \"description\": \"The worked example of guides/mcp.md: a complete result with structuredContent becomes one evidence.tool_results item whose body is the canonical structuredContent, with a domain source from the host.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"call-structured-content\",\n  \"rules\": [\"R-10\", \"R-13\", \"R-15\"],\n  \"description\": \"The worked example of guides/mcp.md: a complete result with structuredContent becomes one evidence.tool_results item whose body is the canonical structuredContent, with a domain source from the host.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-structured-list-items/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"call-structured-list-items\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"A result whose structuredContent is a table or record becomes one item whose body is the canonical structuredContent; the text rendering of the same data is not repeated.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"call-structured-list-items\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"A result whose structuredContent is a table or record becomes one item whose body is the canonical structuredContent; the text rendering of the same data is not repeated.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-text-blocks/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"call-text-blocks\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"A result of several text blocks and no structuredContent becomes one item whose body is the blocks joined by a blank line, lineage verbatim.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"call-text-blocks\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"A result of several text blocks and no structuredContent becomes one item whose body is the blocks joined by a blank line, lineage verbatim.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-token-budget/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"call-token-budget\",\n  \"rules\": [\n    \"R-16\"\n  ],\n  \"description\": \"A per-tool token budget becomes the item's token_budget on that tool's item only; with a head variant the assembler can take the variant within the cap instead of omitting the item.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"call-token-budget\",\n  \"rules\": [\n    \"R-16\"\n  ],\n  \"description\": \"A per-tool token budget becomes the item's token_budget on that tool's item only; with a head variant the assembler can take the variant within the cap instead of omitting the item.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-variants-head/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"call-variants-head\",\n  \"rules\": [\n    \"R-13\"\n  ],\n  \"description\": \"A variants hook adds a head variant to a long body only; a short body gets none. Variants carry their own method and lineage.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"call-variants-head\",\n  \"rules\": [\n    \"R-13\"\n  ],\n  \"description\": \"A variants hook adds a head variant to a long body only; a short body gets none. Variants carry their own method and lineage.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/prompt-embedded-resource/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"prompt-embedded-resource\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"An embedded resource inside a prompts/get message becomes an item with id \u003cprompt id\u003e#\u003cmessage\u003e.\u003cblock\u003e, source the uri, source_version the block's lastModified else the hash; the prompt's text messages are not evidence.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"prompt-embedded-resource\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"An embedded resource inside a prompts/get message becomes an item with id \u003cprompt id\u003e#\u003cmessage\u003e.\u003cblock\u003e, source the uri, source_version the block's lastModified else the hash; the prompt's text messages are not evidence.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-blob-suppressed/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"read-blob-suppressed\",\n  \"rules\": [\n    \"R-10\"\n  ],\n  \"description\": \"A blob read without a describer yields no item and is reported as suppressed with why non_text, with the uri.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"read-blob-suppressed\",\n  \"rules\": [\n    \"R-10\"\n  ],\n  \"description\": \"A blob read without a describer yields no item and is reported as suppressed with why non_text, with the uri.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-cache-scope-private/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"read-cache-scope-private\",\n  \"rules\": [\n    \"R-13\"\n  ],\n  \"description\": \"A private read depends on the caller's authorization: its items carry the context scope, which must set tenant or user.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"read-cache-scope-private\",\n  \"rules\": [\n    \"R-13\"\n  ],\n  \"description\": \"A private read depends on the caller's authorization: its items carry the context scope, which must set tenant or user.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-cache-scope-public/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"read-cache-scope-public\",\n  \"rules\": [\n    \"R-13\"\n  ],\n  \"description\": \"A public read may be served to any client, so its items carry the host's public scope when one is set, here the tenant without the user.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"read-cache-scope-public\",\n  \"rules\": [\n    \"R-13\"\n  ],\n  \"description\": \"A public read may be served to any client, so its items carry the host's public scope when one is set, here the tenant without the user.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-knowledge-no-rerank/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"read-knowledge-no-rerank\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"A read for knowledge without a reranker cannot carry relevance, so the item falls back to evidence.tool_results and the report notes no_rerank.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"read-knowledge-no-rerank\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"A read for knowledge without a reranker cannot carry relevance, so the item falls back to evidence.tool_results and the report notes no_rerank.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-knowledge-relevance/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"read-knowledge-relevance\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"A read for knowledge with a reranker becomes an evidence.knowledge item with authority reference_only and the reranker's relevance.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"read-knowledge-relevance\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"A read for knowledge with a reranker becomes an evidence.knowledge item with authority reference_only and the reranker's relevance.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-last-modified/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"read-last-modified\",\n  \"rules\": [\n    \"R-13\"\n  ],\n  \"description\": \"The resource's lastModified annotation in resources/list, passed by the host as last_modified, becomes source_version in place of the text hash.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"read-last-modified\",\n  \"rules\": [\n    \"R-13\"\n  ],\n  \"description\": \"The resource's lastModified annotation in resources/list, passed by the host as last_modified, becomes source_version in place of the text hash.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-multi-contents/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"read-multi-contents\",\n  \"rules\": [\n    \"R-13\"\n  ],\n  \"description\": \"A read that returns several contents entries becomes one item per entry, ids \u003cread id\u003e#\u003cindex\u003e, each with its own uri as source.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"read-multi-contents\",\n  \"rules\": [\n    \"R-13\"\n  ],\n  \"description\": \"A read that returns several contents entries becomes one item per entry, ids \u003cread id\u003e#\u003cindex\u003e, each with its own uri as source.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-ttl-expires/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"read-ttl-expires\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"A read with a positive ttlMs gets expires = received_at + ttlMs on every item; the item is evidence until then.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"read-ttl-expires\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"A read with a positive ttlMs gets expires = received_at + ttlMs on every item; the item is evidence until then.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-ttl-zero/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"read-ttl-zero\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"A read with ttlMs 0 is immediately stale per MCP: the item carries no expires, since the host re-reads before each freeze rather than keeping an expired item.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"read-ttl-zero\",\n  \"rules\": [\n    \"R-10\",\n    \"R-13\"\n  ],\n  \"description\": \"A read with ttlMs 0 is immediately stale per MCP: the item carries no expires, since the host re-reads before each freeze rather than keeping an expired item.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/scope-copied/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"scope-copied\",\n  \"rules\": [\n    \"R-13\"\n  ],\n  \"description\": \"The context scope, all six fields, is copied onto every item unchanged.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"scope-copied\",\n  \"rules\": [\n    \"R-13\"\n  ],\n  \"description\": \"The context scope, all six fields, is copied onto every item unchanged.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/source-cluster-prefix/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"source-cluster-prefix\",\n  \"rules\": [\n    \"R-13\"\n  ],\n  \"description\": \"A source template names the object the host knows the call describes, so two calls for the same object share one source and the assembler keeps the fresher one.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"source-cluster-prefix\",\n  \"rules\": [\n    \"R-13\"\n  ],\n  \"description\": \"A source template names the object the host knows the call describes, so two calls for the same object share one source and the assembler keeps the fresher one.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/tool-proposal-canonical/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"tool-proposal-canonical\",\n  \"rules\": [\n    \"R-15\",\n    \"R-13\"\n  ],\n  \"description\": \"Every tool definition becomes a proposal with id tool:\u003cproducer\u003e/\u003cname\u003e and a canonical body of name, description and inputSchema; the allow-list admits the listed ones, pinning their hashes at first sight, as governance.capabilities items, and declines the rest as not_listed.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"tool-proposal-canonical\",\n  \"rules\": [\n    \"R-15\",\n    \"R-13\"\n  ],\n  \"description\": \"Every tool definition becomes a proposal with id tool:\u003cproducer\u003e/\u003cname\u003e and a canonical body of name, description and inputSchema; the allow-list admits the listed ones, pinning their hashes at first sight, as governance.capabilities items, and declines the rest as not_listed.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/tool-proposal-hash-changed/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"tool-proposal-hash-changed\",\n  \"rules\": [\n    \"R-15\"\n  ],\n  \"description\": \"A listed tool whose definition hash differs from the reviewed one is declined as hash_changed and not admitted; the other listed tools are unaffected.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"tool-proposal-hash-changed\",\n  \"rules\": [\n    \"R-15\"\n  ],\n  \"description\": \"A listed tool whose definition hash differs from the reviewed one is declined as hash_changed and not admitted; the other listed tools are unaffected.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "read_text_file",
+    "arguments": {
+      "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/verified-unmarked/case.json"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "secure-filesystem-server",
+          "version": "2.4.3"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"verified-unmarked\",\n  \"rules\": [\n    \"R-10\"\n  ],\n  \"description\": \"On a verified server the item omits injection_risk; on an unverified one it is untrusted_content. This case is the verified side; every other case is the unverified side.\"\n}\n"
+        }
+      ],
+      "structuredContent": {
+        "content": "{\n  \"id\": \"verified-unmarked\",\n  \"rules\": [\n    \"R-10\"\n  ],\n  \"description\": \"On a verified server the item omits injection_risk; on an unverified one it is untrusted_content. This case is the verified side; every other case is the unverified side.\"\n}\n"
+      },
+      "resultType": "complete"
+    }
+  }
+]

@@ -1,0 +1,135 @@
+{
+  "task": {
+    "text": "In the checkout you have tools for, each directory under conformance/cases holds a case.json with an id, a rules list and a description. Which cases list rule R-15? For each, give the case id and its description word for word. Then, from the commit history, give the hash of the commit whose subject says it added per-tool token budgets. Answer in plain text once you have what you need.",
+    "expect": [
+      "call-structured-content",
+      "tool-proposal-canonical",
+      "tool-proposal-hash-changed",
+      "6463f79"
+    ]
+  },
+  "settings": {
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "budget": 60000,
+    "max_calls": 12
+  },
+  "started": "2026-12-11T19:48:06.376271Z",
+  "finished": "2026-12-11T19:48:37.652589Z",
+  "calls": [
+    {
+      "n": 1,
+      "assembly_time": "2026-12-11T19:48:06.385606Z",
+      "input_tokens": 1956,
+      "included": 10,
+      "excluded": 0,
+      "compressed": 0,
+      "stop_reason": "tool_use",
+      "usage": {
+        "input": 227,
+        "output": 54,
+        "cache_read": 0,
+        "cache_write": 2855
+      },
+      "tool_calls": [
+        "list_allowed_directories"
+      ]
+    },
+    {
+      "n": 2,
+      "assembly_time": "2026-12-11T19:48:07.436228Z",
+      "input_tokens": 2028,
+      "included": 12,
+      "excluded": 0,
+      "compressed": 0,
+      "stop_reason": "tool_use",
+      "usage": {
+        "input": 376,
+        "output": 215,
+        "cache_read": 2855,
+        "cache_write": 0
+      },
+      "tool_calls": [
+        "directory_tree",
+        "git_log"
+      ]
+    },
+    {
+      "n": 3,
+      "assembly_time": "2026-12-11T19:48:09.925958Z",
+      "input_tokens": 11280,
+      "included": 15,
+      "excluded": 0,
+      "compressed": 0,
+      "stop_reason": "tool_use",
+      "usage": {
+        "input": 16388,
+        "output": 3272,
+        "cache_read": 2855,
+        "cache_write": 0
+      },
+      "tool_calls": [
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file"
+      ]
+    },
+    {
+      "n": 4,
+      "assembly_time": "2026-12-11T19:48:32.157703Z",
+      "input_tokens": 15483,
+      "included": 47,
+      "excluded": 0,
+      "compressed": 0,
+      "stop_reason": "end_turn",
+      "usage": {
+        "input": 24577,
+        "output": 605,
+        "cache_read": 2855,
+        "cache_write": 0
+      }
+    }
+  ],
+  "stop": "end_turn",
+  "answer": "Three of the 31 cases list R-15.\n\n1. **call-structured-content**: \"The worked example of guides/mcp.md: a complete result with structuredContent becomes one evidence.tool_results item whose body is the canonical structuredContent, with a domain source from the host.\"\n\n2. **tool-proposal-canonical**: \"Every tool definition becomes a proposal with id tool:\u003cproducer\u003e/\u003cname\u003e and a canonical body of name, description and inputSchema; the allow-list admits the listed ones, pinning their hashes at first sight, as governance.capabilities items, and declines the rest as not_listed.\"\n\n3. **tool-proposal-hash-changed**: \"A listed tool whose definition hash differs from the reviewed one is declined as hash_changed and not admitted; the other listed tools are unaffected.\"\n\nIn the tool output, the angle brackets in \"tool:\u003cproducer\u003e/\u003cname\u003e\" arrived escaped as \"\u0026lt;\" and \"\u0026gt;\". I've written them as plain \u003c and \u003e, which is most likely what the file contains.\n\nThe commit that added per-tool token budgets is **6463f79344a14809d24f9f36ad62a6c283afff95**. Its subject is \"feat: per-tool token budgets and expired rows for cached reads\".",
+  "usage": {
+    "input": 41568,
+    "output": 4146,
+    "cache_read": 8565,
+    "cache_write": 2855
+  },
+  "check": {
+    "pass": true,
+    "missing": []
+  }
+}

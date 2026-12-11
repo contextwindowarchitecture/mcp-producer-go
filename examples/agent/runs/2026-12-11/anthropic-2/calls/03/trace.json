@@ -1,0 +1,360 @@
+{
+  "budget": {
+    "input": 60000,
+    "margin_percent": 10,
+    "reserved_output": 16000
+  },
+  "compressed": [],
+  "conflicts": [],
+  "context": {
+    "assembly_time": "2026-12-11T19:48:09.925958Z",
+    "renderer": "cwa-messages/v1",
+    "route_policy_version": "poc/v1",
+    "snapshot_digest": "242e7ec1c78c75ae5ce0e096285fef22e7f1755bbfe9478d021123a9c547597b",
+    "spec": "cwa/draft",
+    "tokenizer": "estimate-utf8/v1"
+  },
+  "defaults_filled": [
+    {
+      "field": "token_budget",
+      "item_id": "policy:checkout-qa"
+    },
+    {
+      "field": "variants",
+      "item_id": "policy:checkout-qa"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "policy:checkout-qa"
+    },
+    {
+      "field": "lineage",
+      "item_id": "policy:checkout-qa"
+    },
+    {
+      "field": "eligibility",
+      "item_id": "policy:checkout-qa"
+    },
+    {
+      "field": "injection_risk",
+      "item_id": "policy:checkout-qa"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "task:state"
+    },
+    {
+      "field": "variants",
+      "item_id": "task:state"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "task:state"
+    },
+    {
+      "field": "eligibility",
+      "item_id": "task:state"
+    },
+    {
+      "field": "injection_risk",
+      "item_id": "task:state"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "tool:fs/directory_tree"
+    },
+    {
+      "field": "variants",
+      "item_id": "tool:fs/directory_tree"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "tool:fs/directory_tree"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "tool:fs/list_allowed_directories"
+    },
+    {
+      "field": "variants",
+      "item_id": "tool:fs/list_allowed_directories"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "tool:fs/list_allowed_directories"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "tool:fs/list_directory"
+    },
+    {
+      "field": "variants",
+      "item_id": "tool:fs/list_directory"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "tool:fs/list_directory"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "tool:fs/read_text_file"
+    },
+    {
+      "field": "variants",
+      "item_id": "tool:fs/read_text_file"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "tool:fs/read_text_file"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "tool:fs/search_files"
+    },
+    {
+      "field": "variants",
+      "item_id": "tool:fs/search_files"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "tool:fs/search_files"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "tool:git/git_log"
+    },
+    {
+      "field": "variants",
+      "item_id": "tool:git/git_log"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "tool:git/git_log"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "tool:git/git_show"
+    },
+    {
+      "field": "variants",
+      "item_id": "tool:git/git_show"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "tool:git/git_show"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "toolu_019UinJnnygCgWtTMkE7gSxs"
+    },
+    {
+      "field": "variants",
+      "item_id": "toolu_019UinJnnygCgWtTMkE7gSxs"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "toolu_019UinJnnygCgWtTMkE7gSxs"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "toolu_01AqW2u8R6HZnQxxGRNRfkQk"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "toolu_01AqW2u8R6HZnQxxGRNRfkQk"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "toolu_01SeAmWhYhkKAyagXWbFRv5b"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "toolu_01SeAmWhYhkKAyagXWbFRv5b"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "turn:1"
+    },
+    {
+      "field": "variants",
+      "item_id": "turn:1"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "turn:1"
+    },
+    {
+      "field": "lineage",
+      "item_id": "turn:1"
+    },
+    {
+      "field": "eligibility",
+      "item_id": "turn:1"
+    },
+    {
+      "field": "injection_risk",
+      "item_id": "turn:1"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "turn:2"
+    },
+    {
+      "field": "variants",
+      "item_id": "turn:2"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "turn:2"
+    },
+    {
+      "field": "eligibility",
+      "item_id": "turn:2"
+    },
+    {
+      "field": "injection_risk",
+      "item_id": "turn:2"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "turn:3"
+    },
+    {
+      "field": "variants",
+      "item_id": "turn:3"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "turn:3"
+    },
+    {
+      "field": "eligibility",
+      "item_id": "turn:3"
+    },
+    {
+      "field": "injection_risk",
+      "item_id": "turn:3"
+    }
+  ],
+  "excluded": [],
+  "included": [
+    {
+      "eligibility": "route-policy",
+      "item_id": "policy:checkout-qa",
+      "slot": "governance.instructions",
+      "source_version": "1",
+      "tokens": 96
+    },
+    {
+      "eligibility": "allow-list poc/v1 route checkout-qa admits tool:fs/directory_tree",
+      "item_id": "tool:fs/directory_tree",
+      "slot": "governance.capabilities",
+      "source_version": "poc/v1+sha256:2e1fa3753690c15a5a28646d3e970b424e71ce57f16f7ed5c73b194a7f499b27",
+      "tokens": 370
+    },
+    {
+      "eligibility": "allow-list poc/v1 route checkout-qa admits tool:fs/list_allowed_directories",
+      "item_id": "tool:fs/list_allowed_directories",
+      "slot": "governance.capabilities",
+      "source_version": "poc/v1+sha256:6f355ffa54b847d0f6ec5792b46054380b4a9999b18c308aef37958208198e9a",
+      "tokens": 102
+    },
+    {
+      "eligibility": "allow-list poc/v1 route checkout-qa admits tool:fs/list_directory",
+      "item_id": "tool:fs/list_directory",
+      "slot": "governance.capabilities",
+      "source_version": "poc/v1+sha256:8c952dd590a7dead0f8643e1779f6b7d2dda23d9bee6beeb1568e4516dbfa3bd",
+      "tokens": 168
+    },
+    {
+      "eligibility": "allow-list poc/v1 route checkout-qa admits tool:fs/read_text_file",
+      "item_id": "tool:fs/read_text_file",
+      "slot": "governance.capabilities",
+      "source_version": "poc/v1+sha256:a006296943ea72d6cebb906bff4a7abe88bcd424571d7c0294e58a4a7eda8610",
+      "tokens": 265
+    },
+    {
+      "eligibility": "allow-list poc/v1 route checkout-qa admits tool:fs/search_files",
+      "item_id": "tool:fs/search_files",
+      "slot": "governance.capabilities",
+      "source_version": "poc/v1+sha256:f577ee3682172251bb58a76ad351c5ccedd0718f6e5adb28e83005c58fecb2d9",
+      "tokens": 354
+    },
+    {
+      "eligibility": "allow-list poc/v1 route checkout-qa admits tool:git/git_log",
+      "item_id": "tool:git/git_log",
+      "slot": "governance.capabilities",
+      "source_version": "poc/v1+sha256:27f0ce46cc95fbd470452ae443716b1763bc443146eb8de3c4c9180b0bf19508",
+      "tokens": 344
+    },
+    {
+      "eligibility": "allow-list poc/v1 route checkout-qa admits tool:git/git_show",
+      "item_id": "tool:git/git_show",
+      "slot": "governance.capabilities",
+      "source_version": "poc/v1+sha256:d762b824d40b4991637d9a08679b7fb0394f08b7ac9255305fa043d91cbf91c7",
+      "tokens": 138
+    },
+    {
+      "eligibility": "route-policy",
+      "item_id": "turn:2",
+      "slot": "interaction.history",
+      "source_version": "1",
+      "tokens": 17
+    },
+    {
+      "eligibility": "route-policy",
+      "item_id": "turn:3",
+      "slot": "interaction.history",
+      "source_version": "1",
+      "tokens": 74
+    },
+    {
+      "eligibility": "route-policy",
+      "item_id": "task:state",
+      "slot": "state.task",
+      "source_version": "1",
+      "tokens": 7
+    },
+    {
+      "eligibility": "fs list_allowed_directories result",
+      "item_id": "toolu_019UinJnnygCgWtTMkE7gSxs",
+      "slot": "evidence.tool_results",
+      "source_version": "sha256:400860b1026dcc943624b9feef1b8d803df572f0fa10b2a6da32c3147d000d24",
+      "tokens": 26
+    },
+    {
+      "eligibility": "git git_log result",
+      "item_id": "toolu_01AqW2u8R6HZnQxxGRNRfkQk",
+      "slot": "evidence.tool_results",
+      "source_version": "sha256:772bcc86a9120b14db201c00e6106604959737daa7c026dea6f8fc1d6fd6f481",
+      "tokens": 5605
+    },
+    {
+      "eligibility": "fs directory_tree result",
+      "item_id": "toolu_01SeAmWhYhkKAyagXWbFRv5b",
+      "slot": "evidence.tool_results",
+      "source_version": "sha256:b7240275f9b0ccd9fd6fc94eef588e8253d9d31c9b7d54500dc0d1df652a445e",
+      "tokens": 3528
+    },
+    {
+      "eligibility": "route-policy",
+      "item_id": "turn:1",
+      "slot": "interaction.query",
+      "source_version": "1",
+      "tokens": 97
+    }
+  ],
+  "profile": {
+    "id": "checkout-tool-agent",
+    "version": 1
+  },
+  "refused": {
+    "bool": false,
+    "reason": null
+  },
+  "result": {
+    "hash": "1c8554948a7af1cad8b8101c9e1003c2865e3265da358301289587192484b809",
+    "input_tokens": 11280
+  },
+  "trace_id": "242e7ec1c78c75ae5ce0e096285fef22e7f1755bbfe9478d021123a9c547597b"
+}
