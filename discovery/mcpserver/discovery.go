@@ -1,0 +1,289 @@
+package mcpserver
+
+import (
+	"context"
+	"fmt"
+	"sort"
+	"strings"
+	"sync"
+
+	mcpv1 "github.com/kubernetes-sigs/mcp-lifecycle-operator/api/v1"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/types"
+	ctrl "sigs.k8s.io/controller-runtime"
+	"sigs.k8s.io/controller-runtime/pkg/builder"
+	"sigs.k8s.io/controller-runtime/pkg/client"
+	"sigs.k8s.io/controller-runtime/pkg/event"
+	"sigs.k8s.io/controller-runtime/pkg/predicate"
+	"sigs.k8s.io/controller-runtime/pkg/reconcile"
+)
+
+// DefaultLabel is the opt-in label an MCPServer carries to be discovered.
+// The group is the one Open Data Hub already uses on MCPServer objects;
+// the name awaits agreement with its maintainers (mapping.md, open
+// question 1), so Options.Label overrides it.
+const DefaultLabel = "mcp.opendatahub.io/cwa-producer"
+
+// The condition types the operator sets on an MCPServer, as its API
+// documents them. The gate needs all three True.
+const (
+	ConditionAccepted  = "Accepted"
+	ConditionAvailable = "Available"
+	ConditionVerified  = "Verified"
+)
+
+// Options configure discovery.
+type Options struct {
+	// Label is the opt-in label; DefaultLabel when empty. Its value must be
+	// "true".
+	Label string
+	// Namespaces restricts discovery to these namespaces; empty means all
+	// the client can list.
+	Namespaces []string
+	// ProducerID names the producer for an MCPServer: "<namespace>/<name>"
+	// when nil. The id is the application's key in its route policy, never
+	// the server's self-reported name.
+	ProducerID func(*mcpv1.MCPServer) string
+}
+
+func (o Options) label() string {
+	if o.Label == "" {
+		return DefaultLabel
+	}
+	return o.Label
+}
+
+func (o Options) producerID(s *mcpv1.MCPServer) string {
+	if o.ProducerID != nil {
+		return o.ProducerID(s)
+	}
+	return s.Namespace + "/" + s.Name
+}
+
+func (o Options) inNamespaces(ns string) bool {
+	if len(o.Namespaces) == 0 {
+		return true
+	}
+	for _, n := range o.Namespaces {
+		if n == ns {
+			return true
+		}
+	}
+	return false
+}
+
+// Server is one ready MCPServer, as a host connects to it.
+type Server struct {
+	// Key is the object's namespace and name.
+	Key types.NamespacedName
+	// ProducerID is the id the host binds to the server's batches.
+	ProducerID string
+	// Endpoint is status.verifiedEndpointURL: the in-cluster Service URL,
+	// path included, that the operator's handshake verified. A gateway
+	// address in status.address.url never replaces it.
+	Endpoint string
+	// TLS is spec.transport.tls when set: whether the endpoint speaks HTTPS
+	// and which CA bundle Secret to trust.
+	TLS *mcpv1.TLSClientConfig
+	// Stateless is spec.mcp.stateless: the server holds no session and
+	// sends no notifications, so a host relists tools per session.
+	Stateless bool
+	// ServerInfo is status.serverInfo, self-reported by the server during
+	// the handshake. Display and logging only.
+	ServerInfo *mcpv1.MCPServerInfo
+	// Generation is the object generation the status describes.
+	Generation int64
+}
+
+// Ready reports whether s passes the discovery gate and, when it does, the
+// Server to connect to. When it does not, reason says which check failed:
+// "not_labelled", "namespace", "stale_status", "<condition>_<status>" such
+// as "Verified_False", or "no_verified_endpoint".
+func Ready(s *mcpv1.MCPServer, opts Options) (Server, bool, string) {
+	if s.Labels[opts.label()] != "true" {
+		return Server{}, false, "not_labelled"
+	}
+	if !opts.inNamespaces(s.Namespace) {
+		return Server{}, false, "namespace"
+	}
+	if s.Status.ObservedGeneration != s.Generation {
+		return Server{}, false, "stale_status"
+	}
+	for _, typ := range []string{ConditionAccepted, ConditionAvailable, ConditionVerified} {
+		status := metav1.ConditionUnknown
+		for _, c := range s.Status.Conditions {
+			if c.Type == typ {
+				status = c.Status
+				break
+			}
+		}
+		if status != metav1.ConditionTrue {
+			return Server{}, false, typ + "_" + string(status)
+		}
+	}
+	if strings.TrimSpace(s.Status.VerifiedEndpointURL) == "" {
+		return Server{}, false, "no_verified_endpoint"
+	}
+	out := Server{
+		Key:        types.NamespacedName{Namespace: s.Namespace, Name: s.Name},
+		ProducerID: opts.producerID(s),
+		Endpoint:   s.Status.VerifiedEndpointURL,
+		ServerInfo: s.Status.ServerInfo,
+		Generation: s.Generation,
+	}
+	if s.Spec.Transport != nil {
+		out.TLS = s.Spec.Transport.TLS
+	}
+	if s.Spec.MCP.Stateless != nil {
+		out.Stateless = *s.Spec.MCP.Stateless
+	}
+	return out, true, ""
+}
+
+// List returns the ready servers the client can see, sorted by key.
+func List(ctx context.Context, c client.Reader, opts Options) ([]Server, error) {
+	var list mcpv1.MCPServerList
+	if err := c.List(ctx, &list, client.MatchingLabels{opts.label(): "true"}); err != nil {
+		return nil, fmt.Errorf("mcpserver: list: %w", err)
+	}
+	out := []Server{}
+	for i := range list.Items {
+		if s, ok, _ := Ready(&list.Items[i], opts); ok {
+			out = append(out, s)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Key.String() < out[j].Key.String() })
+	return out, nil
+}
+
+// EventType says what changed for a server.
+type EventType string
+
+const (
+	// Added: the server became ready.
+	Added EventType = "added"
+	// Updated: a ready server's endpoint, TLS, statelessness or generation changed.
+	Updated EventType = "updated"
+	// Removed: a ready server stopped being ready, or was deleted; Reason
+	// says why, as Ready reports it, or "deleted".
+	Removed EventType = "removed"
+)
+
+// Event is one change Reconciler reports.
+type Event struct {
+	Type   EventType
+	Server Server
+	Reason string
+}
+
+// Reconciler watches labelled MCPServers through a controller-runtime
+// manager and calls Handler with each change in readiness. It keeps the
+// last ready Server per object; Servers returns them.
+type Reconciler struct {
+	Client  client.Reader
+	Options Options
+	Handler func(Event)
+
+	mu    sync.Mutex
+	ready map[types.NamespacedName]Server
+}
+
+// SetupWithManager registers the reconciler for MCPServers carrying the
+// opt-in label.
+func (r *Reconciler) SetupWithManager(mgr ctrl.Manager) error {
+	if r.Client == nil {
+		r.Client = mgr.GetClient()
+	}
+	labelled, err := predicate.LabelSelectorPredicate(metav1.LabelSelector{MatchLabels: map[string]string{r.Options.label(): "true"}})
+	if err != nil {
+		return err
+	}
+	// A deletion must reach Reconcile even though the deleted object no
+	// longer matches the label: the predicate above drops it, so deletions
+	// pass through a second predicate that admits them.
+	deletions := predicate.Funcs{
+		CreateFunc:  func(event.CreateEvent) bool { return false },
+		UpdateFunc:  func(event.UpdateEvent) bool { return false },
+		DeleteFunc:  func(event.DeleteEvent) bool { return true },
+		GenericFunc: func(event.GenericEvent) bool { return false },
+	}
+	return ctrl.NewControllerManagedBy(mgr).
+		Named("cwa-mcpserver-discovery").
+		For(&mcpv1.MCPServer{}, builder.WithPredicates(predicate.Or(labelled, deletions))).
+		Complete(r)
+}
+
+// Reconcile reads one MCPServer and reports the change in its readiness.
+func (r *Reconciler) Reconcile(ctx context.Context, req reconcile.Request) (reconcile.Result, error) {
+	var s mcpv1.MCPServer
+	err := r.Client.Get(ctx, req.NamespacedName, &s)
+	switch {
+	case client.IgnoreNotFound(err) != nil:
+		return reconcile.Result{}, err
+	case err != nil:
+		r.drop(req.NamespacedName, "deleted")
+		return reconcile.Result{}, nil
+	}
+	server, ok, reason := Ready(&s, r.Options)
+	if !ok {
+		r.drop(req.NamespacedName, reason)
+		return reconcile.Result{}, nil
+	}
+	r.mu.Lock()
+	previous, known := r.ready[req.NamespacedName]
+	if r.ready == nil {
+		r.ready = map[types.NamespacedName]Server{}
+	}
+	r.ready[req.NamespacedName] = server
+	r.mu.Unlock()
+	switch {
+	case !known:
+		r.emit(Event{Type: Added, Server: server})
+	case !same(previous, server):
+		r.emit(Event{Type: Updated, Server: server})
+	}
+	return reconcile.Result{}, nil
+}
+
+// Servers returns the servers currently ready, sorted by key.
+func (r *Reconciler) Servers() []Server {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	out := make([]Server, 0, len(r.ready))
+	for _, s := range r.ready {
+		out = append(out, s)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Key.String() < out[j].Key.String() })
+	return out
+}
+
+func (r *Reconciler) drop(key types.NamespacedName, reason string) {
+	r.mu.Lock()
+	previous, known := r.ready[key]
+	delete(r.ready, key)
+	r.mu.Unlock()
+	if known {
+		r.emit(Event{Type: Removed, Server: previous, Reason: reason})
+	}
+}
+
+func (r *Reconciler) emit(e Event) {
+	if r.Handler != nil {
+		r.Handler(e)
+	}
+}
+
+// same compares what a host connects with; ServerInfo is display only and
+// does not count.
+func same(a, b Server) bool {
+	if a.Endpoint != b.Endpoint || a.ProducerID != b.ProducerID || a.Stateless != b.Stateless || a.Generation != b.Generation {
+		return false
+	}
+	switch {
+	case a.TLS == nil && b.TLS == nil:
+		return true
+	case a.TLS == nil || b.TLS == nil:
+		return false
+	}
+	return a.TLS.Enabled == b.TLS.Enabled && fmt.Sprint(a.TLS.CABundleSecret) == fmt.Sprint(b.TLS.CABundleSecret)
+}

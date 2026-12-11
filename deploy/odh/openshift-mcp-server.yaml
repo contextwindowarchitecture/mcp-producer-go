@@ -1,0 +1,93 @@
+# openshift-mcp-server under the MCP lifecycle operator, as the CWA producer's
+# reference server on Open Data Hub. Derived from the operator's
+# examples/kubernetes-mcp-server/mcpserver-with-rbac.yaml.
+#
+# Before applying, replace <digest> with the digest of the image you reviewed:
+#
+#   skopeo inspect --format '{{.Digest}}' \
+#     docker://quay.io/redhat-user-workloads/crt-nshift-lightspeed-tenant/openshift-mcp-server:latest
+#
+# The repository is not readable anonymously, so no digest is recorded here.
+# The tag is latest and moves; the digest does not.
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: openshift-mcp-server-config
+  namespace: cwa-poc
+data:
+  config.toml: |
+    port = "8080"
+    # OpenShift defaults: read-only tools from the core and config toolsets.
+    read_only = true
+    toolsets = ["core", "config"]
+    # No sessions and no list_changed notifications; the host relists tools
+    # per session (docs/odh.md).
+    stateless = true
+    # Every request carries the caller's bearer token, which the server
+    # forwards to the API server unchanged. OpenShift OAuth tokens are opaque
+    # (sha256~...), so there is nothing to verify locally; the API server
+    # authorizes them. With an OIDC provider, set authorization_url instead
+    # of skip_jwt_verification and the server validates each token first.
+    require_oauth = true
+    skip_jwt_verification = true
+    cluster_auth_mode = "passthrough"
+---
+# The pod identity. It has no cluster role: with require_oauth every call
+# carries the caller's token, so the ServiceAccount never reaches the API
+# server on a caller's behalf.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: openshift-mcp-server
+  namespace: cwa-poc
+---
+apiVersion: mcp.x-k8s.io/v1
+kind: MCPServer
+metadata:
+  name: openshift-mcp-server
+  namespace: cwa-poc
+  labels:
+    # The opt-in label discovery/mcpserver watches (its Options.Label; the
+    # name awaits agreement with Open Data Hub, mapping.md open question 1).
+    mcp.opendatahub.io/cwa-producer: "true"
+spec:
+  source:
+    type: ContainerImage
+    containerImage:
+      ref: quay.io/redhat-user-workloads/crt-nshift-lightspeed-tenant/openshift-mcp-server@sha256:<digest>
+  config:
+    port: 8080
+    arguments:
+      - --config
+      - /etc/kubernetes-mcp-server/config.toml
+    storage:
+      - path: /etc/kubernetes-mcp-server
+        source:
+          type: ConfigMap
+          configMap:
+            name: openshift-mcp-server-config
+  mcp:
+    stateless: true
+  runtime:
+    security:
+      serviceAccountName: openshift-mcp-server
+  network:
+    # Under the module operator's restricted posture, setting ingressFrom
+    # replaces the automatic peers: the operator must stay listed or the
+    # server never becomes Verified, and the agent pod that hosts the
+    # producer must be added.
+    ingressFrom:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: opendatahub
+        podSelector:
+          matchLabels:
+            app.kubernetes.io/name: mcp-lifecycle-operator
+            control-plane: controller-manager
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: cwa-poc
+        podSelector:
+          matchLabels:
+            app.kubernetes.io/name: cwa-agent

@@ -2,7 +2,7 @@
 
 mcp-producer-go is a Go library that turns the results a Model Context Protocol (MCP) client receives into Context Window Architecture (CWA) producer batches, for applications that assemble model context with a CWA assembler.
 
-Status: candidate reference implementation. The mapper, tool-definition proposals, the allow-list stub policy, a fixture corpus of 31 cases with its runner, the go-sdk binding and an example host that freezes a snapshot and runs `assembler-go` on it are in place with their tests; the `MCPServer` discovery package for Open Data Hub follows.
+Status: candidate reference implementation. The mapper, tool-definition proposals, the allow-list stub policy, a fixture corpus of 31 cases with its runner, the go-sdk binding, an example host that freezes a snapshot and runs `assembler-go` on it, and the `MCPServer` discovery package for Open Data Hub are in place with their tests. Nothing has run against a cluster yet.
 
 ## How an application uses it
 
@@ -53,11 +53,12 @@ gofmt -l .
 go vet ./...
 go test ./...
 MCP_EVERYTHING_URL=http://localhost:3001/mcp go test ./gosdk -run TestEverything
+(cd discovery/mcpserver && gofmt -l . && go vet ./... && go test ./...)
 ```
 
 The last line runs the cross-check against `npx -y @modelcontextprotocol/server-everything@2.4.1 streamableHttp`; without the variable the test is skipped.
 
-`gofmt -l .` prints nothing when every file is formatted. CI runs the three commands on Go 1.26 and 1.27 and checks that every commit carries a `Signed-off-by` line.
+`gofmt -l .` prints nothing when every file is formatted. CI runs the three commands on Go 1.26 and 1.27, the discovery module's checks on Go 1.27, and checks that every commit carries a `Signed-off-by` line.
 
 ## Fixtures
 
@@ -70,7 +71,7 @@ go run ./cmd/mcp-producer probe -testserver call pods_table
 go run ./cmd/mcp-producer probe -url http://localhost:3001/mcp -record conformance/cases/<id>/input.json -id c1 call <tool> '{"arg":1}'
 ```
 
-`probe` connects over Streamable HTTP (`-url`), stdio (`-cmd`) or to the in-process test server (`-testserver`), prints one result and with `-record` appends it to a case's `input.json`. `conformance/testserver` is a go-sdk server that returns the shapes the reference server never emits: embedded resources, resource links, annotated blocks, image and audio, a Status-style error with `structuredContent`, a paged table, cache hints on reads and a prompt with an embedded resource.
+`probe` connects over Streamable HTTP (`-url`, with `-token-file` for a server that wants the caller's bearer token and `-ca-file` for its CA), stdio (`-cmd`) or to the in-process test server (`-testserver`), prints one result and with `-record` appends it to a case's `input.json`. `conformance/testserver` is a go-sdk server that returns the shapes the reference server never emits: embedded resources, resource links, annotated blocks, image and audio, a Status-style error with `structuredContent`, a paged table, cache hints on reads and a prompt with an embedded resource.
 
 ## The example host
 
@@ -82,6 +83,14 @@ go run ./examples/host -url http://localhost:3001/mcp -allow get-structured-cont
 ```
 
 The route policy is the `odh-agent-loop` draft and the profile the specification's `tool-agent` placement. The host's tests run the round trip and show, through the assembler, what each of its checks does to this producer's batches: producer rows ahead of assembler rows in the trace, `producer_slot_not_allowed`, `untrusted_content_unmarked`, `tier_upgrade_not_allowed`, a rejected snapshot when one producer heads two batches, `superseded` for two reads of one object under `supersede: source` and none for two pages of one list, and a `token_budget` that takes the head variant and then `over_budget`. `docs/hosting.md` describes the round trip.
+
+## Discovery on Open Data Hub
+
+`discovery/mcpserver` is a separate module (own `go.mod`, Go 1.27) that finds the servers the MCP lifecycle operator manages: `MCPServer` objects with the opt-in label whose `Accepted`, `Available` and `Verified` conditions are `True` and whose `status.verifiedEndpointURL` is set. `List` reads them once; `Reconciler` watches them under a controller-runtime manager. The producer id is `<namespace>/<name>`; `status.serverInfo` is never identity. `deploy/odh/openshift-mcp-server.yaml` deploys `openshift-mcp-server` with the label, `read_only`, `stateless` and per-caller `passthrough` authentication; `docs/odh.md` describes the path.
+
+```sh
+cd discovery/mcpserver && go test ./...
+```
 
 ## The embedded contract
 
@@ -98,6 +107,7 @@ Commit the refreshed files and the lock together.
 - `docs/decisions.md`: the defaults this library takes where `guides/mcp.md` leaves a choice open, and the item-field defaults it carries from the guide.
 - `docs/fixtures.md`: the fixture file layout, the built-in hooks a case may name, and how to regenerate expectations.
 - `docs/hosting.md`: binding to the Go SDK, the SDK's cache, the round trip through `assembler-go`, and the result shapes of `openshift-mcp-server` and `server-everything`.
+- `docs/odh.md`: the operator path on Open Data Hub: the `MCPServer` manifest, the discovery package and identity under `passthrough`.
 - `guides/mcp.md` and `guides/producers.md` in the specification repository: the rules this library implements.
 
 ## License
