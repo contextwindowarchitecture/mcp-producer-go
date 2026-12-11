@@ -63,6 +63,57 @@ type Call struct {
 	ReadOnlyHint *bool
 }
 
+// Purpose says why the host read a resource, which decides its slot.
+type Purpose string
+
+const (
+	// PurposeToolResults: the read observed the world's current state during
+	// a tool loop. The item goes to evidence.tool_results with authority
+	// observation.
+	PurposeToolResults Purpose = "tool_results"
+	// PurposeKnowledge: the user picked the resource, or the application
+	// chose it as reference material. The item goes to evidence.knowledge
+	// with authority reference_only and needs a relevance score from
+	// Hooks.Rerank; without one it falls back to tool_results.
+	PurposeKnowledge Purpose = "knowledge"
+)
+
+// Read is one resources/read the host made, with the response it received.
+// Exactly one of Result and Error is set.
+type Read struct {
+	// ID is the host's id for the read, unique in the snapshot across
+	// reads, since two reads of one URI can share a snapshot. Each contents
+	// entry becomes the item ID + "#" + its index.
+	ID string
+	// URI is the resource the host asked for.
+	URI string
+	// Purpose decides the slot; empty means PurposeToolResults.
+	Purpose Purpose
+	// Query is the request the application reranks knowledge against, for
+	// Hooks.Rerank.
+	Query string
+	// Result is the JSON-RPC result; nil when the read ended in Error.
+	Result *wire.ReadResourceResult
+	// Error is the JSON-RPC error; nil when the read returned Result.
+	Error *wire.Error
+	// ReceivedAt is when the host received the response. It becomes
+	// freshness, and with ttlMs the item's expires.
+	ReceivedAt time.Time
+}
+
+// Prompt is one prompts/get the host made. Only the embedded resources in
+// its messages are the producer's to emit; see ResourceItems.
+type Prompt struct {
+	// ID is the host's id for the prompt fetch, unique in the snapshot.
+	ID string
+	// Name is the prompt's name.
+	Name string
+	// Result is the JSON-RPC result.
+	Result *wire.GetPromptResult
+	// ReceivedAt is when the host received the response.
+	ReceivedAt time.Time
+}
+
 // Options change the mapping in ways a host chooses per server.
 type Options struct {
 	// KeyByCall appends the call id to every default source, so two calls
@@ -75,6 +126,10 @@ type Options struct {
 	// NoVariants lists tools whose items never get variants, whatever
 	// Hooks.Variants returns.
 	NoVariants []string
+	// PublicScope, when set, is the scope items from a read with
+	// cacheScope "public" carry in place of Context.Scope. Public content
+	// does not depend on the caller, so the route may let it carry less.
+	PublicScope *Scope
 }
 
 // Hooks let a host refine fields the guide leaves to it. Each is optional,
@@ -98,6 +153,15 @@ type Hooks struct {
 	// the lineage that text has: "extracted" or "generated". An empty string
 	// suppresses the block.
 	Describer func(call Call, block wire.Content) (text, lineage string)
+	// DescribeResource is Describer for a blob read with resources/read.
+	DescribeResource func(read Read, contents wire.ResourceContents) (text, lineage string)
+	// Rerank scores a knowledge resource against the read's Query, before
+	// the freeze (R-13, R-18). ok false sends the item to tool_results
+	// instead.
+	Rerank func(read Read, contents wire.ResourceContents, body string) (relevance float64, ok bool)
+	// ReadSource returns the source for a read's contents entry, in place
+	// of its URI.
+	ReadSource func(read Read, contents wire.ResourceContents) string
 	// Variants returns shorter forms of an item, computed and cached by the
 	// host (R-18).
 	Variants func(item Item) []Variant
@@ -159,8 +223,10 @@ func (b *Batch) Add(items ...Item) { b.Items = append(b.Items, items...) }
 // which no exclusion code exists, so it never enters excluded. Why is one of
 // the Why constants.
 type Suppressed struct {
-	// CallID is the call the content came from.
-	CallID string `json:"call_id"`
+	// CallID, ReadID or PromptID names the request the content came from.
+	CallID   string `json:"call_id,omitempty"`
+	ReadID   string `json:"read_id,omitempty"`
+	PromptID string `json:"prompt_id,omitempty"`
 	// Block is the index of the content block in the result, or -1 for the
 	// whole result.
 	Block int `json:"block"`
@@ -184,6 +250,9 @@ const (
 	// WhyIncomplete: the result is input_required, which the application
 	// finishes before the freeze.
 	WhyIncomplete = "incomplete"
+	// WhyNoRerank: a knowledge read had no relevance score, so its items
+	// went to tool_results. The item was emitted; this records the fallback.
+	WhyNoRerank = "no_rerank"
 )
 
 // Report is what the mapper found beside the items: every suppression.
