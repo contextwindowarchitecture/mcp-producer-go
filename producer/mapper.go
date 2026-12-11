@@ -139,10 +139,6 @@ func (m *Mapper) embedded(call Call, index int, block wire.Content) (Item, Suppr
 		return Item{}, Suppressed{CallID: call.ID, Block: index, Type: block.Type, Why: WhyNonText}, false
 	}
 	s := Suppressed{CallID: call.ID, Block: index, Type: block.Type, URI: res.URI}
-	if res.Annotations.UserOnly() {
-		s.Why = WhyAudienceUser
-		return Item{}, s, false
-	}
 	body, lineage := res.Text, "verbatim"
 	if body == "" {
 		body, lineage = m.describe(call, block)
@@ -159,7 +155,7 @@ func (m *Mapper) embedded(call Call, index int, block wire.Content) (Item, Suppr
 	}
 	item := m.item(fmt.Sprintf("%s#%d", call.ID, index), source, body, call.ReceivedAt, lineage)
 	item.SourceVersion = canon.Version([]byte(body))
-	if a := lastModified(block.Annotations, res.Annotations); a != "" {
+	if a := lastModified(block.Annotations); a != "" {
 		item.SourceVersion = a
 	}
 	item.Eligibility = fmt.Sprintf("%s %s embedded resource %s", m.Context.ProducerID, call.Tool, res.URI)

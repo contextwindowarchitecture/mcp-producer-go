@@ -59,9 +59,8 @@ type ResourceContents struct {
 	MIMEType string `json:"mimeType,omitempty"`
 	Text     string `json:"text,omitempty"`
 	// Blob is the base64 payload of a binary resource.
-	Blob        string          `json:"blob,omitempty"`
-	Annotations *Annotations    `json:"annotations,omitempty"`
-	Meta        json.RawMessage `json:"_meta,omitempty"`
+	Blob string          `json:"blob,omitempty"`
+	Meta json.RawMessage `json:"_meta,omitempty"`
 }
 
 // ReadResourceResult is the result member of a resources/read response.

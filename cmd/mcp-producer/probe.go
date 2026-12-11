@@ -21,7 +21,7 @@ import (
 // JSON-RPC result. With -record it also appends the request and result to a
 // case's input.json, as docs/fixtures.md lays it out.
 //
-//	probe [-url URL | -cmd "command args" | -testserver] tools
+//	probe [-url URL | -cmd "command args" | -testserver] tools|resources|prompts
 //	probe ... call <tool> [arguments JSON]
 //	probe ... read <uri>
 //	probe ... prompt <name> [arguments JSON]
@@ -41,7 +41,7 @@ func runProbe(args []string) error {
 	}
 	rest := fs.Args()
 	if len(rest) == 0 {
-		return errors.New("probe needs tools, call, read or prompt")
+		return errors.New("probe needs tools, resources, prompts, call, read or prompt")
 	}
 	if *record != "" && *id == "" {
 		return errors.New("-record needs -id")
@@ -82,11 +82,24 @@ func runProbe(args []string) error {
 		result = res
 		list = "tools"
 		entry = res.Tools
+	case "resources":
+		res, err := session.ListResources(ctx, nil)
+		if err != nil {
+			return err
+		}
+		result = res
+	case "prompts":
+		res, err := session.ListPrompts(ctx, nil)
+		if err != nil {
+			return err
+		}
+		result = res
 	case "call":
 		if len(rest) < 2 {
 			return errors.New("call needs a tool name")
 		}
-		var arguments json.RawMessage
+		// MCP servers expect an arguments object; send {} when none is given.
+		arguments := json.RawMessage(`{}`)
 		if len(rest) > 2 {
 			arguments = json.RawMessage(rest[2])
 		}
@@ -111,7 +124,7 @@ func runProbe(args []string) error {
 		}
 		result = res
 		list = "reads"
-		entry = recordedRead(*id, rest[1], *purpose, *query, received, res, rpcErr)
+		entry = recordedRead(*id, rest[1], *purpose, *query, lastModified(ctx, session, rest[1]), received, res, rpcErr)
 	case "prompt":
 		if len(rest) < 2 {
 			return errors.New("prompt needs a name")
@@ -142,7 +155,7 @@ func runProbe(args []string) error {
 		return err
 	}
 	fmt.Println(string(pretty))
-	if *record == "" {
+	if *record == "" || entry == nil {
 		return nil
 	}
 	return appendRecord(*record, list, entry, session.InitializeResult().ServerInfo)
@@ -169,7 +182,21 @@ func recordedCall(id, tool string, arguments json.RawMessage, received string, r
 	return m
 }
 
-func recordedRead(id, uri, purpose, query, received string, res *mcp.ReadResourceResult, e *jsonrpc.Error) map[string]any {
+// lastModified finds the resource's lastModified annotation in resources/list,
+// which the host has at read time and the read result does not carry.
+func lastModified(ctx context.Context, session *mcp.ClientSession, uri string) string {
+	for r, err := range session.Resources(ctx, nil) {
+		if err != nil {
+			return ""
+		}
+		if r.URI == uri && r.Annotations != nil {
+			return r.Annotations.LastModified
+		}
+	}
+	return ""
+}
+
+func recordedRead(id, uri, purpose, query, modified, received string, res *mcp.ReadResourceResult, e *jsonrpc.Error) map[string]any {
 	m := map[string]any{"id": id, "uri": uri, "received_at": received}
 	if purpose != "" {
 		m["purpose"] = purpose
@@ -177,12 +204,37 @@ func recordedRead(id, uri, purpose, query, received string, res *mcp.ReadResourc
 	if query != "" {
 		m["query"] = query
 	}
+	if modified != "" {
+		m["last_modified"] = modified
+	}
 	if e != nil {
 		m["error"] = rpcError(e)
 	} else {
 		m["result"] = res
 	}
 	return m
+}
+
+// recordedFrom adds this server to recorded_from: one object for one
+// server, a list once entries come from more than one.
+func recordedFrom(existing any, server map[string]any) any {
+	var servers []any
+	switch e := existing.(type) {
+	case map[string]any:
+		servers = []any{e}
+	case []any:
+		servers = e
+	}
+	for _, s := range servers {
+		if m, ok := s.(map[string]any); ok && m["server"] == server["server"] && m["version"] == server["version"] {
+			return existing
+		}
+	}
+	servers = append(servers, server)
+	if len(servers) == 1 {
+		return servers[0]
+	}
+	return servers
 }
 
 // appendRecord adds entry to the named list of an input.json, creating the
@@ -200,7 +252,7 @@ func appendRecord(path, list string, entry any, server *mcp.Implementation) erro
 		}
 	}
 	if server != nil {
-		doc["recorded_from"] = map[string]any{"server": server.Name, "version": server.Version}
+		doc["recorded_from"] = recordedFrom(doc["recorded_from"], map[string]any{"server": server.Name, "version": server.Version})
 	}
 	raw, err := json.Marshal(entry)
 	if err != nil {

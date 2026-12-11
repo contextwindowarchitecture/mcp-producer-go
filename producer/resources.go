@@ -41,11 +41,6 @@ func (m *Mapper) MapResource(read Read) ([]Item, []Suppressed, error) {
 	var suppressed []Suppressed
 	for i, contents := range read.Result.Contents {
 		s := Suppressed{ReadID: read.ID, Block: i, Type: "contents", URI: contents.URI}
-		if contents.Annotations.UserOnly() {
-			s.Why = WhyAudienceUser
-			suppressed = append(suppressed, s)
-			continue
-		}
 		body, lineage := contents.Text, "verbatim"
 		if body == "" {
 			body, lineage = m.describeResource(read, contents)
@@ -65,8 +60,8 @@ func (m *Mapper) MapResource(read Read) ([]Item, []Suppressed, error) {
 		item.Scope = scope
 		item.Expires = expires
 		item.SourceVersion = canon.Version([]byte(body))
-		if a := lastModified(contents.Annotations); a != "" {
-			item.SourceVersion = a
+		if read.LastModified != "" {
+			item.SourceVersion = read.LastModified
 		}
 		item.Eligibility = fmt.Sprintf("%s resource %s", m.Context.ProducerID, contents.URI)
 		if read.Purpose == PurposeKnowledge {
@@ -110,7 +105,7 @@ func (m *Mapper) ResourceItems(prompt Prompt) ([]Item, []Suppressed, error) {
 			}
 			res := block.Resource
 			s := Suppressed{PromptID: prompt.ID, Block: bi, Type: block.Type, URI: res.URI}
-			if block.Annotations.UserOnly() || res.Annotations.UserOnly() {
+			if block.Annotations.UserOnly() {
 				s.Why = WhyAudienceUser
 				suppressed = append(suppressed, s)
 				continue
@@ -122,7 +117,7 @@ func (m *Mapper) ResourceItems(prompt Prompt) ([]Item, []Suppressed, error) {
 			}
 			item := m.item(fmt.Sprintf("%s#%d.%d", prompt.ID, mi, bi), res.URI, res.Text, prompt.ReceivedAt, "verbatim")
 			item.SourceVersion = canon.Version([]byte(res.Text))
-			if a := lastModified(block.Annotations, res.Annotations); a != "" {
+			if a := lastModified(block.Annotations); a != "" {
 				item.SourceVersion = a
 			}
 			item.Eligibility = fmt.Sprintf("%s prompt %s embedded resource %s", m.Context.ProducerID, prompt.Name, res.URI)

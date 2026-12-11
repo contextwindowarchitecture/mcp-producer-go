@@ -57,17 +57,22 @@ func TestReadDefaults(t *testing.T) {
 
 func TestReadTTLAndLastModified(t *testing.T) {
 	m := mapper()
-	items, _ := mapRead(t, m, read(t, "r1", "u", `{"ttlMs":1500,"contents":[
-	  {"uri":"u","text":"a","annotations":{"lastModified":"2026-01-02T03:04:05Z"}},
-	  {"uri":"u","text":"b"}]}`))
+	items, _ := mapRead(t, m, read(t, "r1", "u", `{"ttlMs":1500,"contents":[{"uri":"u","text":"a"},{"uri":"u","text":"b"}]}`))
 	if len(items) != 2 || items[0].ID != "r1#0" || items[1].ID != "r1#1" {
 		t.Fatalf("%s", mustJSON(items))
 	}
 	if items[0].Expires != "2026-09-22T11:59:31.5Z" || items[1].Expires != items[0].Expires {
 		t.Errorf("expires %q %q", items[0].Expires, items[1].Expires)
 	}
-	if items[0].SourceVersion != "2026-01-02T03:04:05Z" || items[1].SourceVersion != canon.Version([]byte("b")) {
+	if items[0].SourceVersion != canon.Version([]byte("a")) || items[1].SourceVersion != canon.Version([]byte("b")) {
 		t.Errorf("versions %q %q", items[0].SourceVersion, items[1].SourceVersion)
+	}
+	// The listing's lastModified, which the host passes, replaces the hash.
+	r := read(t, "r3", "u", `{"contents":[{"uri":"u","text":"a"}]}`)
+	r.LastModified = "2026-01-02T03:04:05Z"
+	items, _ = mapRead(t, m, r)
+	if items[0].SourceVersion != "2026-01-02T03:04:05Z" {
+		t.Errorf("version %q", items[0].SourceVersion)
 	}
 	// ttlMs 0 means re-read before each freeze, not an expired item.
 	items, _ = mapRead(t, m, read(t, "r2", "u", `{"ttlMs":0,"contents":[{"uri":"u","text":"a"}]}`))
@@ -136,14 +141,16 @@ func TestReadCacheScope(t *testing.T) {
 
 func TestReadSuppression(t *testing.T) {
 	m := mapper()
+	// Read contents carry no annotations in the MCP schema, so nothing in a
+	// read is audience-gated; a blob without a describer is the one drop.
 	items, suppressed := mapRead(t, m, read(t, "r1", "u", `{"contents":[
 	  {"uri":"u/a","text":"a"},
 	  {"uri":"u/b","blob":"AAAA","mimeType":"application/pdf"},
-	  {"uri":"u/c","text":"c","annotations":{"audience":["user"]}}]}`))
-	if len(items) != 1 || items[0].ID != "r1#0" {
+	  {"uri":"u/c","text":"c"}]}`))
+	if len(items) != 2 || items[0].ID != "r1#0" || items[1].ID != "r1#2" {
 		t.Errorf("%s", mustJSON(items))
 	}
-	if len(suppressed) != 2 || suppressed[0].Why != WhyNonText || suppressed[0].URI != "u/b" || suppressed[0].ReadID != "r1" || suppressed[1].Why != WhyAudienceUser || suppressed[1].Block != 2 {
+	if len(suppressed) != 1 || suppressed[0].Why != WhyNonText || suppressed[0].URI != "u/b" || suppressed[0].ReadID != "r1" || suppressed[0].Block != 1 {
 		t.Errorf("%+v", suppressed)
 	}
 	m.Hooks.DescribeResource = func(Read, wire.ResourceContents) (string, string) { return "a two-page invoice", "extracted" }

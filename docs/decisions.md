@@ -42,7 +42,7 @@ Rows 1 to 7 are the open questions in `guides/mcp.md`; row 8 is one this library
 | Resource read, id and slot | One item per `contents` entry with id `<read id>#<index>`; `Read.Purpose` `tool_results` gives `evidence.tool_results` and `observation`, `knowledge` gives `evidence.knowledge` and `reference_only` with `relevance` from `Hooks.Rerank` | `Read.Purpose`, `Hooks.Rerank` |
 | Resource bound for `evidence.knowledge` without a score | `Hooks.Rerank` absent or returning `ok: false` sends the item to `evidence.tool_results` and reports it as suppressed with `why: no_rerank`; the item is still emitted | `Hooks.Rerank` |
 | Resource `source` | The entry's `uri`; `Hooks.ReadSource` replaces it with a domain source | `Hooks.ReadSource` |
-| Resource `source_version` | The entry's `lastModified` annotation, else `sha256:` of the text | none |
+| Resource `source_version` | `Read.LastModified`, the `lastModified` annotation of the resource's `resources/list` entry, which the host passes since read contents carry no annotations in the MCP schema; else `sha256:` of the text | none |
 | Resource eligibility | `"<producer id> resource <uri>"` | none |
 | `cacheScope: "private"` | Items carry `Context.Scope`, which must set `tenant` or `user`; a read without either is an error, since the content depends on the caller's authorization | none |
 | `cacheScope: "public"` | Items carry `Options.PublicScope` when the host set it, else `Context.Scope`; an empty `PublicScope` carries no scope | `Options.PublicScope` |

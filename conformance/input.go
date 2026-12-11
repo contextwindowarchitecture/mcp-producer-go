@@ -79,13 +79,16 @@ type InputCall struct {
 
 // InputRead is one recorded resources/read.
 type InputRead struct {
-	ID         string                   `json:"id"`
-	URI        string                   `json:"uri"`
-	Purpose    string                   `json:"purpose,omitempty"`
-	Query      string                   `json:"query,omitempty"`
-	ReceivedAt string                   `json:"received_at,omitempty"`
-	Result     *wire.ReadResourceResult `json:"result,omitempty"`
-	Error      *wire.Error              `json:"error,omitempty"`
+	ID      string `json:"id"`
+	URI     string `json:"uri"`
+	Purpose string `json:"purpose,omitempty"`
+	Query   string `json:"query,omitempty"`
+	// LastModified is the resource's lastModified annotation from
+	// resources/list, as the host would pass it.
+	LastModified string                   `json:"last_modified,omitempty"`
+	ReceivedAt   string                   `json:"received_at,omitempty"`
+	Result       *wire.ReadResourceResult `json:"result,omitempty"`
+	Error        *wire.Error              `json:"error,omitempty"`
 }
 
 // InputPrompt is one recorded prompts/get.

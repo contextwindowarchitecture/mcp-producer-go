@@ -53,7 +53,7 @@ func Run(in Input) (*producer.Batch, *Report, error) {
 		}
 		items, suppressed, err := m.MapResource(producer.Read{
 			ID: r.ID, URI: r.URI, Purpose: producer.Purpose(r.Purpose), Query: r.Query,
-			Result: r.Result, Error: r.Error, ReceivedAt: at,
+			LastModified: r.LastModified, Result: r.Result, Error: r.Error, ReceivedAt: at,
 		})
 		if err != nil {
 			return nil, nil, err

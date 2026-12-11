@@ -96,6 +96,10 @@ type Read struct {
 	Result *wire.ReadResourceResult
 	// Error is the JSON-RPC error; nil when the read returned Result.
 	Error *wire.Error
+	// LastModified is the lastModified annotation of the resource's entry in
+	// resources/list, which the host has and the read result does not
+	// carry. When set it becomes source_version of every item of the read.
+	LastModified string
 	// ReceivedAt is when the host received the response. It becomes
 	// freshness, and with ttlMs the item's expires.
 	ReceivedAt time.Time
