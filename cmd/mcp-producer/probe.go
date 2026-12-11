@@ -15,6 +15,8 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/contextwindowarchitecture/mcp-producer-go/conformance/testserver"
+	"github.com/contextwindowarchitecture/mcp-producer-go/gosdk"
+	"github.com/contextwindowarchitecture/mcp-producer-go/producer"
 )
 
 // runProbe connects to a live MCP server, makes one request and prints its
@@ -26,6 +28,7 @@ import (
 //	probe ... read <uri>
 //	probe ... prompt <name> [arguments JSON]
 //	probe ... -record <input.json> -id <entry id> call ...
+//	probe ... -batch call ...   also prints the batch the binding mapped
 func runProbe(args []string) error {
 	fs := flag.NewFlagSet("probe", flag.ExitOnError)
 	url := fs.String("url", "", "a Streamable HTTP endpoint")
@@ -36,6 +39,8 @@ func runProbe(args []string) error {
 	purpose := fs.String("purpose", "", "for a recorded read: tool_results or knowledge")
 	query := fs.String("query", "", "for a recorded knowledge read: the query")
 	timeout := fs.Duration("timeout", 30*time.Second, "request timeout")
+	batch := fs.Bool("batch", false, "attach the producer as middleware and print the batch, report and proposals after the request")
+	producerID := fs.String("producer", "probe-mcp", "with -batch: the producer id")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -49,7 +54,11 @@ func runProbe(args []string) error {
 
 	ctx, cancel := context.WithTimeout(context.Background(), *timeout)
 	defer cancel()
-	client := mcp.NewClient(&mcp.Implementation{Name: "mcp-producer-probe", Version: "0.1.0"}, nil)
+	client := mcp.NewClient(&mcp.Implementation{Name: "mcp-producer-probe", Version: "0.1.0"}, gosdk.ClientOptions(nil))
+	var binding *gosdk.Binding
+	if *batch {
+		binding = gosdk.Attach(client, producer.Context{ProducerID: *producerID}, gosdk.Options{})
+	}
 	var session *mcp.ClientSession
 	var err error
 	switch {
@@ -155,10 +164,36 @@ func runProbe(args []string) error {
 		return err
 	}
 	fmt.Println(string(pretty))
+	if binding != nil {
+		if err := printBatch(binding); err != nil {
+			return err
+		}
+	}
 	if *record == "" || entry == nil {
 		return nil
 	}
 	return appendRecord(*record, list, entry, session.InitializeResult().ServerInfo)
+}
+
+// printBatch prints what the binding mapped from the request: the batch,
+// the report and, after a tools/list, the proposals with their freshness.
+func printBatch(b *gosdk.Binding) error {
+	batch, report := b.Batch()
+	if err := producer.Validate(batch); err != nil {
+		return fmt.Errorf("batch does not validate: %w", err)
+	}
+	out := map[string]any{"batch": batch, "report": report}
+	if proposals, fresh, err := b.Proposals(); err != nil {
+		return err
+	} else if proposals != nil {
+		out["proposals"] = map[string]any{"fresh": fresh, "proposals": proposals}
+	}
+	pretty, err := json.MarshalIndent(out, "", "  ")
+	if err != nil {
+		return err
+	}
+	fmt.Println(string(pretty))
+	return nil
 }
 
 func rpcError(e *jsonrpc.Error) map[string]any {
