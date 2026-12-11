@@ -11,7 +11,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
-	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -33,6 +32,9 @@ func New() *mcp.Server {
 	s := mcp.NewServer(&mcp.Implementation{Name: Name, Version: Version}, &mcp.ServerOptions{
 		Instructions: "Test shapes for the CWA MCP producer.",
 		SetCacheable: cacheable,
+		// Subscriptions are accepted so that resources/updated can be tested.
+		SubscribeHandler:   func(context.Context, *mcp.SubscribeRequest) error { return nil },
+		UnsubscribeHandler: func(context.Context, *mcp.UnsubscribeRequest) error { return nil },
 	})
 	addTools(s)
 	addResources(s)
@@ -263,15 +265,19 @@ func addPrompts(s *mcp.Server) {
 		})
 }
 
-// Connect starts the server over an in-memory transport and returns a
+// Connect starts a new server over an in-memory transport and returns a
 // connected client session, for tests and for the probe.
 func Connect(ctx context.Context, client *mcp.Client) (*mcp.ClientSession, error) {
+	return ConnectServer(ctx, New(), client)
+}
+
+// ConnectServer connects client to s over an in-memory transport. A test
+// that needs the server handle, to add a tool or signal a resource update,
+// builds the server with New and calls this.
+func ConnectServer(ctx context.Context, s *mcp.Server, client *mcp.Client) (*mcp.ClientSession, error) {
 	ct, st := mcp.NewInMemoryTransports()
-	if _, err := New().Connect(ctx, st, nil); err != nil {
+	if _, err := s.Connect(ctx, st, nil); err != nil {
 		return nil, err
 	}
 	return client.Connect(ctx, ct, nil)
 }
-
-// Started is when the package was loaded; tests use it as a fixed clock.
-var Started = time.Now()
