@@ -167,13 +167,16 @@ type Input struct {
 	QueryID, Query string
 	// History holds the earlier turns, in the order they were said.
 	History []Turn
+	// State is the body of the one state.task item, what the application's
+	// own state machine says is true now; none when empty.
+	State string
 }
 
 // Snapshot freezes one request. Each producer's batch goes in under the
 // identity the application authenticated, producer { id, kind: "mcp" }; the
 // capability policy's admitted tools go in under its own identity with the
-// grant; the application writes the instructions, the history and the query
-// itself.
+// grant; the application writes the instructions, the task state, the
+// history and the query itself.
 func (r Route) Snapshot(in Input) (Object, error) {
 	now := in.Now.UTC().Format(time.RFC3339Nano)
 	scope := Object{"tenant": r.Tenant, "user": r.User, "task": r.Task}
@@ -207,6 +210,13 @@ func (r Route) Snapshot(in Input) (Object, error) {
 		}
 		obj["producer"] = Object{"id": p.ID, "kind": "mcp"}
 		batches = append(batches, obj)
+	}
+	if in.State != "" {
+		batches = append(batches, Object{"producer": Object{"id": "state-svc", "kind": "state"}, "excluded": []any{}, "items": []Object{{
+			"id": "task:state", "slot": "state.task", "source": "state-svc:task", "source_version": "1",
+			"authority": "state", "trust": "verified", "freshness": now, "lineage": "extracted",
+			"scope": scope, "body": in.State,
+		}}})
 	}
 	turns := []Object{}
 	for _, t := range in.History {
