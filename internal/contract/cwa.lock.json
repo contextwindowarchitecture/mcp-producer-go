@@ -1,0 +1,14 @@
+{
+  "repository": "contextwindowarchitecture/contextwindowarchitecture",
+  "spec_commit": "733aa776d173f01e2c12a117a499f908e7c8735f",
+  "dirty": false,
+  "files": {
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "NOTICE": "6ee4f6df4d823fb69f7eeb80a07cc5ffc216d34fa27bed4e8e26cfe8097044bd",
+    "contract/reasons.json": "43f26fd33c53851e7177263676a73e232df4964a1d421f655cbbc173df88fd9e",
+    "contract/slot-defaults.json": "89e2f6636e081995615426f5f29e4f0933d851906b78c2d7955271a4109df60d",
+    "schema/context_item.schema.json": "de2de6038743aa5f0b473e409e7369aa4fffb515661a71803429fd9017ee8726",
+    "schema/producer_batch.schema.json": "b80ef391cd53730d14de9d942ae5da41d26f2bb512eec3ba42d6adfc61eaf959",
+    "schema/route_policy.schema.json": "b663f14d3fef319b038340842f200dd80b3632d6e1342babce044c4abb96c268"
+  }
+}
