@@ -1,0 +1,98 @@
+{
+  "calls": [
+    {
+      "arguments": {
+        "apiVersion": "v1",
+        "kind": "Pod",
+        "name": "api-7f9c",
+        "namespace": "cwa-poc"
+      },
+      "id": "c1",
+      "received_at": "2026-12-11T06:57:08Z",
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "mcp-producer-testserver",
+            "version": "0.1.0"
+          }
+        },
+        "content": [
+          {
+            "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: api-7f9c\n  namespace: cwa-poc\n  resourceVersion: \"48213907\"\nstatus:\n  phase: Running\n",
+            "type": "text"
+          }
+        ],
+        "resultType": "complete",
+        "structuredContent": {
+          "apiVersion": "v1",
+          "kind": "Pod",
+          "metadata": {
+            "name": "api-7f9c",
+            "namespace": "cwa-poc",
+            "resourceVersion": "48213907"
+          },
+          "status": {
+            "phase": "Running"
+          }
+        }
+      },
+      "tool": "resources_get"
+    },
+    {
+      "arguments": {
+        "apiVersion": "v1",
+        "kind": "Pod",
+        "name": "api-7f9c",
+        "namespace": "cwa-poc"
+      },
+      "id": "c2",
+      "received_at": "2026-12-11T06:57:08Z",
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "mcp-producer-testserver",
+            "version": "0.1.0"
+          }
+        },
+        "content": [
+          {
+            "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: api-7f9c\n  namespace: cwa-poc\n  resourceVersion: \"48213907\"\nstatus:\n  phase: Running\n",
+            "type": "text"
+          }
+        ],
+        "resultType": "complete",
+        "structuredContent": {
+          "apiVersion": "v1",
+          "kind": "Pod",
+          "metadata": {
+            "name": "api-7f9c",
+            "namespace": "cwa-poc",
+            "resourceVersion": "48213907"
+          },
+          "status": {
+            "phase": "Running"
+          }
+        }
+      },
+      "tool": "resources_get"
+    }
+  ],
+  "context": {
+    "producer_id": "ocp-mcp",
+    "received_at": "2026-09-22T12:00:00Z",
+    "scope": {
+      "tenant": "acme",
+      "user": "u_91"
+    },
+    "verified": false
+  },
+  "options": {
+    "source_template": "ocp:prod-east/{namespace}/{kind}/{name}"
+  },
+  "prompts": [],
+  "reads": [],
+  "recorded_from": {
+    "server": "mcp-producer-testserver",
+    "version": "0.1.0"
+  }
+}

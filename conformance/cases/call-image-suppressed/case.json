@@ -1,0 +1,7 @@
+{
+  "id": "call-image-suppressed",
+  "rules": [
+    "R-10"
+  ],
+  "description": "Image and audio blocks have no text and no describer here: each is suppressed with why non_text, and a result left with no text yields no item and is reported as empty_result."
+}

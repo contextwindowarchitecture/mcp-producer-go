@@ -1,0 +1,8 @@
+{
+  "id": "call-embedded-resource",
+  "rules": [
+    "R-10",
+    "R-13"
+  ],
+  "description": "Each embedded resource block becomes its own item with id <call id>#<block index>, source the resource uri, source_version the block's lastModified annotation else the text hash; a blob with no describer is suppressed as non_text; the call's text blocks form the call's own item."
+}

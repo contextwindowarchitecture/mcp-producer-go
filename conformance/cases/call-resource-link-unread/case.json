@@ -1,0 +1,8 @@
+{
+  "id": "call-resource-link-unread",
+  "rules": [
+    "R-10",
+    "R-13"
+  ],
+  "description": "A resource_link block is a pointer the host has not followed: its uri, name and description join the body as text with lineage extracted; no resource item is made until the host reads it."
+}

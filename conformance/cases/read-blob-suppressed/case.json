@@ -1,0 +1,7 @@
+{
+  "id": "read-blob-suppressed",
+  "rules": [
+    "R-10"
+  ],
+  "description": "A blob read without a describer yields no item and is reported as suppressed with why non_text, with the uri."
+}

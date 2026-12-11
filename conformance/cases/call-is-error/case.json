@@ -1,0 +1,8 @@
+{
+  "id": "call-is-error",
+  "rules": [
+    "R-10",
+    "R-13"
+  ],
+  "description": "A result with isError true is still evidence: one item with the error text as body, authority observation, so the model sees that the call failed."
+}

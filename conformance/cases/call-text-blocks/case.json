@@ -1,0 +1,8 @@
+{
+  "id": "call-text-blocks",
+  "rules": [
+    "R-10",
+    "R-13"
+  ],
+  "description": "A result of several text blocks and no structuredContent becomes one item whose body is the blocks joined by a blank line, lineage verbatim."
+}

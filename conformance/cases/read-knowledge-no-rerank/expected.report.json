@@ -1,0 +1,11 @@
+{
+  "suppressed": [
+    {
+      "block": 0,
+      "read_id": "r1",
+      "type": "contents",
+      "uri": "test://static/doc.md",
+      "why": "no_rerank"
+    }
+  ]
+}

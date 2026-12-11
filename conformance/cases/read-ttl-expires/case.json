@@ -1,0 +1,8 @@
+{
+  "id": "read-ttl-expires",
+  "rules": [
+    "R-10",
+    "R-13"
+  ],
+  "description": "A read with a positive ttlMs gets expires = received_at + ttlMs on every item; the item is evidence until then."
+}

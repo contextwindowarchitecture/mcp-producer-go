@@ -166,6 +166,36 @@ func addTools(s *mcp.Server) {
 			return &mcp.CallToolResult{Content: []mcp.Content{text(strings.Join(lines, "\n"))}, StructuredContent: structured}, nil
 		})
 
+	s.AddTool(&mcp.Tool{Name: "text_blocks", Description: "Returns three text blocks.", InputSchema: obj, Annotations: readOnly},
+		func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+			return &mcp.CallToolResult{Content: []mcp.Content{text("Namespace cwa-poc has 3 pods."), text("2 are Running."), text("1 is Pending: worker-5d, unschedulable, insufficient cpu.")}}, nil
+		})
+
+	getArg := map[string]any{"type": "object", "properties": map[string]any{
+		"apiVersion": map[string]any{"type": "string"}, "kind": map[string]any{"type": "string"},
+		"namespace": map[string]any{"type": "string"}, "name": map[string]any{"type": "string"},
+	}, "required": []string{"apiVersion", "kind", "name"}}
+	s.AddTool(&mcp.Tool{Name: "resources_get", Description: "Gets one object as YAML, like the reference server's resources_get.", InputSchema: getArg, Annotations: readOnly},
+		func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+			var in struct {
+				APIVersion string `json:"apiVersion"`
+				Kind       string `json:"kind"`
+				Namespace  string `json:"namespace"`
+				Name       string `json:"name"`
+			}
+			_ = json.Unmarshal(req.Params.Arguments, &in)
+			if in.Name != "api-7f9c" {
+				return &mcp.CallToolResult{IsError: true,
+					Content:           []mcp.Content{text(fmt.Sprintf("failed to get %s: %s %q not found", strings.ToLower(in.Kind), strings.ToLower(in.Kind)+"s", in.Name))},
+					StructuredContent: map[string]any{"code": 404, "reason": "NotFound"}}, nil
+			}
+			yaml := "apiVersion: v1\nkind: Pod\nmetadata:\n  name: api-7f9c\n  namespace: cwa-poc\n  resourceVersion: \"48213907\"\nstatus:\n  phase: Running\n"
+			structured := map[string]any{"apiVersion": "v1", "kind": "Pod",
+				"metadata": map[string]any{"name": "api-7f9c", "namespace": "cwa-poc", "resourceVersion": "48213907"},
+				"status":   map[string]any{"phase": "Running"}}
+			return &mcp.CallToolResult{Content: []mcp.Content{text(yaml)}, StructuredContent: structured}, nil
+		})
+
 	s.AddTool(&mcp.Tool{Name: "empty", Description: "Returns no content.", InputSchema: obj, Annotations: readOnly},
 		func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			return &mcp.CallToolResult{Content: []mcp.Content{}}, nil

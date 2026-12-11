@@ -1,0 +1,22 @@
+{
+  "excluded": [],
+  "items": [
+    {
+      "authority": "observation",
+      "body": "Namespace cwa-poc has 3 pods.\n\n2 are Running.\n\n1 is Pending: worker-5d, unschedulable, insufficient cpu.",
+      "eligibility": "ocp-mcp text_blocks result",
+      "freshness": "2026-12-11T06:57:07Z",
+      "id": "c1",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "mcp:text_blocks?44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "source_version": "sha256:56412549a2e2c3492f2b2f06c935f7493061ea1149ea8bd19718b3f8da7f0be6",
+      "trust": "unverified"
+    }
+  ]
+}

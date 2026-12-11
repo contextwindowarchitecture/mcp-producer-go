@@ -1,0 +1,21 @@
+{
+  "excluded": [],
+  "items": [
+    {
+      "authority": "observation",
+      "body": "{\"echo\":\"all pods ready\",\"length\":14}",
+      "eligibility": "ocp-mcp echo_structured result",
+      "freshness": "2026-12-11T06:57:08Z",
+      "id": "c1",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "mcp:echo_structured?0053ef19ffce634ad632a3a1b0ae9680ce9ad253046db0095fdd144a42a00df1",
+      "source_version": "sha256:d6636edf3eb0e52093287e06aefba42337712d877c8ae9c526457a1dbd117fbd",
+      "trust": "unverified"
+    }
+  ]
+}

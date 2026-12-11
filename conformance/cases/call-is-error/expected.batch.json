@@ -1,0 +1,22 @@
+{
+  "excluded": [],
+  "items": [
+    {
+      "authority": "observation",
+      "body": "failed to get pod: pods \"api-7f9c\" not found",
+      "eligibility": "ocp-mcp is_error_text result",
+      "freshness": "2026-12-11T06:57:07Z",
+      "id": "c1",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "mcp:is_error_text?44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "source_version": "sha256:ee76709173b3991da99cdce1c95f751bb66d7322eb12cc07209378756d35cfa7",
+      "trust": "unverified"
+    }
+  ]
+}

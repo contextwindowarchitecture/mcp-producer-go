@@ -1,0 +1,8 @@
+{
+  "id": "call-is-error-structured",
+  "rules": [
+    "R-10",
+    "R-13"
+  ],
+  "description": "An isError result that also carries structuredContent, as a Kubernetes Status error does, keeps both: the text, a blank line, then the canonical structuredContent, lineage extracted."
+}

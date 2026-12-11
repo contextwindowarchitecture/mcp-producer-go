@@ -1,0 +1,8 @@
+{
+  "id": "prompt-embedded-resource",
+  "rules": [
+    "R-10",
+    "R-13"
+  ],
+  "description": "An embedded resource inside a prompts/get message becomes an item with id <prompt id>#<message>.<block>, source the uri, source_version the block's lastModified else the hash; the prompt's text messages are not evidence."
+}

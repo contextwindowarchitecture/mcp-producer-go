@@ -1,0 +1,85 @@
+{
+  "calls": [],
+  "context": {
+    "producer_id": "ocp-mcp",
+    "received_at": "2026-09-22T12:00:00Z",
+    "scope": {
+      "tenant": "acme",
+      "user": "u_91"
+    },
+    "verified": false
+  },
+  "options": {},
+  "prompts": [],
+  "reads": [
+    {
+      "id": "r1",
+      "received_at": "2026-12-11T06:57:08Z",
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "mcp-producer-testserver",
+            "version": "0.1.0"
+          }
+        },
+        "cacheScope": "public",
+        "contents": [
+          {
+            "blob": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+            "mimeType": "image/png",
+            "uri": "test://blob/pixel.png"
+          }
+        ],
+        "resultType": "complete",
+        "ttlMs": 0
+      },
+      "uri": "test://blob/pixel.png"
+    },
+    {
+      "id": "r2",
+      "received_at": "2026-12-11T06:57:29Z",
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "icons": [
+              {
+                "mimeType": "image/svg+xml",
+                "sizes": [
+                  "any"
+                ],
+                "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMxRjI5MzciIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSIzIiB5PSI0IiB3aWR0aD0iMTgiIGhlaWdodD0iNyIgcng9IjIiLz48cmVjdCB4PSIzIiB5PSIxMyIgd2lkdGg9IjE4IiBoZWlnaHQ9IjciIHJ4PSIyIi8+PHBhdGggZD0iTTcgNy41aC4wMU03IDE2LjVoLjAxIi8+PC9zdmc+",
+                "theme": "light"
+              },
+              {
+                "mimeType": "image/svg+xml",
+                "sizes": [
+                  "any"
+                ],
+                "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGOUZBRkIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSIzIiB5PSI0IiB3aWR0aD0iMTgiIGhlaWdodD0iNyIgcng9IjIiLz48cmVjdCB4PSIzIiB5PSIxMyIgd2lkdGg9IjE4IiBoZWlnaHQ9IjciIHJ4PSIyIi8+PHBhdGggZD0iTTcgNy41aC4wMU03IDE2LjVoLjAxIi8+PC9zdmc+",
+                "theme": "dark"
+              }
+            ],
+            "name": "mcp-servers/everything",
+            "title": "Everything Reference Server",
+            "version": "2.4.1"
+          }
+        },
+        "cacheScope": "private",
+        "contents": [
+          {
+            "blob": "UmVzb3VyY2UgMTogVGhpcyBpcyBhIGJhc2U2NCBibG9iIGNyZWF0ZWQgYXQgMTI6NTc6MjkgQU0=",
+            "mimeType": "application/octet-stream",
+            "uri": "demo://resource/dynamic/blob/1"
+          }
+        ],
+        "resultType": "complete",
+        "ttlMs": 0
+      },
+      "uri": "demo://resource/dynamic/blob/1"
+    }
+  ],
+  "recorded_from": {
+    "server": "mcp-servers/everything",
+    "version": "2.4.1"
+  }
+}

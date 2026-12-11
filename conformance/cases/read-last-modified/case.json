@@ -1,0 +1,7 @@
+{
+  "id": "read-last-modified",
+  "rules": [
+    "R-13"
+  ],
+  "description": "The resource's lastModified annotation in resources/list, passed by the host as last_modified, becomes source_version in place of the text hash."
+}

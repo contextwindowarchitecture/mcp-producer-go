@@ -1,0 +1,18 @@
+{
+  "suppressed": [
+    {
+      "block": 0,
+      "read_id": "r1",
+      "type": "contents",
+      "uri": "test://blob/pixel.png",
+      "why": "non_text"
+    },
+    {
+      "block": 0,
+      "read_id": "r2",
+      "type": "contents",
+      "uri": "demo://resource/dynamic/blob/1",
+      "why": "non_text"
+    }
+  ]
+}

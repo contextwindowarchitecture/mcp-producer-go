@@ -1,0 +1,106 @@
+{
+  "calls": [
+    {
+      "arguments": {
+        "text": "hat"
+      },
+      "id": "c1",
+      "read_only_hint": false,
+      "received_at": "2026-12-11T06:57:08Z",
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "mcp-producer-testserver",
+            "version": "0.1.0"
+          }
+        },
+        "content": [
+          {
+            "text": "added hat",
+            "type": "text"
+          }
+        ],
+        "resultType": "complete",
+        "structuredContent": {
+          "added": "hat",
+          "basket_size": 1
+        }
+      },
+      "tool": "add_to_basket"
+    },
+    {
+      "arguments": {
+        "text": "hat"
+      },
+      "id": "c2",
+      "read_only_hint": false,
+      "received_at": "2026-12-11T06:57:08Z",
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "mcp-producer-testserver",
+            "version": "0.1.0"
+          }
+        },
+        "content": [
+          {
+            "text": "added hat",
+            "type": "text"
+          }
+        ],
+        "resultType": "complete",
+        "structuredContent": {
+          "added": "hat",
+          "basket_size": 1
+        }
+      },
+      "tool": "add_to_basket"
+    },
+    {
+      "arguments": {
+        "text": "hat"
+      },
+      "id": "c3",
+      "read_only_hint": true,
+      "received_at": "2026-12-11T06:57:08Z",
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "mcp-producer-testserver",
+            "version": "0.1.0"
+          }
+        },
+        "content": [
+          {
+            "text": "{\"echo\":\"hat\",\"length\":3}",
+            "type": "text"
+          }
+        ],
+        "resultType": "complete",
+        "structuredContent": {
+          "echo": "hat",
+          "length": 3
+        }
+      },
+      "tool": "echo_structured"
+    }
+  ],
+  "context": {
+    "producer_id": "ocp-mcp",
+    "received_at": "2026-09-22T12:00:00Z",
+    "scope": {
+      "tenant": "acme",
+      "user": "u_91"
+    },
+    "verified": true
+  },
+  "options": {
+    "key_by_call_from_annotations": true
+  },
+  "prompts": [],
+  "reads": [],
+  "recorded_from": {
+    "server": "mcp-producer-testserver",
+    "version": "0.1.0"
+  }
+}

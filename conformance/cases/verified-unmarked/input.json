@@ -1,0 +1,47 @@
+{
+  "calls": [
+    {
+      "arguments": {
+        "text": "all pods ready"
+      },
+      "id": "c1",
+      "received_at": "2026-12-11T06:57:08Z",
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "mcp-producer-testserver",
+            "version": "0.1.0"
+          }
+        },
+        "content": [
+          {
+            "text": "{\"echo\":\"all pods ready\",\"length\":14}",
+            "type": "text"
+          }
+        ],
+        "resultType": "complete",
+        "structuredContent": {
+          "echo": "all pods ready",
+          "length": 14
+        }
+      },
+      "tool": "echo_structured"
+    }
+  ],
+  "context": {
+    "producer_id": "ocp-mcp",
+    "received_at": "2026-09-22T12:00:00Z",
+    "scope": {
+      "tenant": "acme",
+      "user": "u_91"
+    },
+    "verified": true
+  },
+  "options": {},
+  "prompts": [],
+  "reads": [],
+  "recorded_from": {
+    "server": "mcp-producer-testserver",
+    "version": "0.1.0"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "id": "source-cluster-prefix",
+  "rules": [
+    "R-13"
+  ],
+  "description": "A source template names the object the host knows the call describes, so two calls for the same object share one source and the assembler keeps the fresher one."
+}

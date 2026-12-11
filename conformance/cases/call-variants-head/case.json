@@ -1,0 +1,7 @@
+{
+  "id": "call-variants-head",
+  "rules": [
+    "R-13"
+  ],
+  "description": "A variants hook adds a head variant to a long body only; a short body gets none. Variants carry their own method and lineage."
+}

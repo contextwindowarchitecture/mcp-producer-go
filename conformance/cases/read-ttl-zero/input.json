@@ -1,0 +1,105 @@
+{
+  "calls": [],
+  "context": {
+    "producer_id": "ocp-mcp",
+    "received_at": "2026-09-22T12:00:00Z",
+    "scope": {
+      "tenant": "acme",
+      "user": "u_91"
+    },
+    "verified": false
+  },
+  "options": {},
+  "prompts": [],
+  "reads": [
+    {
+      "id": "r1",
+      "received_at": "2026-12-11T06:57:08Z",
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "mcp-producer-testserver",
+            "version": "0.1.0"
+          }
+        },
+        "cacheScope": "public",
+        "contents": [
+          {
+            "mimeType": "text/plain",
+            "text": "api-7f9c Running 1/1",
+            "uri": "test://live/status.txt"
+          }
+        ],
+        "resultType": "complete",
+        "ttlMs": 0
+      },
+      "uri": "test://live/status.txt"
+    },
+    {
+      "id": "r2",
+      "received_at": "2026-12-11T06:57:29Z",
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "icons": [
+              {
+                "mimeType": "image/svg+xml",
+                "sizes": [
+                  "any"
+                ],
+                "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMxRjI5MzciIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSIzIiB5PSI0IiB3aWR0aD0iMTgiIGhlaWdodD0iNyIgcng9IjIiLz48cmVjdCB4PSIzIiB5PSIxMyIgd2lkdGg9IjE4IiBoZWlnaHQ9IjciIHJ4PSIyIi8+PHBhdGggZD0iTTcgNy41aC4wMU03IDE2LjVoLjAxIi8+PC9zdmc+",
+                "theme": "light"
+              },
+              {
+                "mimeType": "image/svg+xml",
+                "sizes": [
+                  "any"
+                ],
+                "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGOUZBRkIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSIzIiB5PSI0IiB3aWR0aD0iMTgiIGhlaWdodD0iNyIgcng9IjIiLz48cmVjdCB4PSIzIiB5PSIxMyIgd2lkdGg9IjE4IiBoZWlnaHQ9IjciIHJ4PSIyIi8+PHBhdGggZD0iTTcgNy41aC4wMU03IDE2LjVoLjAxIi8+PC9zdmc+",
+                "theme": "dark"
+              }
+            ],
+            "name": "mcp-servers/everything",
+            "title": "Everything Reference Server",
+            "version": "2.4.1"
+          }
+        },
+        "cacheScope": "private",
+        "contents": [
+          {
+            "mimeType": "application/json",
+            "text": "{\n  \"id\": 1,\n  \"name\": \"Summer Hat\",\n  \"price\": 29.99,\n  \"category\": \"accessories\"\n}",
+            "uri": "demo://resource/collection/item/1"
+          },
+          {
+            "mimeType": "application/json",
+            "text": "{\n  \"id\": 2,\n  \"name\": \"Beach Towel\",\n  \"price\": 19.99,\n  \"category\": \"accessories\"\n}",
+            "uri": "demo://resource/collection/item/2"
+          },
+          {
+            "mimeType": "application/json",
+            "text": "{\n  \"id\": 3,\n  \"name\": \"Sunglasses\",\n  \"price\": 49.99,\n  \"category\": \"accessories\"\n}",
+            "uri": "demo://resource/collection/item/3"
+          },
+          {
+            "mimeType": "application/json",
+            "text": "{\n  \"id\": 4,\n  \"name\": \"Flip Flops\",\n  \"price\": 14.99,\n  \"category\": \"footwear\"\n}",
+            "uri": "demo://resource/collection/item/4"
+          },
+          {
+            "mimeType": "application/json",
+            "text": "{\n  \"id\": 5,\n  \"name\": \"Sunscreen SPF50\",\n  \"price\": 12.99,\n  \"category\": \"skincare\"\n}",
+            "uri": "demo://resource/collection/item/5"
+          }
+        ],
+        "resultType": "complete",
+        "ttlMs": 0
+      },
+      "uri": "demo://resource/collection/summer-specials"
+    }
+  ],
+  "recorded_from": {
+    "server": "mcp-servers/everything",
+    "version": "2.4.1"
+  }
+}

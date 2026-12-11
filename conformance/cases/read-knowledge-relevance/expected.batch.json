@@ -1,0 +1,24 @@
+{
+  "excluded": [],
+  "items": [
+    {
+      "authority": "reference_only",
+      "body": "# Refund policy\n\nPro plans refund in full within 30 days of purchase.",
+      "eligibility": "ocp-mcp resource test://static/doc.md",
+      "expires": "2026-12-11T07:57:08Z",
+      "freshness": "2026-12-11T06:57:08Z",
+      "id": "r1#0",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "relevance": 0.83,
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.knowledge",
+      "source": "test://static/doc.md",
+      "source_version": "sha256:cc125a3b64f70105f9af4bd01f41c2fd1f9eccc6fd3da87bcba42bf17f138d03",
+      "trust": "unverified"
+    }
+  ]
+}

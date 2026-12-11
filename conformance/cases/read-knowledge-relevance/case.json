@@ -1,0 +1,8 @@
+{
+  "id": "read-knowledge-relevance",
+  "rules": [
+    "R-10",
+    "R-13"
+  ],
+  "description": "A read for knowledge with a reranker becomes an evidence.knowledge item with authority reference_only and the reranker's relevance."
+}

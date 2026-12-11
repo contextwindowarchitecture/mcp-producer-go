@@ -1,0 +1,22 @@
+{
+  "suppressed": [
+    {
+      "block": 0,
+      "call_id": "c1",
+      "type": "text",
+      "why": "audience_user"
+    },
+    {
+      "block": 0,
+      "call_id": "c2",
+      "type": "text",
+      "why": "audience_user"
+    },
+    {
+      "block": -1,
+      "call_id": "c2",
+      "type": "result",
+      "why": "empty_result"
+    }
+  ]
+}

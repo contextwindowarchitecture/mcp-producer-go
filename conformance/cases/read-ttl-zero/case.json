@@ -1,0 +1,8 @@
+{
+  "id": "read-ttl-zero",
+  "rules": [
+    "R-10",
+    "R-13"
+  ],
+  "description": "A read with ttlMs 0 is immediately stale per MCP: the item carries no expires, since the host re-reads before each freeze rather than keeping an expired item."
+}

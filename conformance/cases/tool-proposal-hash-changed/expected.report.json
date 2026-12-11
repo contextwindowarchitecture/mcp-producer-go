@@ -1,0 +1,100 @@
+{
+  "proposals": {
+    "admitted": [
+      {
+        "authority": "governing",
+        "body": "{\"description\":\"Echoes text as structured content.\",\"inputSchema\":{\"properties\":{\"text\":{\"type\":\"string\"}},\"required\":[\"text\"],\"type\":\"object\"},\"name\":\"echo_structured\"}",
+        "eligibility": "allow-list v2 route ops-chat admits tool:ocp-mcp/echo_structured",
+        "freshness": "2026-09-22T12:00:00Z",
+        "id": "tool:ocp-mcp/echo_structured",
+        "injection_risk": "none",
+        "lineage": "verbatim",
+        "slot": "governance.capabilities",
+        "source": "allowlist.json",
+        "source_version": "v2+sha256:0a2aea5ce410735ab943a0588237e648c639bbf3140f311242c3bc184f5d7e3e",
+        "trust": "verified"
+      },
+      {
+        "authority": "governing",
+        "body": "{\"description\":\"Gets one object as YAML, like the reference server's resources_get.\",\"inputSchema\":{\"properties\":{\"apiVersion\":{\"type\":\"string\"},\"kind\":{\"type\":\"string\"},\"name\":{\"type\":\"string\"},\"namespace\":{\"type\":\"string\"}},\"required\":[\"apiVersion\",\"kind\",\"name\"],\"type\":\"object\"},\"name\":\"resources_get\"}",
+        "eligibility": "allow-list v2 route ops-chat admits tool:ocp-mcp/resources_get",
+        "freshness": "2026-09-22T12:00:00Z",
+        "id": "tool:ocp-mcp/resources_get",
+        "injection_risk": "none",
+        "lineage": "verbatim",
+        "slot": "governance.capabilities",
+        "source": "allowlist.json",
+        "source_version": "v2+sha256:75a35e02489de8808b803dc581bcee003392c9a0774c522c42d003284f79c2ce",
+        "trust": "verified"
+      }
+    ],
+    "declined": [
+      {
+        "id": "tool:ocp-mcp/add_to_basket",
+        "reason": "not_listed"
+      },
+      {
+        "id": "tool:ocp-mcp/annotated",
+        "reason": "not_listed"
+      },
+      {
+        "id": "tool:ocp-mcp/audio",
+        "reason": "not_listed"
+      },
+      {
+        "id": "tool:ocp-mcp/embedded_resource",
+        "reason": "not_listed"
+      },
+      {
+        "id": "tool:ocp-mcp/empty",
+        "reason": "not_listed"
+      },
+      {
+        "id": "tool:ocp-mcp/image",
+        "reason": "not_listed"
+      },
+      {
+        "id": "tool:ocp-mcp/image_only",
+        "reason": "not_listed"
+      },
+      {
+        "id": "tool:ocp-mcp/is_error_structured",
+        "reason": "not_listed"
+      },
+      {
+        "id": "tool:ocp-mcp/is_error_text",
+        "reason": "not_listed"
+      },
+      {
+        "id": "tool:ocp-mcp/long_log",
+        "reason": "not_listed"
+      },
+      {
+        "detail": "approved sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "id": "tool:ocp-mcp/pods_table",
+        "reason": "hash_changed"
+      },
+      {
+        "id": "tool:ocp-mcp/resource_links",
+        "reason": "not_listed"
+      },
+      {
+        "id": "tool:ocp-mcp/secret",
+        "reason": "not_listed"
+      },
+      {
+        "id": "tool:ocp-mcp/text_blocks",
+        "reason": "not_listed"
+      }
+    ],
+    "grant": {
+      "allow_list_version": "v2",
+      "allowed_ids": [
+        "tool:ocp-mcp/echo_structured",
+        "tool:ocp-mcp/resources_get"
+      ],
+      "policy_producer": "capability-policy"
+    }
+  },
+  "suppressed": []
+}

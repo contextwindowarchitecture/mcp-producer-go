@@ -1,0 +1,7 @@
+{
+  "id": "tool-proposal-hash-changed",
+  "rules": [
+    "R-15"
+  ],
+  "description": "A listed tool whose definition hash differs from the reviewed one is declined as hash_changed and not admitted; the other listed tools are unaffected."
+}

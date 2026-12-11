@@ -1,0 +1,39 @@
+{
+  "excluded": [],
+  "items": [
+    {
+      "authority": "observation",
+      "body": "Transcript: all pods ready.",
+      "eligibility": "ocp-mcp audio result",
+      "freshness": "2026-12-11T06:57:08Z",
+      "id": "c3",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "mcp:audio?44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "source_version": "sha256:4c15b8ebf70a379d955a21a61a24f228d0147d1add0a0be2ef351937fc250383",
+      "trust": "unverified"
+    },
+    {
+      "authority": "observation",
+      "body": "Here's the image you requested:\n\nThe image above is the MCP logo.",
+      "eligibility": "ocp-mcp get-tiny-image result",
+      "freshness": "2026-12-11T06:57:29Z",
+      "id": "c4",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "mcp:get-tiny-image?44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "source_version": "sha256:2323c79bc1362b0f1624d77b47a6b0ecd6a2508ae44626707493b47ba31cb1bf",
+      "trust": "unverified"
+    }
+  ]
+}

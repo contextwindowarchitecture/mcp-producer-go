@@ -1,0 +1,39 @@
+{
+  "excluded": [],
+  "items": [
+    {
+      "authority": "observation",
+      "body": "{\"columns\":[\"NAMESPACE\",\"NAME\",\"READY\",\"STATUS\"],\"continue\":\"page2\",\"items\":[{\"NAME\":\"api-7f9c\",\"NAMESPACE\":\"cwa-poc\",\"READY\":\"1/1\",\"STATUS\":\"Running\"},{\"NAME\":\"db-0\",\"NAMESPACE\":\"cwa-poc\",\"READY\":\"1/1\",\"STATUS\":\"Running\"}]}",
+      "eligibility": "ocp-mcp pods_table result",
+      "freshness": "2026-12-11T06:57:07Z",
+      "id": "c1",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "mcp:pods_table?44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "source_version": "sha256:0445f3d8be12f4e0f75eeadb1ef0773c773186abc61fe8010bd21679ad9b24bd",
+      "trust": "unverified"
+    },
+    {
+      "authority": "observation",
+      "body": "{\"conditions\":\"Light rain / drizzle\",\"humidity\":82,\"temperature\":36}",
+      "eligibility": "ocp-mcp get-structured-content result",
+      "freshness": "2026-12-11T06:57:29Z",
+      "id": "c2",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "mcp:get-structured-content?25eb060f17c0b86e61853ca1bb18dae9bb7099cf32eba5c32bde9a9f49308043",
+      "source_version": "sha256:6d5ec44190591bdc471a5e7df60410753a2647e11695bb1acc974bd618b742b1",
+      "trust": "unverified"
+    }
+  ]
+}

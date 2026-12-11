@@ -1,0 +1,8 @@
+{
+  "id": "call-structured-list-items",
+  "rules": [
+    "R-10",
+    "R-13"
+  ],
+  "description": "A result whose structuredContent is a table or record becomes one item whose body is the canonical structuredContent; the text rendering of the same data is not repeated."
+}

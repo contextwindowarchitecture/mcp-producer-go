@@ -13,11 +13,229 @@
     },
     "cases": [
       {
+        "id": "call-audience-user",
+        "rules": [
+          "R-10",
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "call-embedded-resource",
+        "rules": [
+          "R-10",
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "call-image-described",
+        "rules": [
+          "R-10",
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "call-image-suppressed",
+        "rules": [
+          "R-10"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "call-is-error",
+        "rules": [
+          "R-10",
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "call-is-error-structured",
+        "rules": [
+          "R-10",
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "call-jsonrpc-error",
+        "rules": [
+          "R-10"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "call-key-by-call",
+        "rules": [
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "call-paged-list",
+        "rules": [
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "call-redacted",
+        "rules": [
+          "R-10",
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "call-resource-link-unread",
+        "rules": [
+          "R-10",
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
         "id": "call-structured-content",
         "rules": [
           "R-10",
           "R-13",
           "R-15"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "call-structured-list-items",
+        "rules": [
+          "R-10",
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "call-text-blocks",
+        "rules": [
+          "R-10",
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "call-variants-head",
+        "rules": [
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "prompt-embedded-resource",
+        "rules": [
+          "R-10",
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "read-blob-suppressed",
+        "rules": [
+          "R-10"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "read-cache-scope-private",
+        "rules": [
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "read-cache-scope-public",
+        "rules": [
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "read-knowledge-no-rerank",
+        "rules": [
+          "R-10",
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "read-knowledge-relevance",
+        "rules": [
+          "R-10",
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "read-last-modified",
+        "rules": [
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "read-multi-contents",
+        "rules": [
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "read-ttl-expires",
+        "rules": [
+          "R-10",
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "read-ttl-zero",
+        "rules": [
+          "R-10",
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "scope-copied",
+        "rules": [
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "source-cluster-prefix",
+        "rules": [
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "tool-proposal-canonical",
+        "rules": [
+          "R-15",
+          "R-13"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "tool-proposal-hash-changed",
+        "rules": [
+          "R-15"
+        ],
+        "outcome": "passed"
+      },
+      {
+        "id": "verified-unmarked",
+        "rules": [
+          "R-10"
         ],
         "outcome": "passed"
       }

@@ -1,0 +1,7 @@
+{
+  "id": "read-cache-scope-private",
+  "rules": [
+    "R-13"
+  ],
+  "description": "A private read depends on the caller's authorization: its items carry the context scope, which must set tenant or user."
+}

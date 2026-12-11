@@ -1,0 +1,8 @@
+{
+  "id": "call-image-described",
+  "rules": [
+    "R-10",
+    "R-13"
+  ],
+  "description": "With a describer, an image block and a blob read become text with lineage extracted, so the model learns that a binary was returned and what kind."
+}

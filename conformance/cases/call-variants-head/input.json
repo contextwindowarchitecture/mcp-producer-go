@@ -1,0 +1,72 @@
+{
+  "calls": [
+    {
+      "arguments": {},
+      "id": "c1",
+      "received_at": "2026-12-11T06:57:08Z",
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "mcp-producer-testserver",
+            "version": "0.1.0"
+          }
+        },
+        "content": [
+          {
+            "text": "2026-09-22T11:01:00Z api-7f9c line 1: request served\n2026-09-22T11:02:00Z api-7f9c line 2: request served\n2026-09-22T11:03:00Z api-7f9c line 3: request served\n2026-09-22T11:04:00Z api-7f9c line 4: request served\n2026-09-22T11:05:00Z api-7f9c line 5: request served\n2026-09-22T11:06:00Z api-7f9c line 6: request served\n2026-09-22T11:07:00Z api-7f9c line 7: request served\n2026-09-22T11:08:00Z api-7f9c line 8: request served\n2026-09-22T11:09:00Z api-7f9c line 9: request served\n2026-09-22T11:10:00Z api-7f9c line 10: request served\n2026-09-22T11:11:00Z api-7f9c line 11: request served\n2026-09-22T11:12:00Z api-7f9c line 12: request served\n2026-09-22T11:13:00Z api-7f9c line 13: request served\n2026-09-22T11:14:00Z api-7f9c line 14: request served\n2026-09-22T11:15:00Z api-7f9c line 15: request served\n2026-09-22T11:16:00Z api-7f9c line 16: request served\n2026-09-22T11:17:00Z api-7f9c line 17: request served\n2026-09-22T11:18:00Z api-7f9c line 18: request served\n2026-09-22T11:19:00Z api-7f9c line 19: request served\n2026-09-22T11:20:00Z api-7f9c line 20: request served\n2026-09-22T11:21:00Z api-7f9c line 21: request served\n2026-09-22T11:22:00Z api-7f9c line 22: request served\n2026-09-22T11:23:00Z api-7f9c line 23: request served\n2026-09-22T11:24:00Z api-7f9c line 24: request served\n2026-09-22T11:25:00Z api-7f9c line 25: request served\n2026-09-22T11:26:00Z api-7f9c line 26: request served\n2026-09-22T11:27:00Z api-7f9c line 27: request served\n2026-09-22T11:28:00Z api-7f9c line 28: request served\n2026-09-22T11:29:00Z api-7f9c line 29: request served\n2026-09-22T11:30:00Z api-7f9c line 30: request served\n2026-09-22T11:31:00Z api-7f9c line 31: request served\n2026-09-22T11:32:00Z api-7f9c line 32: request served\n2026-09-22T11:33:00Z api-7f9c line 33: request served\n2026-09-22T11:34:00Z api-7f9c line 34: request served\n2026-09-22T11:35:00Z api-7f9c line 35: request served\n2026-09-22T11:36:00Z api-7f9c line 36: request served\n2026-09-22T11:37:00Z api-7f9c line 37: request served\n2026-09-22T11:38:00Z api-7f9c line 38: request served\n2026-09-22T11:39:00Z api-7f9c line 39: request served\n2026-09-22T11:40:00Z api-7f9c line 40: request served",
+            "type": "text"
+          }
+        ],
+        "resultType": "complete"
+      },
+      "tool": "long_log"
+    },
+    {
+      "arguments": {},
+      "id": "c2",
+      "received_at": "2026-12-11T06:57:08Z",
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "mcp-producer-testserver",
+            "version": "0.1.0"
+          }
+        },
+        "content": [
+          {
+            "text": "Namespace cwa-poc has 3 pods.",
+            "type": "text"
+          },
+          {
+            "text": "2 are Running.",
+            "type": "text"
+          },
+          {
+            "text": "1 is Pending: worker-5d, unschedulable, insufficient cpu.",
+            "type": "text"
+          }
+        ],
+        "resultType": "complete"
+      },
+      "tool": "text_blocks"
+    }
+  ],
+  "context": {
+    "producer_id": "ocp-mcp",
+    "received_at": "2026-09-22T12:00:00Z",
+    "scope": {
+      "tenant": "acme",
+      "user": "u_91"
+    },
+    "verified": false
+  },
+  "options": {
+    "head": 200
+  },
+  "prompts": [],
+  "reads": [],
+  "recorded_from": {
+    "server": "mcp-producer-testserver",
+    "version": "0.1.0"
+  }
+}

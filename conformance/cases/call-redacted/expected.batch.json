@@ -1,0 +1,22 @@
+{
+  "excluded": [],
+  "items": [
+    {
+      "authority": "observation",
+      "body": "export TOKEN=[redacted]\nconnected as u_91",
+      "eligibility": "ocp-mcp secret result",
+      "freshness": "2026-12-11T06:57:08Z",
+      "id": "c1",
+      "injection_risk": "untrusted_content",
+      "lineage": "redacted",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "mcp:secret?44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "source_version": "sha256:01dc92b356d8233eba0aae5f1f24a6269e2aa85ba3433e0aa50759803de172cb",
+      "trust": "unverified"
+    }
+  ]
+}

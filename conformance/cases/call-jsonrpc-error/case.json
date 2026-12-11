@@ -1,0 +1,7 @@
+{
+  "id": "call-jsonrpc-error",
+  "rules": [
+    "R-10"
+  ],
+  "description": "A JSON-RPC error on tools/call or resources/read is a transport failure, not evidence: no item, and the report lists the call or read as suppressed with why rpc_error."
+}

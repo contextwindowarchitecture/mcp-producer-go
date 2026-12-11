@@ -1,0 +1,39 @@
+{
+  "excluded": [],
+  "items": [
+    {
+      "authority": "observation",
+      "body": "Here are 3 resource links to resources available in this server:\n\ndemo://resource/dynamic/blob/1 (Blob Resource 1): Resource 1: binary blob resource\n\ndemo://resource/dynamic/text/2 (Text Resource 2): Resource 2: plaintext resource\n\ndemo://resource/dynamic/blob/3 (Blob Resource 3): Resource 3: binary blob resource",
+      "eligibility": "ocp-mcp get-resource-links result",
+      "freshness": "2026-12-11T06:57:29Z",
+      "id": "c1",
+      "injection_risk": "untrusted_content",
+      "lineage": "extracted",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "mcp:get-resource-links?0c07187ea6d064441225b3cba26a7b1e8bc702fcf332b457dae8e26892ba68a6",
+      "source_version": "sha256:1578ba91c5b1dd35d88d25b276d0aecf6e7dac06e8f62784e3fedbb35c2a4a8a",
+      "trust": "unverified"
+    },
+    {
+      "authority": "observation",
+      "body": "See the linked resources.\n\ntest://static/doc.md (doc.md): The static document\n\ntest://private/profile.json (profile.json)",
+      "eligibility": "ocp-mcp resource_links result",
+      "freshness": "2026-12-11T06:57:08Z",
+      "id": "c2",
+      "injection_risk": "untrusted_content",
+      "lineage": "extracted",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "mcp:resource_links?44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "source_version": "sha256:70e7a5a6943b72b1e89fa25fc0f03629dd1e91a79e6abb108a1c388dd45f2c46",
+      "trust": "unverified"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "call-key-by-call",
+  "rules": [
+    "R-13"
+  ],
+  "description": "With key_by_call_from_annotations on a verified server, a call to a tool that is not readOnlyHint gets #<call id> appended to its source, so two identical mutating calls stay distinct items; a readOnlyHint tool keeps the argument-keyed source."
+}

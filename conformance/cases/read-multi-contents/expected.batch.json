@@ -1,0 +1,39 @@
+{
+  "excluded": [],
+  "items": [
+    {
+      "authority": "observation",
+      "body": "part one",
+      "eligibility": "ocp-mcp resource test://multi/bundle/1.txt",
+      "freshness": "2026-12-11T06:57:08Z",
+      "id": "r1#0",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "test://multi/bundle/1.txt",
+      "source_version": "sha256:fed7f05c10bc95d597e6f8103228c4c10798b5f77215f718a854534da563dc9e",
+      "trust": "unverified"
+    },
+    {
+      "authority": "observation",
+      "body": "part two",
+      "eligibility": "ocp-mcp resource test://multi/bundle/2.txt",
+      "freshness": "2026-12-11T06:57:08Z",
+      "id": "r1#1",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "test://multi/bundle/2.txt",
+      "source_version": "sha256:ea5683cba58035f4f3b937023cba704f0be4766baca5dd4deee460bdd1091741",
+      "trust": "unverified"
+    }
+  ]
+}

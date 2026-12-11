@@ -1,0 +1,8 @@
+{
+  "id": "call-audience-user",
+  "rules": [
+    "R-10",
+    "R-13"
+  ],
+  "description": "A block whose audience is only the user is for display, not for the model: it is suppressed with why audience_user; blocks for the assistant or for both stay in the body."
+}

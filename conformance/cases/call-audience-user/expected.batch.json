@@ -1,0 +1,22 @@
+{
+  "excluded": [],
+  "items": [
+    {
+      "authority": "observation",
+      "body": "For the model.\n\nFor both.",
+      "eligibility": "ocp-mcp annotated result",
+      "freshness": "2026-12-11T06:57:08Z",
+      "id": "c1",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "mcp:annotated?44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "source_version": "sha256:a228621b5525aac0815e219cca46d6d74838e3c312314c9adccbd792cc7155d5",
+      "trust": "unverified"
+    }
+  ]
+}

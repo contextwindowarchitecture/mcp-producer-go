@@ -1,0 +1,8 @@
+{
+  "id": "read-knowledge-no-rerank",
+  "rules": [
+    "R-10",
+    "R-13"
+  ],
+  "description": "A read for knowledge without a reranker cannot carry relevance, so the item falls back to evidence.tool_results and the report notes no_rerank."
+}

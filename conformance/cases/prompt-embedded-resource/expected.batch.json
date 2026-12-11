@@ -1,0 +1,39 @@
+{
+  "excluded": [],
+  "items": [
+    {
+      "authority": "observation",
+      "body": "# Refund policy\n\nPro plans refund in full within 30 days of purchase.",
+      "eligibility": "ocp-mcp prompt review embedded resource test://static/doc.md",
+      "freshness": "2026-12-11T06:57:08Z",
+      "id": "p1#1.0",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "test://static/doc.md",
+      "source_version": "2026-01-02T03:04:05Z",
+      "trust": "unverified"
+    },
+    {
+      "authority": "observation",
+      "body": "Resource 2: This is a plaintext resource created at 12:57:29 AM",
+      "eligibility": "ocp-mcp prompt resource-prompt embedded resource demo://resource/dynamic/text/2",
+      "freshness": "2026-12-11T06:57:29Z",
+      "id": "p2#1.0",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "demo://resource/dynamic/text/2",
+      "source_version": "sha256:3b0b43b9e2dcde264b81e963806fcc0a83fb8857358be0977a0c0093fe4bef17",
+      "trust": "unverified"
+    }
+  ]
+}

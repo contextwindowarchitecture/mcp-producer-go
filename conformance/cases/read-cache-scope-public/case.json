@@ -1,0 +1,7 @@
+{
+  "id": "read-cache-scope-public",
+  "rules": [
+    "R-13"
+  ],
+  "description": "A public read may be served to any client, so its items carry the host's public scope when one is set, here the tenant without the user."
+}

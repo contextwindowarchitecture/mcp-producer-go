@@ -1,0 +1,8 @@
+{
+  "id": "call-redacted",
+  "rules": [
+    "R-10",
+    "R-13"
+  ],
+  "description": "A redactor removes a secret from the body before the item exists; the item's lineage becomes redacted and the source_version hashes the redacted body."
+}

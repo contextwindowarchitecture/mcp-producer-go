@@ -1,0 +1,7 @@
+{
+  "id": "scope-copied",
+  "rules": [
+    "R-13"
+  ],
+  "description": "The context scope, all six fields, is copied onto every item unchanged."
+}

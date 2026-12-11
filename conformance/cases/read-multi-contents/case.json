@@ -1,0 +1,7 @@
+{
+  "id": "read-multi-contents",
+  "rules": [
+    "R-13"
+  ],
+  "description": "A read that returns several contents entries becomes one item per entry, ids <read id>#<index>, each with its own uri as source."
+}

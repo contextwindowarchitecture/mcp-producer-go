@@ -1,0 +1,39 @@
+{
+  "excluded": [],
+  "items": [
+    {
+      "authority": "observation",
+      "body": "failed to get pod: pods \"api-7f9c\" not found\n\n{\"code\":404,\"reason\":\"NotFound\"}",
+      "eligibility": "ocp-mcp is_error_structured result",
+      "freshness": "2026-12-11T06:57:07Z",
+      "id": "c1",
+      "injection_risk": "untrusted_content",
+      "lineage": "extracted",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "mcp:is_error_structured?44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "source_version": "sha256:cab69add199b6713ce23ab5f036321ff6267acd1b7be4d89373627a7ff1fbac0",
+      "trust": "unverified"
+    },
+    {
+      "authority": "observation",
+      "body": "failed to get pod: pods \"api-missing\" not found\n\n{\"code\":404,\"reason\":\"NotFound\"}",
+      "eligibility": "ocp-mcp resources_get result",
+      "freshness": "2026-12-11T06:57:07Z",
+      "id": "c2",
+      "injection_risk": "untrusted_content",
+      "lineage": "extracted",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "mcp:resources_get?39b09ffcf41fce1fece9d476c6b1f172b58564bd47cc5b89190de6ebd0261fe1",
+      "source_version": "sha256:849746abb97ffa53aedd62a784c267a3bdbcfedb7e6de2c5fde94a49875b2c92",
+      "trust": "unverified"
+    }
+  ]
+}

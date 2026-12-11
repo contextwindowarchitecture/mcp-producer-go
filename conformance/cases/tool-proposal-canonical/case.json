@@ -1,0 +1,8 @@
+{
+  "id": "tool-proposal-canonical",
+  "rules": [
+    "R-15",
+    "R-13"
+  ],
+  "description": "Every tool definition becomes a proposal with id tool:<producer>/<name> and a canonical body of name, description and inputSchema; the allow-list admits the listed ones, pinning their hashes at first sight, as governance.capabilities items, and declines the rest as not_listed."
+}

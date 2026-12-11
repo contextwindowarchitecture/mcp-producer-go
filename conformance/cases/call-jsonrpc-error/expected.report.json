@@ -1,0 +1,17 @@
+{
+  "suppressed": [
+    {
+      "block": -1,
+      "call_id": "c1",
+      "type": "result",
+      "why": "rpc_error"
+    },
+    {
+      "block": -1,
+      "read_id": "r1",
+      "type": "result",
+      "uri": "demo://resource/static/document/missing.md",
+      "why": "rpc_error"
+    }
+  ]
+}

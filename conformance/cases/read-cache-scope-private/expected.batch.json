@@ -1,0 +1,23 @@
+{
+  "excluded": [],
+  "items": [
+    {
+      "authority": "observation",
+      "body": "{\"user\":\"u_91\",\"plan\":\"pro\"}",
+      "eligibility": "ocp-mcp resource test://private/profile.json",
+      "expires": "2026-12-11T06:58:08Z",
+      "freshness": "2026-12-11T06:57:08Z",
+      "id": "r1#0",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "test://private/profile.json",
+      "source_version": "sha256:4cfc6a4d2e25d7c69e77163ecb281143bf06853b58cc4923cf2c722b01fcf913",
+      "trust": "unverified"
+    }
+  ]
+}

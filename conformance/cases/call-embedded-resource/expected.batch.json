@@ -1,0 +1,90 @@
+{
+  "excluded": [],
+  "items": [
+    {
+      "authority": "observation",
+      "body": "Two documents and one binary follow.",
+      "eligibility": "ocp-mcp embedded_resource result",
+      "freshness": "2026-12-11T06:57:08Z",
+      "id": "c1",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "mcp:embedded_resource?44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "source_version": "sha256:b7e0ad6aa0863a2889ff1b4cf5b030a9105de5b7ce3e2d20ea11df2460fd4451",
+      "trust": "unverified"
+    },
+    {
+      "authority": "observation",
+      "body": "# A\n\nFirst document.",
+      "eligibility": "ocp-mcp embedded_resource embedded resource test://docs/a.md",
+      "freshness": "2026-12-11T06:57:08Z",
+      "id": "c1#1",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "test://docs/a.md",
+      "source_version": "2026-01-02T03:04:05Z",
+      "trust": "unverified"
+    },
+    {
+      "authority": "observation",
+      "body": "# B\n\nSecond document.",
+      "eligibility": "ocp-mcp embedded_resource embedded resource test://docs/b.md",
+      "freshness": "2026-12-11T06:57:08Z",
+      "id": "c1#2",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "test://docs/b.md",
+      "source_version": "sha256:e811b202fc1123f12e8e42b10d9499499b7bf1e2c5e1d50c070ff47a024e31a8",
+      "trust": "unverified"
+    },
+    {
+      "authority": "observation",
+      "body": "Returning resource reference for Resource 1:\n\nYou can access this resource using the URI: demo://resource/dynamic/text/1",
+      "eligibility": "ocp-mcp get-resource-reference result",
+      "freshness": "2026-12-11T06:57:29Z",
+      "id": "c2",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "mcp:get-resource-reference?a4ea621ccf3599dc5b02bdee0e5861a508000db39ea0bd37c3a83fd650ee633b",
+      "source_version": "sha256:4ca84d7655df5935afb2b84240580f879bae1da7dcee22e085075aca441088b6",
+      "trust": "unverified"
+    },
+    {
+      "authority": "observation",
+      "body": "Resource 1: This is a plaintext resource created at 12:57:29 AM",
+      "eligibility": "ocp-mcp get-resource-reference embedded resource demo://resource/dynamic/text/1",
+      "freshness": "2026-12-11T06:57:29Z",
+      "id": "c2#1",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "demo://resource/dynamic/text/1",
+      "source_version": "sha256:a04621caaa87dcd7eb6eddc7266795995dba83e43b35dc643d1c7ee8d1524039",
+      "trust": "unverified"
+    }
+  ]
+}

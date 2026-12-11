@@ -1,0 +1,274 @@
+{
+  "calls": [],
+  "context": {
+    "producer_id": "ocp-mcp",
+    "received_at": "2026-09-22T12:00:00Z",
+    "scope": {
+      "tenant": "acme",
+      "user": "u_91"
+    },
+    "verified": false
+  },
+  "options": {},
+  "prompts": [],
+  "reads": [],
+  "recorded_from": {
+    "server": "mcp-producer-testserver",
+    "version": "0.1.0"
+  },
+  "tools": {
+    "allowlist": {
+      "producer": "capability-policy",
+      "routes": {
+        "ops-chat": {
+          "tools": {
+            "tool:ocp-mcp/echo_structured": {},
+            "tool:ocp-mcp/pods_table": {},
+            "tool:ocp-mcp/resources_get": {}
+          },
+          "users": [
+            "u_91"
+          ]
+        }
+      },
+      "source": "allowlist.json",
+      "version": "v1"
+    },
+    "list": [
+      {
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "readOnlyHint": false
+        },
+        "description": "Adds an item to the basket. Not read-only.",
+        "inputSchema": {
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "type": "object"
+        },
+        "name": "add_to_basket"
+      },
+      {
+        "annotations": {
+          "idempotentHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Returns blocks for the user, for the model, and for both.",
+        "inputSchema": {
+          "properties": {},
+          "type": "object"
+        },
+        "name": "annotated"
+      },
+      {
+        "annotations": {
+          "idempotentHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Returns a transcript and audio.",
+        "inputSchema": {
+          "properties": {},
+          "type": "object"
+        },
+        "name": "audio"
+      },
+      {
+        "annotations": {
+          "idempotentHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Echoes text as structured content.",
+        "inputSchema": {
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "type": "object"
+        },
+        "name": "echo_structured"
+      },
+      {
+        "annotations": {
+          "idempotentHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Returns two documents and a binary as embedded resources.",
+        "inputSchema": {
+          "properties": {},
+          "type": "object"
+        },
+        "name": "embedded_resource"
+      },
+      {
+        "annotations": {
+          "idempotentHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Returns no content.",
+        "inputSchema": {
+          "properties": {},
+          "type": "object"
+        },
+        "name": "empty"
+      },
+      {
+        "annotations": {
+          "idempotentHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Returns a caption and an image.",
+        "inputSchema": {
+          "properties": {},
+          "type": "object"
+        },
+        "name": "image"
+      },
+      {
+        "annotations": {
+          "idempotentHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Returns an image and nothing else.",
+        "inputSchema": {
+          "properties": {},
+          "type": "object"
+        },
+        "name": "image_only"
+      },
+      {
+        "annotations": {
+          "idempotentHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Fails like a Kubernetes Status error: text plus {code, reason}.",
+        "inputSchema": {
+          "properties": {},
+          "type": "object"
+        },
+        "name": "is_error_structured"
+      },
+      {
+        "annotations": {
+          "idempotentHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Fails with a text error.",
+        "inputSchema": {
+          "properties": {},
+          "type": "object"
+        },
+        "name": "is_error_text"
+      },
+      {
+        "annotations": {
+          "idempotentHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Returns 40 log lines.",
+        "inputSchema": {
+          "properties": {},
+          "type": "object"
+        },
+        "name": "long_log"
+      },
+      {
+        "annotations": {
+          "idempotentHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Lists pods as a table, in pages of two, like the reference server's pods_list.",
+        "inputSchema": {
+          "properties": {
+            "continue": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "name": "pods_table"
+      },
+      {
+        "annotations": {
+          "idempotentHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Returns links to resources without their content.",
+        "inputSchema": {
+          "properties": {},
+          "type": "object"
+        },
+        "name": "resource_links"
+      },
+      {
+        "annotations": {
+          "idempotentHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Gets one object as YAML, like the reference server's resources_get.",
+        "inputSchema": {
+          "properties": {
+            "apiVersion": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "namespace": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "apiVersion",
+            "kind",
+            "name"
+          ],
+          "type": "object"
+        },
+        "name": "resources_get"
+      },
+      {
+        "annotations": {
+          "idempotentHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Returns text that carries a token.",
+        "inputSchema": {
+          "properties": {},
+          "type": "object"
+        },
+        "name": "secret"
+      },
+      {
+        "annotations": {
+          "idempotentHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Returns three text blocks.",
+        "inputSchema": {
+          "properties": {},
+          "type": "object"
+        },
+        "name": "text_blocks"
+      }
+    ],
+    "request": {
+      "at": "2026-09-22T12:00:00Z",
+      "route": "ops-chat",
+      "user": "u_91"
+    }
+  }
+}

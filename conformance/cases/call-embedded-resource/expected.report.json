@@ -1,0 +1,11 @@
+{
+  "suppressed": [
+    {
+      "block": 3,
+      "call_id": "c1",
+      "type": "resource",
+      "uri": "test://blob/pixel.png",
+      "why": "non_text"
+    }
+  ]
+}

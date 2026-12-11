@@ -1,0 +1,39 @@
+{
+  "excluded": [],
+  "items": [
+    {
+      "authority": "observation",
+      "body": "Pods per node.\n\nimage image/png",
+      "eligibility": "ocp-mcp image result",
+      "freshness": "2026-12-11T06:57:08Z",
+      "id": "c1",
+      "injection_risk": "untrusted_content",
+      "lineage": "extracted",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "mcp:image?44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "source_version": "sha256:2b0bd84ad9876c81f7baa1454da72054bb17c58068e0b9f1a3362018baadbe05",
+      "trust": "unverified"
+    },
+    {
+      "authority": "observation",
+      "body": "blob image/png",
+      "eligibility": "ocp-mcp resource test://blob/pixel.png",
+      "freshness": "2026-12-11T06:57:08Z",
+      "id": "r1#0",
+      "injection_risk": "untrusted_content",
+      "lineage": "extracted",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "test://blob/pixel.png",
+      "source_version": "sha256:398bab1c53b5afa4109312c1eebe35e60c2f6d294a56f4821ab0ecb46ff4fdfa",
+      "trust": "unverified"
+    }
+  ]
+}

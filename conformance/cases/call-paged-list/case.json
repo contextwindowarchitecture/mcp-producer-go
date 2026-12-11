@@ -1,0 +1,7 @@
+{
+  "id": "call-paged-list",
+  "rules": [
+    "R-13"
+  ],
+  "description": "Two pages of one listing differ in their continue argument, so their default sources differ and both items stand; a page is not superseded by the next."
+}

@@ -1,0 +1,107 @@
+{
+  "excluded": [],
+  "items": [
+    {
+      "authority": "observation",
+      "body": "api-7f9c Running 1/1",
+      "eligibility": "ocp-mcp resource test://live/status.txt",
+      "freshness": "2026-12-11T06:57:08Z",
+      "id": "r1#0",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "test://live/status.txt",
+      "source_version": "sha256:3fd3a71dba886d3357f638a3fc03bc7a51e5c0bce16925388b29c6b2d5b00df3",
+      "trust": "unverified"
+    },
+    {
+      "authority": "observation",
+      "body": "{\n  \"id\": 1,\n  \"name\": \"Summer Hat\",\n  \"price\": 29.99,\n  \"category\": \"accessories\"\n}",
+      "eligibility": "ocp-mcp resource demo://resource/collection/item/1",
+      "freshness": "2026-12-11T06:57:29Z",
+      "id": "r2#0",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "demo://resource/collection/item/1",
+      "source_version": "sha256:7ce5c61ada6cb827d0597f276f310294b9d7abe44a8da390c371069b33c0d5e1",
+      "trust": "unverified"
+    },
+    {
+      "authority": "observation",
+      "body": "{\n  \"id\": 2,\n  \"name\": \"Beach Towel\",\n  \"price\": 19.99,\n  \"category\": \"accessories\"\n}",
+      "eligibility": "ocp-mcp resource demo://resource/collection/item/2",
+      "freshness": "2026-12-11T06:57:29Z",
+      "id": "r2#1",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "demo://resource/collection/item/2",
+      "source_version": "sha256:64915b0cc0b5658602c1d3419d63cd4096445e82dd86a3db1bd433f1c17a178a",
+      "trust": "unverified"
+    },
+    {
+      "authority": "observation",
+      "body": "{\n  \"id\": 3,\n  \"name\": \"Sunglasses\",\n  \"price\": 49.99,\n  \"category\": \"accessories\"\n}",
+      "eligibility": "ocp-mcp resource demo://resource/collection/item/3",
+      "freshness": "2026-12-11T06:57:29Z",
+      "id": "r2#2",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "demo://resource/collection/item/3",
+      "source_version": "sha256:8a6628da93866daed12e1b630cd3e623fd47d374e6aff819a32f42115cbc6728",
+      "trust": "unverified"
+    },
+    {
+      "authority": "observation",
+      "body": "{\n  \"id\": 4,\n  \"name\": \"Flip Flops\",\n  \"price\": 14.99,\n  \"category\": \"footwear\"\n}",
+      "eligibility": "ocp-mcp resource demo://resource/collection/item/4",
+      "freshness": "2026-12-11T06:57:29Z",
+      "id": "r2#3",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "demo://resource/collection/item/4",
+      "source_version": "sha256:1d834fa3b1635f85b5e64b07440d3cc09006a089438a43a6b40cb15bf4239520",
+      "trust": "unverified"
+    },
+    {
+      "authority": "observation",
+      "body": "{\n  \"id\": 5,\n  \"name\": \"Sunscreen SPF50\",\n  \"price\": 12.99,\n  \"category\": \"skincare\"\n}",
+      "eligibility": "ocp-mcp resource demo://resource/collection/item/5",
+      "freshness": "2026-12-11T06:57:29Z",
+      "id": "r2#4",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "acme",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "demo://resource/collection/item/5",
+      "source_version": "sha256:e260d01dce0401ca4aac72a8a36750232a519b8ef9ddcaaf18c91790ddf5f71b",
+      "trust": "unverified"
+    }
+  ]
+}

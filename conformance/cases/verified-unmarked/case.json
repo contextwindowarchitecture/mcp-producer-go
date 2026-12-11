@@ -1,0 +1,7 @@
+{
+  "id": "verified-unmarked",
+  "rules": [
+    "R-10"
+  ],
+  "description": "On a verified server the item omits injection_risk; on an unverified one it is untrusted_content. This case is the verified side; every other case is the unverified side."
+}

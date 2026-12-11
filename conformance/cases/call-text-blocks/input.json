@@ -1,0 +1,49 @@
+{
+  "calls": [
+    {
+      "arguments": {},
+      "id": "c1",
+      "received_at": "2026-12-11T06:57:07Z",
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "mcp-producer-testserver",
+            "version": "0.1.0"
+          }
+        },
+        "content": [
+          {
+            "text": "Namespace cwa-poc has 3 pods.",
+            "type": "text"
+          },
+          {
+            "text": "2 are Running.",
+            "type": "text"
+          },
+          {
+            "text": "1 is Pending: worker-5d, unschedulable, insufficient cpu.",
+            "type": "text"
+          }
+        ],
+        "resultType": "complete"
+      },
+      "tool": "text_blocks"
+    }
+  ],
+  "context": {
+    "producer_id": "ocp-mcp",
+    "received_at": "2026-09-22T12:00:00Z",
+    "scope": {
+      "tenant": "acme",
+      "user": "u_91"
+    },
+    "verified": false
+  },
+  "options": {},
+  "prompts": [],
+  "reads": [],
+  "recorded_from": {
+    "server": "mcp-producer-testserver",
+    "version": "0.1.0"
+  }
+}
