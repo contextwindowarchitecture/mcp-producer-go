@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1262 1200" width="1262" height="1200" role="img" aria-labelledby="title desc">
+  <title id="title">mcp-producer-go: from a result to the model request</title>
+  <desc id="desc">The path from a JSON-RPC result to the model request in mcp-producer-go. Eleven numbered cards. In the left column, top to bottom: the MCP server; the gosdk binding, sending middleware on mcp.Client; producer.Mapper with MapCall; producer.Batch, items and excluded; the snapshot, frozen by the host, spanning the left and middle columns; assembler-go with Assemble; the model request. In the middle column: capability.Propose, id, canonical body and hash; the capability policy, the allowlist stub; the trace. In the right column: the host batches, instructions, state, history and query. Arrows: the server sends the gosdk binding a tools/call result over JSON-RPC and a tools/list result; the binding passes a wire.CallToolResult to the mapper and a wire.Tool to capability.Propose; the mapper passes items and suppressed to the batch; Propose passes proposals to the policy; the policy passes admitted items and the grant to the snapshot; the batch reaches the snapshot with producer id and kind mcp added; the host batches reach the snapshot; the snapshot goes to the assembler as snapshot.json; the assembler writes payload.json to the model request and trace.json to the trace. A CONSTRAINTS panel states three facts: the host makes every MCP request and the library sees the exchange; items never carry governance.capabilities, the policy's items do; one snapshot per model call, rule R-12. A legend names the card roles.</desc>
+
+  <style>
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .frame { fill: #f6f8fa; stroke: #d0d7de; }
+    .t { fill: #1f2328; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .m { fill: #59636e; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .c { fill: #1f2328; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .h1 { font-size: 24px; font-weight: 700; }
+    .h2 { font-size: 14px; font-weight: 650; }
+    .lbl { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; }
+    .b { font-size: 12px; }
+    .s { font-size: 11px; }
+    .k { font-weight: 650; }
+
+    .src  { fill: #e6f6f4; stroke: #1f8f84; }
+    .gate { fill: #fff4e0; stroke: #c27c0e; }
+    .core { fill: #ecf2ff; stroke: #3b6fd8; }
+    .out  { fill: #f3ecff; stroke: #7a4fd6; }
+    .store{ fill: #eaf7ec; stroke: #2e8b46; }
+    .deny { fill: #fdecec; stroke: #d1242f; }
+    .user { fill: #f6f8fa; stroke: #6e7781; }
+
+    /* badge fills are darker than card strokes so the white digit reaches 4.5:1 */
+    .badge-src  { fill: #1c8278; }
+    .badge-gate { fill: #a3680c; }
+    .badge-core { fill: #3b6fd8; }
+    .badge-out  { fill: #7a4fd6; }
+    .badge-store{ fill: #2c8543; }
+    .badge-t    { fill: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; }
+
+    .flow  { stroke: #57606a; stroke-width: 1.8; fill: none; }
+    .ctl   { stroke: #6e7781; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+    .link  { stroke: #6e7781; stroke-width: 1.6; fill: none; }
+    .rule  { stroke: #d0d7de; stroke-width: 1; }
+    .ah-flow { fill: #57606a; }
+    .ah-ctl  { fill: #6e7781; }
+    .x { stroke: #d1242f; stroke-width: 2; }
+
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; stroke: #30363d; }
+      .frame { fill: #151b23; stroke: #30363d; }
+      .t, .c { fill: #e6edf3; }
+      .m { fill: #9198a1; }
+      .src  { fill: #0f2a28; stroke: #3fb8a9; }
+      .gate { fill: #2e2310; stroke: #e3a33b; }
+      .core { fill: #14213d; stroke: #6d9bff; }
+      .out  { fill: #251a40; stroke: #a888ff; }
+      .store{ fill: #112a19; stroke: #4cc06a; }
+      .deny { fill: #3a1417; stroke: #ff6b6b; }
+      .user { fill: #161b22; stroke: #6e7681; }
+      .badge-src  { fill: #3fb8a9; }
+      .badge-gate { fill: #e3a33b; }
+      .badge-core { fill: #6d9bff; }
+      .badge-out  { fill: #a888ff; }
+      .badge-store{ fill: #4cc06a; }
+      .badge-t    { fill: #0d1117; }
+      .flow  { stroke: #8b949e; }
+      .ctl   { stroke: #768390; }
+      .link  { stroke: #768390; }
+      .rule  { stroke: #30363d; }
+      .ah-flow { fill: #8b949e; }
+      .ah-ctl  { fill: #768390; }
+      .x { stroke: #ff6b6b; }
+    }
+  </style>
+
+  <defs>
+    <marker id="a-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-flow" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="a-ctl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah-ctl" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <!-- Content source: the mermaid block in docs/how-it-works.md, section 3. Edit both together. -->
+  <rect class="bg" x="0.5" y="0.5" width="1261" height="1199" rx="16"/>
+  <text class="t h1" x="40" y="46">mcp-producer-go: from a result to the model request</text>
+  <text class="m b" x="40" y="68">Results become items and a batch, tool definitions become proposals and a grant, the host freezes the snapshot and the assembler renders the request.</text>
+  <!-- 1 MCP server -->
+  <rect class="user" x="40" y="104" width="240" height="72" rx="36"/>
+  <text class="m h2" x="56" y="129">1</text><text class="t h2" x="74" y="129">MCP server</text>
+  <line class="rule" x1="52" y1="144" x2="268" y2="144"/>
+  <text class="t b" x="52" y="164">tools/call, tools/list over JSON-RPC</text>
+  <!-- 2 gosdk binding -->
+  <rect class="src" x="40" y="224" width="240" height="72" rx="12"/>
+  <circle class="badge-src" cx="58" cy="244" r="10"/><text class="badge-t" x="58" y="248" text-anchor="middle">2</text>
+  <text class="t h2" x="74" y="249">gosdk binding</text>
+  <line class="rule" x1="52" y1="264" x2="268" y2="264"/>
+  <text class="t b" x="52" y="284">sending middleware on mcp.Client</text>
+  <!-- 3 producer.Mapper -->
+  <rect class="core" x="40" y="344" width="240" height="72" rx="12"/>
+  <circle class="badge-core" cx="58" cy="364" r="10"/><text class="badge-t" x="58" y="368" text-anchor="middle">3</text>
+  <text class="t h2" x="74" y="369">producer.Mapper</text>
+  <line class="rule" x1="52" y1="384" x2="268" y2="384"/>
+  <text class="t b" x="52" y="404">MapCall</text>
+  <!-- 4 producer.Batch -->
+  <rect class="core" x="40" y="464" width="240" height="72" rx="12"/>
+  <circle class="badge-core" cx="58" cy="484" r="10"/><text class="badge-t" x="58" y="488" text-anchor="middle">4</text>
+  <text class="t h2" x="74" y="489">producer.Batch</text>
+  <line class="rule" x1="52" y1="504" x2="268" y2="504"/>
+  <text class="t b" x="52" y="524">{ items, excluded }</text>
+  <!-- 5 capability.Propose -->
+  <rect class="core" x="354" y="344" width="240" height="72" rx="12"/>
+  <circle class="badge-core" cx="372" cy="364" r="10"/><text class="badge-t" x="372" y="368" text-anchor="middle">5</text>
+  <text class="t h2" x="388" y="369">capability.Propose</text>
+  <line class="rule" x1="366" y1="384" x2="582" y2="384"/>
+  <text class="t b" x="366" y="404">id, canonical body, hash</text>
+  <!-- 6 capability policy -->
+  <rect class="gate" x="354" y="464" width="240" height="72" rx="12"/>
+  <circle class="badge-gate" cx="372" cy="484" r="10"/><text class="badge-t" x="372" y="488" text-anchor="middle">6</text>
+  <text class="t h2" x="388" y="489">capability policy</text>
+  <line class="rule" x1="366" y1="504" x2="582" y2="504"/>
+  <text class="t b" x="366" y="524">allowlist stub</text>
+  <!-- 7 host batches -->
+  <rect class="user" x="668" y="464" width="240" height="72" rx="36"/>
+  <text class="m h2" x="684" y="489">7</text><text class="t h2" x="702" y="489">host batches</text>
+  <line class="rule" x1="680" y1="504" x2="896" y2="504"/>
+  <text class="t b" x="680" y="524">instructions, state, history, query</text>
+  <!-- 8 snapshot -->
+  <rect class="store" x="40" y="600" width="554" height="72" rx="12"/>
+  <circle class="badge-store" cx="58" cy="620" r="10"/><text class="badge-t" x="58" y="624" text-anchor="middle">8</text>
+  <text class="t h2" x="74" y="625">snapshot</text>
+  <line class="rule" x1="52" y1="640" x2="582" y2="640"/>
+  <text class="t b" x="52" y="660">frozen by the host</text>
+  <!-- 9 assembler-go -->
+  <rect class="src" x="40" y="740" width="240" height="72" rx="12"/>
+  <circle class="badge-src" cx="58" cy="760" r="10"/><text class="badge-t" x="58" y="764" text-anchor="middle">9</text>
+  <text class="t h2" x="74" y="765">assembler-go</text>
+  <line class="rule" x1="52" y1="780" x2="268" y2="780"/>
+  <text class="t b" x="52" y="800">Assemble</text>
+  <!-- 10 model request -->
+  <rect class="out" x="40" y="860" width="240" height="72" rx="12"/>
+  <circle class="badge-out" cx="58" cy="880" r="10"/><text class="badge-t" x="58" y="884" text-anchor="middle">10</text>
+  <text class="t h2" x="74" y="885">model request</text>
+  <!-- 11 trace -->
+  <rect class="store" x="354" y="860" width="240" height="72" rx="12"/>
+  <circle class="badge-store" cx="372" cy="880" r="10"/><text class="badge-t" x="372" y="884" text-anchor="middle">11</text>
+  <text class="t h2" x="388" y="885">trace</text>
+  <!-- edges -->
+  <path class="flow" d="M100 176 V224" marker-end="url(#a-flow)"/>
+  <text class="m s" x="108" y="204" text-anchor="start">tools/call result, JSON-RPC</text>
+  <path class="flow" d="M260 176 V224" marker-end="url(#a-flow)"/>
+  <text class="m s" x="268" y="204" text-anchor="start">tools/list result</text>
+  <path class="flow" d="M160 296 V344" marker-end="url(#a-flow)"/>
+  <text class="m s" x="168" y="324" text-anchor="start">wire.CallToolResult</text>
+  <path class="flow" d="M160 416 V464" marker-end="url(#a-flow)"/>
+  <text class="m s" x="168" y="444" text-anchor="start">items, suppressed</text>
+  <path class="flow" d="M280 260 H474 V344" marker-end="url(#a-flow)"/>
+  <text class="m s" x="300" y="254" text-anchor="start">wire.Tool</text>
+  <path class="flow" d="M474 416 V464" marker-end="url(#a-flow)"/>
+  <text class="m s" x="482" y="444" text-anchor="start">proposals</text>
+  <path class="flow" d="M474 536 V600" marker-end="url(#a-flow)"/>
+  <text class="m s" x="482" y="572" text-anchor="start">admitted items, grant</text>
+  <path class="flow" d="M160 536 V600" marker-end="url(#a-flow)"/>
+  <text class="m s" x="168" y="572" text-anchor="start">producer: { id, kind: mcp }</text>
+  <path class="flow" d="M788 536 V636 H594" marker-end="url(#a-flow)"/>
+  <path class="flow" d="M160 672 V740" marker-end="url(#a-flow)"/>
+  <text class="m s" x="168" y="710" text-anchor="start">snapshot.json</text>
+  <path class="flow" d="M160 812 V860" marker-end="url(#a-flow)"/>
+  <text class="m s" x="168" y="840" text-anchor="start">payload.json</text>
+  <path class="flow" d="M280 776 H474 V860" marker-end="url(#a-flow)"/>
+  <text class="m s" x="300" y="770" text-anchor="start">trace.json</text>
+  <!-- ===== Constraints ===== -->
+  <text class="m lbl" x="40" y="972">CONSTRAINTS</text>
+  <rect class="frame" x="40" y="980" width="1182" height="118" rx="12"/>
+  <text class="t b" x="56" y="1004">The host makes every MCP request; the library sees the exchange.</text>
+  <line class="rule" x1="56" y1="1018" x2="1206" y2="1018"/>
+  <text class="t b" x="56" y="1036">Items never carry governance.capabilities; the policy's items do.</text>
+  <line class="rule" x1="56" y1="1050" x2="1206" y2="1050"/>
+  <text class="t b" x="56" y="1068">One snapshot per model call (R-12).</text>
+  <!-- ===== Legend ===== -->
+  <text class="m lbl" x="40" y="1130">LEGEND</text>
+  <rect class="user" x="40" y="1146" width="22" height="14" rx="4"/><text class="m s" x="70" y="1157">Actors: the server, the host</text>
+  <rect class="src" x="240" y="1146" width="22" height="14" rx="4"/><text class="m s" x="270" y="1157">Middleware, the assembler</text>
+  <rect class="core" x="440" y="1146" width="22" height="14" rx="4"/><text class="m s" x="470" y="1157">Library packages</text>
+  <rect class="gate" x="640" y="1146" width="22" height="14" rx="4"/><text class="m s" x="670" y="1157">Capability policy</text>
+  <rect class="store" x="840" y="1146" width="22" height="14" rx="4"/><text class="m s" x="870" y="1157">Frozen files: snapshot, trace</text>
+  <rect class="out" x="1040" y="1146" width="22" height="14" rx="4"/><text class="m s" x="1070" y="1157">Model request</text>
+  <line class="rule" x1="40" y1="1172" x2="1222" y2="1172"/>
+  <text class="m s" x="40" y="1188">Arrows point in the direction data moves. Source: docs/how-it-works.md, section 3.</text>
+</svg>
