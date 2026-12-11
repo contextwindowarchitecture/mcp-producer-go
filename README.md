@@ -53,12 +53,13 @@ gofmt -l .
 go vet ./...
 go test ./...
 MCP_EVERYTHING_URL=http://localhost:3001/mcp go test ./gosdk -run TestEverything
+(cd examples/agent && gofmt -l . && go vet ./... && go test ./...)
 (cd discovery/mcpserver && gofmt -l . && go vet ./... && go test ./...)
 ```
 
-The last line runs the cross-check against `npx -y @modelcontextprotocol/server-everything@2.4.1 streamableHttp`; without the variable the test is skipped.
+The fourth line runs the cross-check against `npx -y @modelcontextprotocol/server-everything@2.4.1 streamableHttp`; without the variable the test is skipped. The agent module's tests replay every run kept under `examples/agent/runs/` without a model, a server or a network.
 
-`gofmt -l .` prints nothing when every file is formatted. CI runs the three commands on Go 1.26 and 1.27, the discovery module's checks on Go 1.27, and checks that every commit carries a `Signed-off-by` line.
+`gofmt -l .` prints nothing when every file is formatted. CI runs the three commands and the agent module's checks on Go 1.26 and 1.27, the discovery module's checks on Go 1.27, and checks that every commit carries a `Signed-off-by` line.
 
 ## Fixtures
 
@@ -83,6 +84,19 @@ go run ./examples/host -url http://localhost:3001/mcp -allow get-structured-cont
 ```
 
 The route policy is the `odh-agent-loop` draft and the profile the specification's `tool-agent` placement. The host's tests run the round trip and show, through the assembler, what each of its checks does to this producer's batches: producer rows ahead of assembler rows in the trace, `producer_slot_not_allowed`, `untrusted_content_unmarked`, `tier_upgrade_not_allowed`, a rejected snapshot when one producer heads two batches, `superseded` for two reads of one object under `supersede: source` and none for two pages of one list, and a `token_budget` that takes the head variant and then `over_budget`. `docs/hosting.md` describes the round trip.
+
+## The example agent
+
+`examples/agent` is the host with a model in the loop, in its own module so the library's `go.mod` carries no model SDK. It runs the reference filesystem server over `npx` and the git server over `uvx`, both confined to one checkout, and asks the model a question about that checkout's conformance cases and commit history. Per model call it takes each server's batch, freezes a snapshot with the grant, the task state, the model's earlier turns and the question, runs `assembler-go`, sends the payload with the admitted tools native, and runs every tool call the model asks for through the guard and the client, so the next call sees the results as observations. It stops when the model answers without a tool call.
+
+```sh
+cd examples/agent
+go run . -root ../.. -record runs/$(date -u +%F)/anthropic   # needs ant auth login, or ANTHROPIC_API_KEY, in this shell
+go run . -replay runs/<date>/anthropic                       # needs nothing: replays the recording and compares every file
+go run . -root ../.. -provider openai -base-url http://localhost:8000/v1 -model <id> -token-env MODEL_TOKEN
+```
+
+A run writes every snapshot, payload, trace, request and response, each server's exchanges and the clock under its directory; `-replay` runs the loop again from those files alone and reports any file that differs. The runs under `examples/agent/runs/` are the worked examples of `docs/how-it-works.md`; `docs/hosting.md` lists what the agent needed that the library did not give.
 
 ## Discovery on Open Data Hub
 
@@ -110,7 +124,7 @@ Commit the refreshed files and the lock together.
 
 - `docs/decisions.md`: the defaults this library takes where `guides/mcp.md` leaves a choice open, and the item-field defaults it carries from the guide.
 - `docs/fixtures.md`: the fixture file layout, the built-in hooks a case may name, and how to regenerate expectations.
-- `docs/hosting.md`: binding to the Go SDK, the SDK's cache, the round trip through `assembler-go`, and the result shapes of `openshift-mcp-server` and `server-everything`.
+- `docs/hosting.md`: binding to the Go SDK, the SDK's cache, the round trip through `assembler-go`, the model in the loop with its recording, replay and findings, and the result shapes of `openshift-mcp-server` and `server-everything`.
 - `docs/odh.md`: the operator path on Open Data Hub: the `MCPServer` manifest, the discovery package and identity under `passthrough`.
 - `guides/mcp.md` and `guides/producers.md` in the specification repository: the rules this library implements.
 

@@ -72,6 +72,48 @@ The route policy is the `odh-agent-loop` draft in `mapping.md`, which lists the 
 | `superseded` | Two `resources_get` of one object share a source; two pages of `pods_table` do not | One row, `superseded_by` the later call; none for the pages |
 | `token_budget` | `long_log` with a budget of 60 tokens and a head variant, then a budget of 20 | A `compressed` row with the head variant, then `over_budget` |
 
+## A model in the loop
+
+`examples/agent` is the host with a model in the loop, in its own module so the library's `go.mod` carries no model SDK. It runs two servers, the reference filesystem server over `npx` as producer `fs` and the git server over `uvx` as producer `git`, both confined to one checkout, and asks the model a question about that checkout's files and history (`task.go`). `examples/internal/cwa` holds the route policy, the profile, the allow-list stub and the snapshot builder the host and the agent share.
+
+Per model call, in order:
+
+| Step | Who | What |
+| :-- | :-- | :-- |
+| List | Agent | `tools/list` on each server; a binding's proposals that are not fresh are listed again once |
+| Grant | `capability/allowlist` | One `governance.capabilities` item per admitted tool, the `Grant` with the allowed ids |
+| Batch | Binding, then agent | `Batch()` hands out the items mapped since the last call; the agent appends them to the items of earlier calls and freezes the whole as this call's batch, since one batch holds every observation this model call should see (`guides/mcp.md`) |
+| Freeze | `cwa.Route.Snapshot` | `assembly_time` read once; one `state.task` item (the call count and what the guard did last, `authority: state`); one `interaction.history` item per earlier model turn (`lineage: generated`, `authority: untrusted`); the question as `interaction.query` |
+| Assemble | `assembler-go` | Payload and trace, or a refusal, which ends the run |
+| Request | `buildRequest` | The payload's `system` entries in order, its one user message as rendered, and its `tools` entries parsed back into definitions and sent natively |
+| Call | `model.Model` | The provider returns text, tool calls, a stop reason and usage |
+| Guard | Agent | Each tool call is checked against `Grant.AllowedIDs` as `tool:<producer>/<name>`; a denied call never reaches a server and is reported in `state.task` on the next call |
+| Execute | Client, through the binding | `tools/call` under the model's `tool_use` id, through `Options.ID`, so the observation carries the id of the call that made it |
+
+The loop ends when the model answers without a tool call, when it stops for another reason, when the assembler refuses, or at `-max-calls`.
+
+### The recording
+
+A run writes, under its directory: `calls/NN/{snapshot,payload,trace,request,response}.json` per model call (`error.json` in place of `response.json` when the provider failed), `mcp/<producer>/tools.json` and `mcp/<producer>/calls.json` with each server's exchanges, `clock.json` with every instant the run read, `run.json` with the settings, per-call counts and usage, the stop reason, the answer and its check, and `answer.md`.
+
+`-replay <dir>` runs the loop again from those files alone: each server is served in memory from its recorded `tools/list` and `tools/call` results, with the recorded `ttlMs` so the SDK's cache behaves as it did; the model is answered by the request's canonical hash; the clock returns the recorded instants in order. Every per-call file must match byte for byte. `TestRecordedRuns` does this for every run under `runs/`, so CI needs no model, no key, no server and no network.
+
+### Findings
+
+What the agent needed that the library or the specification did not give, and what it did about each. Each becomes a change to this repository, an upstream issue, or a documented limit.
+
+| # | Finding | Where it stands |
+| :-- | :-- | :-- |
+| 1 | `Batch()` hands each item out once. A host with a loop must carry the observations of earlier model calls into every later batch itself; the route's `max_age_seconds`, `supersede` and `max_per_source` then bound what the assembler keeps of them. The agent does this in `server.batch` | Candidate library change: an option on the binding to keep items across batches, decided after the live run shows how long a loop's batches get |
+| 2 | An observation item has no field for the tool name or arguments, and its default id is `call_<n>`. The agent passes the model's `tool_use` id through `Options.ID` and writes the tool name and arguments into the model's own history turn, so the model can pair an observation with the call it made | Documented here; the host owns the pairing |
+| 3 | The `cwa-messages/v1` payload carries each admitted tool as text in `tools`. The Messages API and chat-completions APIs take definitions natively. The agent parses the text back into a definition and sends that; the text itself is not sent, so the trace's hash covers bytes the model reads in another form | Upstream issue to draft: how a renderer hands tool definitions to an API that takes them natively |
+| 4 | Every model call is a new single-turn request with one user message. The model's earlier turns and every observation are text inside that message, not a native assistant and `tool_result` chain. The provider's prompt cache covers only the tools and system prefix | By the specification (R-7, R-12); the per-step cost is open question 4 of `guides/harness.md`. Measured per call by the live run: `input_tokens` counted by the assembler, `cache_read` and `cache_write` reported by the provider, in `run.json` |
+| 5 | The `state.task` item takes `authority: state`. A first draft wrote `governing`, and the assembler excluded it as `authority_not_allowed`: the authority a slot takes is the slot's, and the assembler enforces it | Fixed in `cwa.Route.Snapshot` |
+| 6 | A replay of a recorded run drifted after the second call: the in-memory replay server answered `tools/list` without the recorded `ttlMs`, so the SDK's cache in front of the middleware no longer served the second list, the binding saw one request more, and every later instant from the clock shifted. The replay server now serves the recorded `ttlMs` and `cacheScope` | Fixed in `replayTransport`. The same cache shapes what the binding sees in a live run |
+| 7 | `tool_use` input recorded through indented JSON reads back with different whitespace. The agent compacts it before writing the history turn | Fixed in `turnBody` |
+
+Findings from the live run are added here when it is kept under `examples/agent/runs/`.
+
 ## Result shapes: `openshift-mcp-server`
 
 | Tools | Result | Items |

@@ -1,4 +1,4 @@
-# gofmt, go vet and go test on the oldest and newest supported Go, the discovery module on Go 1.27, and a Signed-off-by line on every commit.
+# gofmt, go vet and go test on the oldest and newest supported Go, the agent module on both, the discovery module on Go 1.27, and a Signed-off-by line on every commit.
 name: ci
 
 on:
@@ -27,6 +27,13 @@ jobs:
       - run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
       - run: go vet ./...
       - run: go test ./...
+      - name: agent module (replays the recorded runs without a model, a server or a network)
+        working-directory: examples/agent
+        run: |
+          go mod download
+          test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+          go vet ./...
+          go test ./...
       - name: discovery module (Go 1.27 and newer)
         if: matrix.go != '1.26.x'
         working-directory: discovery/mcpserver
