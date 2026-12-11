@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1262 690" width="1262" height="690" role="img" aria-labelledby="title desc">
+  <title id="title">The batch</title>
+  <desc id="desc">Slide 4 of 7. A CONSTRAINTS band holds three rows: one batch per producer per model call, and the host adds producer id and kind mcp at the freeze; producer.Validate refuses a batch that carries a governance.capabilities item; a cached read's items stay in every batch until they expire, the server sends resources/updated or the host reads again, and the first batch after expiry lists them as excluded with reason expired. Cards: 1 gosdk.Binding, sending middleware; 2 Batch(), items are the calls since the last Batch() and excluded holds expired cached reads at stage producer; 3 producer.Validate, producer_batch.schema.json; 4 Report, Suppressed with id and why; 5 Proposals(), one per tool of the last tools/list, id tool colon producer slash name, canonical body, sha256, fresh false after tools/list_changed. Arrows: the binding to Batch(), Batch() to Validate, the binding to Report, the binding to Proposals(). The legend names the data path arrow and the roles binding and library.</desc>
+
+  <style>
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .frame { fill: #f6f8fa; stroke: #d0d7de; }
+    .t { fill: #1f2328; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .m { fill: #59636e; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .c { fill: #1f2328; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .h1 { font-size: 24px; font-weight: 700; }
+    .h2 { font-size: 14px; font-weight: 650; }
+    .lbl { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; }
+    .b { font-size: 12px; }
+    .s { font-size: 11px; }
+    .k { font-weight: 650; }
+
+    .src  { fill: #e6f6f4; stroke: #1f8f84; }
+    .gate { fill: #fff4e0; stroke: #c27c0e; }
+    .core { fill: #ecf2ff; stroke: #3b6fd8; }
+    .out  { fill: #f3ecff; stroke: #7a4fd6; }
+    .store{ fill: #eaf7ec; stroke: #2e8b46; }
+    .deny { fill: #fdecec; stroke: #d1242f; }
+    .user { fill: #f6f8fa; stroke: #6e7781; }
+
+    /* badge fills are darker than card strokes so the white digit reaches 4.5:1 */
+    .badge-src  { fill: #1c8278; }
+    .badge-gate { fill: #a3680c; }
+    .badge-core { fill: #3b6fd8; }
+    .badge-out  { fill: #7a4fd6; }
+    .badge-store{ fill: #2c8543; }
+    .badge-t    { fill: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; }
+
+    .flow  { stroke: #57606a; stroke-width: 1.8; fill: none; }
+    .ctl   { stroke: #6e7781; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+    .link  { stroke: #6e7781; stroke-width: 1.6; fill: none; }
+    .rule  { stroke: #d0d7de; stroke-width: 1; }
+    .ah-flow { fill: #57606a; }
+    .ah-ctl  { fill: #6e7781; }
+    .x { stroke: #d1242f; stroke-width: 2; }
+
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; stroke: #30363d; }
+      .frame { fill: #151b23; stroke: #30363d; }
+      .t, .c { fill: #e6edf3; }
+      .m { fill: #9198a1; }
+      .src  { fill: #0f2a28; stroke: #3fb8a9; }
+      .gate { fill: #2e2310; stroke: #e3a33b; }
+      .core { fill: #14213d; stroke: #6d9bff; }
+      .out  { fill: #251a40; stroke: #a888ff; }
+      .store{ fill: #112a19; stroke: #4cc06a; }
+      .deny { fill: #3a1417; stroke: #ff6b6b; }
+      .user { fill: #161b22; stroke: #6e7681; }
+      .badge-src  { fill: #3fb8a9; }
+      .badge-gate { fill: #e3a33b; }
+      .badge-core { fill: #6d9bff; }
+      .badge-out  { fill: #a888ff; }
+      .badge-store{ fill: #4cc06a; }
+      .badge-t    { fill: #0d1117; }
+      .flow  { stroke: #8b949e; }
+      .ctl   { stroke: #768390; }
+      .link  { stroke: #768390; }
+      .rule  { stroke: #30363d; }
+      .ah-flow { fill: #8b949e; }
+      .ah-ctl  { fill: #768390; }
+      .x { stroke: #ff6b6b; }
+    }
+  </style>
+
+  <defs>
+    <marker id="a-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-flow" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="a-ctl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah-ctl" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <!-- Content source: slides.mmd, the block titled 04-batch.svg. Edit both together. -->
+  <!-- Canvas -->
+  <rect class="bg" x="0.5" y="0.5" width="1261" height="689" rx="16"/>
+  <!-- Title -->
+  <text class="t h1" x="40" y="46">The batch</text>
+  <text class="m b" x="40" y="68">What the binding returns at the freeze, and what the host does with it.</text>
+  <!-- ===== Constraints band ===== -->
+  <text class="m lbl" x="40" y="90">CONSTRAINTS</text>
+  <rect class="frame" x="40" y="98" width="1182" height="142" rx="12"/>
+  <text class="t b k" x="56" y="128">Per call</text>
+  <text class="m b" x="170" y="128">one batch per producer per model call; the host adds producer: { id, kind: mcp } at the freeze</text>
+  <line class="rule" x1="56" y1="142" x2="1206" y2="142"/>
+  <text class="t b k" x="56" y="160">Validate</text>
+  <text class="m b" x="170" y="160">refuses a batch that carries a governance.capabilities item</text>
+  <line class="rule" x1="56" y1="174" x2="1206" y2="174"/>
+  <text class="t b k" x="56" y="192">Cached reads</text>
+  <text class="m b" x="170" y="192">items stay in every batch until they expire, the server sends resources/updated or the host reads again;</text>
+  <text class="m b" x="170" y="210">the first batch after expiry lists them as excluded, reason expired</text>
+  <!-- 1 gosdk.Binding -->
+  <rect class="src" x="40" y="288" width="240" height="94" rx="12"/>
+  <circle class="badge-src" cx="58" cy="308" r="10"/><text class="badge-t" x="58" y="312" text-anchor="middle">1</text>
+  <text class="t h2" x="74" y="313">gosdk.Binding</text>
+  <line class="rule" x1="52" y1="328" x2="268" y2="328"/>
+  <text class="t b" x="52" y="350">sending middleware</text>
+  <!-- 2 Batch() -->
+  <rect class="core" x="354" y="288" width="360" height="94" rx="12"/>
+  <circle class="badge-core" cx="372" cy="308" r="10"/><text class="badge-t" x="372" y="312" text-anchor="middle">2</text>
+  <text class="t h2" x="388" y="313">Batch()</text>
+  <line class="rule" x1="366" y1="328" x2="702" y2="328"/>
+  <text class="t b" x="366" y="350">items: the calls since the last Batch()</text>
+  <text class="t b" x="366" y="368">excluded: expired cached reads, stage producer</text>
+  <!-- 3 producer.Validate -->
+  <rect class="core" x="788" y="288" width="434" height="94" rx="12"/>
+  <circle class="badge-core" cx="806" cy="308" r="10"/><text class="badge-t" x="806" y="312" text-anchor="middle">3</text>
+  <text class="t h2" x="822" y="313">producer.Validate</text>
+  <line class="rule" x1="800" y1="328" x2="1210" y2="328"/>
+  <text class="t b" x="800" y="350">producer_batch.schema.json</text>
+  <!-- 4 Report -->
+  <rect class="core" x="354" y="430" width="360" height="112" rx="12"/>
+  <circle class="badge-core" cx="372" cy="450" r="10"/><text class="badge-t" x="372" y="454" text-anchor="middle">4</text>
+  <text class="t h2" x="388" y="455">Report</text>
+  <line class="rule" x1="366" y1="470" x2="702" y2="470"/>
+  <text class="t b" x="366" y="492">Suppressed: id, why</text>
+  <!-- 5 Proposals() -->
+  <rect class="core" x="788" y="430" width="434" height="112" rx="12"/>
+  <circle class="badge-core" cx="806" cy="450" r="10"/><text class="badge-t" x="806" y="454" text-anchor="middle">5</text>
+  <text class="t h2" x="822" y="455">Proposals()</text>
+  <line class="rule" x1="800" y1="470" x2="1210" y2="470"/>
+  <text class="t b" x="800" y="492">one per tool of the last tools/list</text>
+  <text class="t b" x="800" y="510">id tool:&lt;producer&gt;/&lt;name&gt;, canonical body, sha256</text>
+  <text class="t b" x="800" y="528">fresh: false after tools/list_changed</text>
+  <!-- Edges -->
+  <path class="flow" d="M280 335 H352" marker-end="url(#a-flow)"/>
+  <path class="flow" d="M714 335 H786" marker-end="url(#a-flow)"/>
+  <path class="flow" d="M220 382 V486 H352" marker-end="url(#a-flow)"/>
+  <path class="flow" d="M100 382 V580 H1005 V544" marker-end="url(#a-flow)"/>
+  <!-- ===== Legend ===== -->
+  <line class="rule" x1="40" y1="624" x2="1222" y2="624"/>
+  <path class="flow" d="M40 652 H76" marker-end="url(#a-flow)"/>
+  <text class="m s" x="86" y="656">data path</text>
+  <rect class="src" x="178" y="644" width="22" height="16" rx="4"/>
+  <text class="m s" x="208" y="656">binding</text>
+  <rect class="core" x="289" y="644" width="22" height="16" rx="4"/>
+  <text class="m s" x="319" y="656">library</text>
+</svg>

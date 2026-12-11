@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1262 660" width="1262" height="660" role="img" aria-labelledby="title desc">
+  <title id="title">The run of M9</title>
+  <desc id="desc">Slide 6 of 7. A CONSTRAINTS band holds four rows: settings, claude-opus-5-5, effort medium, 16,000 max output tokens, budget 60,000, at most 12 calls; outcome, four calls in 31 seconds, stop end_turn, the check passed; prompt cache, the prefix of tools and system, 2,855 tokens, written on call 1 and read on calls 2 to 4; replay, TestRecordedRuns serves the exchanges, the clock and the responses from the files on every CI run. Four call cards in a row: 1 call 1, 10 items, 227 uncached input tokens, 54 output, cache write 2,855, list_allowed_directories; 2 call 2, 12 items, 376 uncached in, 215 out, cache read 2,855, directory_tree and git_log with 50 commits; 3 call 3, 15 items, 16,388 uncached in, 3,272 out, cache read 2,855, 31 read_text_file, one per case; 4 call 4, 47 items, 24,577 uncached in, 605 out, cache read 2,855, the answer with no tool call. Below: card 5 task, the cases that list R-15 and the commit that added per-tool token budgets, leading up into call 1; card 6 answer, three cases named word for word and commit 6463f79, fed from call 4. The legend names the data path arrow and the roles task and model call, and answer.</desc>
+
+  <style>
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .frame { fill: #f6f8fa; stroke: #d0d7de; }
+    .t { fill: #1f2328; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .m { fill: #59636e; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .c { fill: #1f2328; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .h1 { font-size: 24px; font-weight: 700; }
+    .h2 { font-size: 14px; font-weight: 650; }
+    .lbl { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; }
+    .b { font-size: 12px; }
+    .s { font-size: 11px; }
+    .k { font-weight: 650; }
+
+    .src  { fill: #e6f6f4; stroke: #1f8f84; }
+    .gate { fill: #fff4e0; stroke: #c27c0e; }
+    .core { fill: #ecf2ff; stroke: #3b6fd8; }
+    .out  { fill: #f3ecff; stroke: #7a4fd6; }
+    .store{ fill: #eaf7ec; stroke: #2e8b46; }
+    .deny { fill: #fdecec; stroke: #d1242f; }
+    .user { fill: #f6f8fa; stroke: #6e7781; }
+
+    /* badge fills are darker than card strokes so the white digit reaches 4.5:1 */
+    .badge-src  { fill: #1c8278; }
+    .badge-gate { fill: #a3680c; }
+    .badge-core { fill: #3b6fd8; }
+    .badge-out  { fill: #7a4fd6; }
+    .badge-store{ fill: #2c8543; }
+    .badge-t    { fill: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; }
+
+    .flow  { stroke: #57606a; stroke-width: 1.8; fill: none; }
+    .ctl   { stroke: #6e7781; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+    .link  { stroke: #6e7781; stroke-width: 1.6; fill: none; }
+    .rule  { stroke: #d0d7de; stroke-width: 1; }
+    .ah-flow { fill: #57606a; }
+    .ah-ctl  { fill: #6e7781; }
+    .x { stroke: #d1242f; stroke-width: 2; }
+
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; stroke: #30363d; }
+      .frame { fill: #151b23; stroke: #30363d; }
+      .t, .c { fill: #e6edf3; }
+      .m { fill: #9198a1; }
+      .src  { fill: #0f2a28; stroke: #3fb8a9; }
+      .gate { fill: #2e2310; stroke: #e3a33b; }
+      .core { fill: #14213d; stroke: #6d9bff; }
+      .out  { fill: #251a40; stroke: #a888ff; }
+      .store{ fill: #112a19; stroke: #4cc06a; }
+      .deny { fill: #3a1417; stroke: #ff6b6b; }
+      .user { fill: #161b22; stroke: #6e7681; }
+      .badge-src  { fill: #3fb8a9; }
+      .badge-gate { fill: #e3a33b; }
+      .badge-core { fill: #6d9bff; }
+      .badge-out  { fill: #a888ff; }
+      .badge-store{ fill: #4cc06a; }
+      .badge-t    { fill: #0d1117; }
+      .flow  { stroke: #8b949e; }
+      .ctl   { stroke: #768390; }
+      .link  { stroke: #768390; }
+      .rule  { stroke: #30363d; }
+      .ah-flow { fill: #8b949e; }
+      .ah-ctl  { fill: #768390; }
+      .x { stroke: #ff6b6b; }
+    }
+  </style>
+
+  <defs>
+    <marker id="a-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-flow" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="a-ctl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah-ctl" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <!-- Content source: slides.mmd, the block titled 06-run.svg. Edit both together. -->
+  <!-- Canvas -->
+  <rect class="bg" x="0.5" y="0.5" width="1261" height="659" rx="16"/>
+  <!-- Title -->
+  <text class="t h1" x="40" y="46">The run of M9</text>
+  <text class="m b" x="40" y="68">Four model calls against the filesystem and git servers on this checkout, recorded and replayed byte for byte.</text>
+  <!-- ===== Constraints band ===== -->
+  <text class="m lbl" x="40" y="90">CONSTRAINTS</text>
+  <rect class="frame" x="40" y="98" width="1182" height="156" rx="12"/>
+  <text class="t b k" x="56" y="128">Settings</text>
+  <text class="m b" x="160" y="128">claude-opus-5-5, effort medium, 16,000 max output tokens, budget 60,000, at most 12 calls</text>
+  <line class="rule" x1="56" y1="142" x2="1206" y2="142"/>
+  <text class="t b k" x="56" y="160">Outcome</text>
+  <text class="m b" x="160" y="160">four calls in 31 seconds, stop end_turn, the check passed</text>
+  <line class="rule" x1="56" y1="174" x2="1206" y2="174"/>
+  <text class="t b k" x="56" y="192">Prompt cache</text>
+  <text class="m b" x="160" y="192">the prefix of tools and system, 2,855 tokens, written on call 1 and read on calls 2 to 4</text>
+  <line class="rule" x1="56" y1="206" x2="1206" y2="206"/>
+  <text class="t b k" x="56" y="224">Replay</text>
+  <text class="m b" x="160" y="224">TestRecordedRuns serves the exchanges, the clock and the responses from the files on every CI run</text>
+  <!-- 1 call 1 -->
+  <rect class="core" x="40" y="302" width="273" height="112" rx="12"/>
+  <circle class="badge-core" cx="58" cy="322" r="10"/><text class="badge-t" x="58" y="326" text-anchor="middle">1</text>
+  <text class="t h2" x="74" y="327">call 1</text>
+  <line class="rule" x1="52" y1="342" x2="301" y2="342"/>
+  <text class="t b" x="52" y="364">10 items · 227 uncached in · 54 out</text>
+  <text class="t b" x="52" y="382">cache write 2,855</text>
+  <text class="t b" x="52" y="400">list_allowed_directories</text>
+  <!-- 2 call 2 -->
+  <rect class="core" x="343" y="302" width="273" height="112" rx="12"/>
+  <circle class="badge-core" cx="361" cy="322" r="10"/><text class="badge-t" x="361" y="326" text-anchor="middle">2</text>
+  <text class="t h2" x="377" y="327">call 2</text>
+  <line class="rule" x1="355" y1="342" x2="604" y2="342"/>
+  <text class="t b" x="355" y="364">12 items · 376 uncached in · 215 out</text>
+  <text class="t b" x="355" y="382">cache read 2,855</text>
+  <text class="t b" x="355" y="400">directory_tree · git_log, 50 commits</text>
+  <!-- 3 call 3 -->
+  <rect class="core" x="646" y="302" width="273" height="112" rx="12"/>
+  <circle class="badge-core" cx="664" cy="322" r="10"/><text class="badge-t" x="664" y="326" text-anchor="middle">3</text>
+  <text class="t h2" x="680" y="327">call 3</text>
+  <line class="rule" x1="658" y1="342" x2="907" y2="342"/>
+  <text class="t b" x="658" y="364">15 items · 16,388 uncached in · 3,272 out</text>
+  <text class="t b" x="658" y="382">cache read 2,855</text>
+  <text class="t b" x="658" y="400">31 read_text_file, one per case</text>
+  <!-- 4 call 4 -->
+  <rect class="core" x="949" y="302" width="273" height="112" rx="12"/>
+  <circle class="badge-core" cx="967" cy="322" r="10"/><text class="badge-t" x="967" y="326" text-anchor="middle">4</text>
+  <text class="t h2" x="983" y="327">call 4</text>
+  <line class="rule" x1="961" y1="342" x2="1210" y2="342"/>
+  <text class="t b" x="961" y="364">47 items · 24,577 uncached in · 605 out</text>
+  <text class="t b" x="961" y="382">cache read 2,855</text>
+  <text class="t b" x="961" y="400">the answer, no tool call</text>
+  <!-- 5 task -->
+  <rect class="core" x="40" y="462" width="273" height="94" rx="12"/>
+  <circle class="badge-core" cx="58" cy="482" r="10"/><text class="badge-t" x="58" y="486" text-anchor="middle">5</text>
+  <text class="t h2" x="74" y="487">task</text>
+  <line class="rule" x1="52" y1="502" x2="301" y2="502"/>
+  <text class="t b" x="52" y="524">the cases that list R-15, and the</text>
+  <text class="t b" x="52" y="542">commit that added per-tool token budgets</text>
+  <!-- 6 answer -->
+  <rect class="store" x="949" y="462" width="273" height="94" rx="12"/>
+  <circle class="badge-store" cx="967" cy="482" r="10"/><text class="badge-t" x="967" y="486" text-anchor="middle">6</text>
+  <text class="t h2" x="983" y="487">answer</text>
+  <line class="rule" x1="961" y1="502" x2="1210" y2="502"/>
+  <text class="t b" x="961" y="524">three cases named word for word</text>
+  <text class="t b" x="961" y="542">commit 6463f79</text>
+  <!-- Edges -->
+  <path class="flow" d="M176 462 V416" marker-end="url(#a-flow)"/>
+  <path class="flow" d="M313 358 H341" marker-end="url(#a-flow)"/>
+  <path class="flow" d="M616 358 H644" marker-end="url(#a-flow)"/>
+  <path class="flow" d="M919 358 H947" marker-end="url(#a-flow)"/>
+  <path class="flow" d="M1085 414 V460" marker-end="url(#a-flow)"/>
+  <!-- ===== Legend ===== -->
+  <line class="rule" x1="40" y1="594" x2="1222" y2="594"/>
+  <path class="flow" d="M40 622 H76" marker-end="url(#a-flow)"/>
+  <text class="m s" x="86" y="626">data path</text>
+  <rect class="core" x="178" y="614" width="22" height="16" rx="4"/>
+  <text class="m s" x="208" y="626">task, model call</text>
+  <rect class="store" x="341" y="614" width="22" height="16" rx="4"/>
+  <text class="m s" x="371" y="626">answer</text>
+</svg>

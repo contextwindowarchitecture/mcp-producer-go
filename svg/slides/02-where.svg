@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1262 820" width="1262" height="820" role="img" aria-labelledby="title desc">
+  <title id="title">Where a producer sits in CWA</title>
+  <desc id="desc">Slide 2 of 7. A CONSTRAINTS band holds three rows: this library is the producer of kind mcp and nothing else in the path; one producer per MCP server and one batch per model call; the slots this producer writes are evidence.tool_results and evidence.knowledge. A frame titled PRODUCERS holds five cards: 1 instructions, governance.instructions; 2 capability policy, governance.capabilities; 3 mcp-producer-go, kind mcp, evidence.tool_results and evidence.knowledge; 4 state, state.task; 5 interaction, interaction.history and interaction.query. All five feed card 6 application, which freezes batches, route policy, profile, budget and grant. An arrow labelled snapshot leads to card 7 assembler, which validates, admits, resolves, fits, renders and traces. The assembler leads to card 8 payload and to card 9 trace. The payload leads to the model actor. The legend names the data path arrow and the roles model, producers and assembler, this library, application, trace and payload.</desc>
+
+  <style>
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .frame { fill: #f6f8fa; stroke: #d0d7de; }
+    .t { fill: #1f2328; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .m { fill: #59636e; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .c { fill: #1f2328; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .h1 { font-size: 24px; font-weight: 700; }
+    .h2 { font-size: 14px; font-weight: 650; }
+    .lbl { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; }
+    .b { font-size: 12px; }
+    .s { font-size: 11px; }
+    .k { font-weight: 650; }
+
+    .src  { fill: #e6f6f4; stroke: #1f8f84; }
+    .gate { fill: #fff4e0; stroke: #c27c0e; }
+    .core { fill: #ecf2ff; stroke: #3b6fd8; }
+    .out  { fill: #f3ecff; stroke: #7a4fd6; }
+    .store{ fill: #eaf7ec; stroke: #2e8b46; }
+    .deny { fill: #fdecec; stroke: #d1242f; }
+    .user { fill: #f6f8fa; stroke: #6e7781; }
+
+    /* badge fills are darker than card strokes so the white digit reaches 4.5:1 */
+    .badge-src  { fill: #1c8278; }
+    .badge-gate { fill: #a3680c; }
+    .badge-core { fill: #3b6fd8; }
+    .badge-out  { fill: #7a4fd6; }
+    .badge-store{ fill: #2c8543; }
+    .badge-t    { fill: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; }
+
+    .flow  { stroke: #57606a; stroke-width: 1.8; fill: none; }
+    .ctl   { stroke: #6e7781; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+    .link  { stroke: #6e7781; stroke-width: 1.6; fill: none; }
+    .rule  { stroke: #d0d7de; stroke-width: 1; }
+    .ah-flow { fill: #57606a; }
+    .ah-ctl  { fill: #6e7781; }
+    .x { stroke: #d1242f; stroke-width: 2; }
+
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; stroke: #30363d; }
+      .frame { fill: #151b23; stroke: #30363d; }
+      .t, .c { fill: #e6edf3; }
+      .m { fill: #9198a1; }
+      .src  { fill: #0f2a28; stroke: #3fb8a9; }
+      .gate { fill: #2e2310; stroke: #e3a33b; }
+      .core { fill: #14213d; stroke: #6d9bff; }
+      .out  { fill: #251a40; stroke: #a888ff; }
+      .store{ fill: #112a19; stroke: #4cc06a; }
+      .deny { fill: #3a1417; stroke: #ff6b6b; }
+      .user { fill: #161b22; stroke: #6e7681; }
+      .badge-src  { fill: #3fb8a9; }
+      .badge-gate { fill: #e3a33b; }
+      .badge-core { fill: #6d9bff; }
+      .badge-out  { fill: #a888ff; }
+      .badge-store{ fill: #4cc06a; }
+      .badge-t    { fill: #0d1117; }
+      .flow  { stroke: #8b949e; }
+      .ctl   { stroke: #768390; }
+      .link  { stroke: #768390; }
+      .rule  { stroke: #30363d; }
+      .ah-flow { fill: #8b949e; }
+      .ah-ctl  { fill: #768390; }
+      .x { stroke: #ff6b6b; }
+    }
+  </style>
+
+  <defs>
+    <marker id="a-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-flow" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="a-ctl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah-ctl" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <!-- Content source: slides.mmd, the block titled 02-where.svg. Edit both together. -->
+  <!-- Canvas -->
+  <rect class="bg" x="0.5" y="0.5" width="1261" height="819" rx="16"/>
+  <!-- Title -->
+  <text class="t h1" x="40" y="46">Where a producer sits in CWA</text>
+  <text class="m b" x="40" y="68">Producers emit batches, the application freezes the snapshot and the assembler renders the request.</text>
+  <!-- ===== Constraints band ===== -->
+  <text class="m lbl" x="40" y="90">CONSTRAINTS</text>
+  <rect class="frame" x="40" y="98" width="1182" height="124" rx="12"/>
+  <text class="t b k" x="56" y="128">This library</text>
+  <text class="m b" x="240" y="128">the producer of kind mcp, and nothing else in the path</text>
+  <line class="rule" x1="56" y1="142" x2="1206" y2="142"/>
+  <text class="t b k" x="56" y="160">Per server, per call</text>
+  <text class="m b" x="240" y="160">one producer per MCP server; one batch per model call</text>
+  <line class="rule" x1="56" y1="174" x2="1206" y2="174"/>
+  <text class="t b k" x="56" y="192">Slots written</text>
+  <text class="m b" x="240" y="192">evidence.tool_results, evidence.knowledge</text>
+  <rect class="frame" x="24" y="270" width="1214" height="144" rx="14"/>
+  <rect class="bg" x="40" y="260" width="98" height="20" rx="10"/>
+  <text class="m lbl" x="52" y="274">PRODUCERS</text>
+  <!-- 1 instructions -->
+  <rect class="src" x="40" y="286" width="212" height="112" rx="12"/>
+  <circle class="badge-src" cx="58" cy="306" r="10"/><text class="badge-t" x="58" y="310" text-anchor="middle">1</text>
+  <text class="t h2" x="74" y="311">instructions</text>
+  <line class="rule" x1="52" y1="326" x2="240" y2="326"/>
+  <text class="t b" x="52" y="348">governance.instructions</text>
+  <!-- 2 capability policy -->
+  <rect class="src" x="282" y="286" width="212" height="112" rx="12"/>
+  <circle class="badge-src" cx="300" cy="306" r="10"/><text class="badge-t" x="300" y="310" text-anchor="middle">2</text>
+  <text class="t h2" x="316" y="311">capability policy</text>
+  <line class="rule" x1="294" y1="326" x2="482" y2="326"/>
+  <text class="t b" x="294" y="348">governance.capabilities</text>
+  <!-- 3 mcp-producer-go -->
+  <rect class="core" x="524" y="286" width="212" height="112" rx="12"/>
+  <circle class="badge-core" cx="542" cy="306" r="10"/><text class="badge-t" x="542" y="310" text-anchor="middle">3</text>
+  <text class="t h2" x="558" y="311">mcp-producer-go</text>
+  <line class="rule" x1="536" y1="326" x2="724" y2="326"/>
+  <text class="t b" x="536" y="348">kind mcp</text>
+  <text class="t b" x="536" y="366">evidence.tool_results</text>
+  <text class="t b" x="536" y="384">evidence.knowledge</text>
+  <!-- 4 state -->
+  <rect class="src" x="766" y="286" width="212" height="112" rx="12"/>
+  <circle class="badge-src" cx="784" cy="306" r="10"/><text class="badge-t" x="784" y="310" text-anchor="middle">4</text>
+  <text class="t h2" x="800" y="311">state</text>
+  <line class="rule" x1="778" y1="326" x2="966" y2="326"/>
+  <text class="t b" x="778" y="348">state.task</text>
+  <!-- 5 interaction -->
+  <rect class="src" x="1008" y="286" width="212" height="112" rx="12"/>
+  <circle class="badge-src" cx="1026" cy="306" r="10"/><text class="badge-t" x="1026" y="310" text-anchor="middle">5</text>
+  <text class="t h2" x="1042" y="311">interaction</text>
+  <line class="rule" x1="1020" y1="326" x2="1208" y2="326"/>
+  <text class="t b" x="1020" y="348">interaction.history</text>
+  <text class="t b" x="1020" y="366">interaction.query</text>
+  <!-- 6 application -->
+  <rect class="gate" x="40" y="518" width="360" height="94" rx="12"/>
+  <circle class="badge-gate" cx="58" cy="538" r="10"/><text class="badge-t" x="58" y="542" text-anchor="middle">6</text>
+  <text class="t h2" x="74" y="543">application</text>
+  <line class="rule" x1="52" y1="558" x2="388" y2="558"/>
+  <text class="t b" x="52" y="580">batches, route policy, profile,</text>
+  <text class="t b" x="52" y="598">budget, grant</text>
+  <!-- 7 assembler -->
+  <rect class="src" x="480" y="518" width="380" height="94" rx="12"/>
+  <circle class="badge-src" cx="498" cy="538" r="10"/><text class="badge-t" x="498" y="542" text-anchor="middle">7</text>
+  <text class="t h2" x="514" y="543">assembler</text>
+  <line class="rule" x1="492" y1="558" x2="848" y2="558"/>
+  <text class="t b" x="492" y="580">validate, admit, resolve,</text>
+  <text class="t b" x="492" y="598">fit, render, trace</text>
+  <!-- 8 payload -->
+  <rect class="out" x="920" y="518" width="302" height="94" rx="12"/>
+  <circle class="badge-out" cx="938" cy="538" r="10"/><text class="badge-t" x="938" y="542" text-anchor="middle">8</text>
+  <text class="t h2" x="954" y="543">payload</text>
+  <!-- 9 trace -->
+  <rect class="store" x="480" y="658" width="380" height="56" rx="12"/>
+  <circle class="badge-store" cx="498" cy="678" r="10"/><text class="badge-t" x="498" y="682" text-anchor="middle">9</text>
+  <text class="t h2" x="514" y="683">trace</text>
+  <!-- model -->
+  <rect class="user" x="920" y="658" width="180" height="64" rx="12"/>
+  <circle class="m" cx="944" cy="682" r="7"/>
+  <path class="m" d="M932 703 q12 -16 24 0 z"/>
+  <text class="t h2" x="966" y="695">model</text>
+  <!-- Edges -->
+  <path class="flow" d="M1114 398 V458 H146"/>
+  <path class="flow" d="M146 398 V458"/>
+  <path class="flow" d="M388 398 V458"/>
+  <path class="flow" d="M630 398 V458"/>
+  <path class="flow" d="M872 398 V458"/>
+  <path class="flow" d="M230 458 V516" marker-end="url(#a-flow)"/>
+  <path class="flow" d="M400 565 H478" marker-end="url(#a-flow)"/>
+  <text class="m s" x="412" y="557">snapshot</text>
+  <path class="flow" d="M860 565 H918" marker-end="url(#a-flow)"/>
+  <path class="flow" d="M670 612 V656" marker-end="url(#a-flow)"/>
+  <path class="flow" d="M1071 612 V656" marker-end="url(#a-flow)"/>
+  <!-- ===== Legend ===== -->
+  <line class="rule" x1="40" y1="754" x2="1222" y2="754"/>
+  <path class="flow" d="M40 782 H76" marker-end="url(#a-flow)"/>
+  <text class="m s" x="86" y="786">data path</text>
+  <rect class="user" x="178" y="774" width="22" height="16" rx="4"/>
+  <text class="m s" x="208" y="786">model</text>
+  <rect class="src" x="277" y="774" width="22" height="16" rx="4"/>
+  <text class="m s" x="307" y="786">producers, assembler</text>
+  <rect class="core" x="463" y="774" width="22" height="16" rx="4"/>
+  <text class="m s" x="493" y="786">this library</text>
+  <rect class="gate" x="603" y="774" width="22" height="16" rx="4"/>
+  <text class="m s" x="633" y="786">application</text>
+  <rect class="store" x="737" y="774" width="22" height="16" rx="4"/>
+  <text class="m s" x="767" y="786">trace</text>
+  <rect class="out" x="836" y="774" width="22" height="16" rx="4"/>
+  <text class="m s" x="866" y="786">payload</text>
+</svg>

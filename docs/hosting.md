@@ -137,7 +137,7 @@ The second run, with the breakpoint sent:
 | Call | Items in | Counted by the assembler | Provider input, uncached | Cache write | Cache read | Provider output | Tool calls |
 | --: | --: | --: | --: | --: | --: | --: | :-- |
 | 1 | 10 | 1,956 | 227 | 2,855 | 0 | 54 | `list_allowed_directories` |
-| 2 | 12 | 2,028 | 376 | 0 | 2,855 | 215 | `directory_tree`, `git_log` with 100 commits |
+| 2 | 12 | 2,028 | 376 | 0 | 2,855 | 215 | `directory_tree`, `git_log` with 50 commits |
 | 3 | 15 | 11,280 | 16,388 | 0 | 2,855 | 3,272 | 31 `read_text_file`, one per case |
 | 4 | 47 | 15,483 | 24,577 | 0 | 2,855 | 605 | none: the answer |
 

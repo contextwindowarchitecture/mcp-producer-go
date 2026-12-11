@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1262 720" width="1262" height="720" role="img" aria-labelledby="title desc">
+  <title id="title">A tool result is text the model reads</title>
+  <desc id="desc">Slide 1 of 7. A CONSTRAINTS band holds three rows: R-15, MCP output is evidence and which tools the model may call is decided outside the model; R-10, user and fetched content is marked and never elevated; R-12, one frozen snapshot per model call, with a trace. A frame titled WHAT THE MCP WIRE CARRIES holds card 1 CallToolResult, content blocks, structuredContent, isError, _meta, and card 2 tools/list, name, description, inputSchema. A frame below titled WHAT A CWA ITEM CARRIES holds card 3 evidence.tool_results item with the fields id, source, source_version, freshness, scope, authority, trust, lineage, injection_risk, eligibility; card 4 excluded, what was dropped and why; card 5 governance.capabilities item, admitted by a policy, hash pinned. Arrows: CallToolResult to the item, labelled the body, every other field is supplied; CallToolResult to excluded, labelled blocks with no item; tools/list to the capabilities item, labelled proposal, canonical body, sha256. The legend names the data path arrow and the roles MCP wire, CWA item and capability policy.</desc>
+
+  <style>
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .frame { fill: #f6f8fa; stroke: #d0d7de; }
+    .t { fill: #1f2328; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .m { fill: #59636e; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .c { fill: #1f2328; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .h1 { font-size: 24px; font-weight: 700; }
+    .h2 { font-size: 14px; font-weight: 650; }
+    .lbl { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; }
+    .b { font-size: 12px; }
+    .s { font-size: 11px; }
+    .k { font-weight: 650; }
+
+    .src  { fill: #e6f6f4; stroke: #1f8f84; }
+    .gate { fill: #fff4e0; stroke: #c27c0e; }
+    .core { fill: #ecf2ff; stroke: #3b6fd8; }
+    .out  { fill: #f3ecff; stroke: #7a4fd6; }
+    .store{ fill: #eaf7ec; stroke: #2e8b46; }
+    .deny { fill: #fdecec; stroke: #d1242f; }
+    .user { fill: #f6f8fa; stroke: #6e7781; }
+
+    /* badge fills are darker than card strokes so the white digit reaches 4.5:1 */
+    .badge-src  { fill: #1c8278; }
+    .badge-gate { fill: #a3680c; }
+    .badge-core { fill: #3b6fd8; }
+    .badge-out  { fill: #7a4fd6; }
+    .badge-store{ fill: #2c8543; }
+    .badge-t    { fill: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; }
+
+    .flow  { stroke: #57606a; stroke-width: 1.8; fill: none; }
+    .ctl   { stroke: #6e7781; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+    .link  { stroke: #6e7781; stroke-width: 1.6; fill: none; }
+    .rule  { stroke: #d0d7de; stroke-width: 1; }
+    .ah-flow { fill: #57606a; }
+    .ah-ctl  { fill: #6e7781; }
+    .x { stroke: #d1242f; stroke-width: 2; }
+
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; stroke: #30363d; }
+      .frame { fill: #151b23; stroke: #30363d; }
+      .t, .c { fill: #e6edf3; }
+      .m { fill: #9198a1; }
+      .src  { fill: #0f2a28; stroke: #3fb8a9; }
+      .gate { fill: #2e2310; stroke: #e3a33b; }
+      .core { fill: #14213d; stroke: #6d9bff; }
+      .out  { fill: #251a40; stroke: #a888ff; }
+      .store{ fill: #112a19; stroke: #4cc06a; }
+      .deny { fill: #3a1417; stroke: #ff6b6b; }
+      .user { fill: #161b22; stroke: #6e7681; }
+      .badge-src  { fill: #3fb8a9; }
+      .badge-gate { fill: #e3a33b; }
+      .badge-core { fill: #6d9bff; }
+      .badge-out  { fill: #a888ff; }
+      .badge-store{ fill: #4cc06a; }
+      .badge-t    { fill: #0d1117; }
+      .flow  { stroke: #8b949e; }
+      .ctl   { stroke: #768390; }
+      .link  { stroke: #768390; }
+      .rule  { stroke: #30363d; }
+      .ah-flow { fill: #8b949e; }
+      .ah-ctl  { fill: #768390; }
+      .x { stroke: #ff6b6b; }
+    }
+  </style>
+
+  <defs>
+    <marker id="a-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-flow" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="a-ctl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah-ctl" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <!-- Content source: slides.mmd, the block titled 01-problem.svg. Edit both together. -->
+  <!-- Canvas -->
+  <rect class="bg" x="0.5" y="0.5" width="1261" height="719" rx="16"/>
+  <!-- Title -->
+  <text class="t h1" x="40" y="46">A tool result is text the model reads</text>
+  <text class="m b" x="40" y="68">What the MCP wire carries, and what a CWA item carries before the assembler admits it.</text>
+  <!-- ===== Constraints band ===== -->
+  <text class="m lbl" x="40" y="90">CONSTRAINTS</text>
+  <rect class="frame" x="40" y="98" width="1182" height="124" rx="12"/>
+  <text class="t b k" x="56" y="128">R-15</text>
+  <text class="m b" x="140" y="128">MCP output is evidence; which tools the model may call is decided outside the model</text>
+  <line class="rule" x1="56" y1="142" x2="1206" y2="142"/>
+  <text class="t b k" x="56" y="160">R-10</text>
+  <text class="m b" x="140" y="160">user and fetched content is marked and never elevated</text>
+  <line class="rule" x1="56" y1="174" x2="1206" y2="174"/>
+  <text class="t b k" x="56" y="192">R-12</text>
+  <text class="m b" x="140" y="192">one frozen snapshot per model call, with a trace</text>
+  <rect class="frame" x="24" y="270" width="1214" height="108" rx="14"/>
+  <rect class="bg" x="40" y="260" width="229" height="20" rx="10"/>
+  <text class="m lbl" x="52" y="274">WHAT THE MCP WIRE CARRIES</text>
+  <rect class="frame" x="24" y="470" width="1214" height="148" rx="14"/>
+  <rect class="bg" x="40" y="460" width="213" height="20" rx="10"/>
+  <text class="m lbl" x="52" y="474">WHAT A CWA ITEM CARRIES</text>
+  <!-- 1 CallToolResult -->
+  <rect class="src" x="40" y="286" width="460" height="76" rx="12"/>
+  <circle class="badge-src" cx="58" cy="306" r="10"/><text class="badge-t" x="58" y="310" text-anchor="middle">1</text>
+  <text class="t h2" x="74" y="311">CallToolResult</text>
+  <line class="rule" x1="52" y1="326" x2="488" y2="326"/>
+  <text class="t b" x="52" y="348">content blocks, structuredContent, isError, _meta</text>
+  <!-- 2 tools/list -->
+  <rect class="src" x="540" y="286" width="460" height="76" rx="12"/>
+  <circle class="badge-src" cx="558" cy="306" r="10"/><text class="badge-t" x="558" y="310" text-anchor="middle">2</text>
+  <text class="t h2" x="574" y="311">tools/list</text>
+  <line class="rule" x1="552" y1="326" x2="988" y2="326"/>
+  <text class="t b" x="552" y="348">name, description, inputSchema</text>
+  <!-- 3 evidence.tool_results item -->
+  <rect class="core" x="40" y="486" width="400" height="116" rx="12"/>
+  <circle class="badge-core" cx="58" cy="506" r="10"/><text class="badge-t" x="58" y="510" text-anchor="middle">3</text>
+  <text class="t h2" x="74" y="511">evidence.tool_results item</text>
+  <line class="rule" x1="52" y1="526" x2="428" y2="526"/>
+  <text class="t b" x="52" y="548">id, source, source_version, freshness</text>
+  <text class="t b" x="52" y="566">scope, authority, trust, lineage</text>
+  <text class="t b" x="52" y="584">injection_risk, eligibility</text>
+  <!-- 4 excluded -->
+  <rect class="core" x="480" y="486" width="300" height="116" rx="12"/>
+  <circle class="badge-core" cx="498" cy="506" r="10"/><text class="badge-t" x="498" y="510" text-anchor="middle">4</text>
+  <text class="t h2" x="514" y="511">excluded</text>
+  <line class="rule" x1="492" y1="526" x2="768" y2="526"/>
+  <text class="t b" x="492" y="548">what was dropped, and why</text>
+  <!-- 5 governance.capabilities item -->
+  <rect class="gate" x="820" y="486" width="402" height="116" rx="12"/>
+  <circle class="badge-gate" cx="838" cy="506" r="10"/><text class="badge-t" x="838" y="510" text-anchor="middle">5</text>
+  <text class="t h2" x="854" y="511">governance.capabilities item</text>
+  <line class="rule" x1="832" y1="526" x2="1210" y2="526"/>
+  <text class="t b" x="832" y="548">admitted by a policy, hash pinned</text>
+  <!-- Edges -->
+  <path class="flow" d="M240 362 V484" marker-end="url(#a-flow)"/>
+  <text class="m s" x="248" y="414">the body; every other</text>
+  <text class="m s" x="248" y="428">field is supplied</text>
+  <path class="flow" d="M460 362 V420 H630 V484" marker-end="url(#a-flow)"/>
+  <text class="m s" x="468" y="396">blocks with no item</text>
+  <path class="flow" d="M910 362 V484" marker-end="url(#a-flow)"/>
+  <text class="m s" x="918" y="420">proposal: canonical body, sha256</text>
+  <!-- ===== Legend ===== -->
+  <line class="rule" x1="40" y1="654" x2="1222" y2="654"/>
+  <path class="flow" d="M40 682 H76" marker-end="url(#a-flow)"/>
+  <text class="m s" x="86" y="686">data path</text>
+  <rect class="src" x="178" y="674" width="22" height="16" rx="4"/>
+  <text class="m s" x="208" y="686">MCP wire</text>
+  <rect class="core" x="294" y="674" width="22" height="16" rx="4"/>
+  <text class="m s" x="324" y="686">CWA item</text>
+  <rect class="gate" x="410" y="674" width="22" height="16" rx="4"/>
+  <text class="m s" x="440" y="686">capability policy</text>
+</svg>

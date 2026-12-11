@@ -1,0 +1,134 @@
+---
+title: 01-problem.svg
+---
+flowchart LR
+  %% R-15: MCP output is evidence; which tools the model may call is decided outside the model.
+  %% R-10: user and fetched content is marked and never elevated.
+  %% R-12: one frozen snapshot per model call, with a trace.
+  subgraph MCP["What the MCP wire carries"]
+    R["CallToolResult<br/>content blocks, structuredContent, isError, _meta"]
+    L["tools/list<br/>name, description, inputSchema"]
+  end
+  subgraph CWA["What a CWA item carries"]
+    I["evidence.tool_results item<br/>id, source, source_version, freshness<br/>scope, authority, trust, lineage<br/>injection_risk, eligibility"]
+    X["excluded<br/>what was dropped, and why"]
+    G["governance.capabilities item<br/>admitted by a policy, hash pinned"]
+  end
+  R -->|"the body; every other field is supplied"| I
+  R -->|"blocks with no item"| X
+  L -->|"proposal: canonical body, sha256"| G
+
+---
+title: 02-where.svg
+---
+flowchart LR
+  %% This library is the producer of kind mcp, and nothing else in the path.
+  %% One producer per MCP server; one batch per model call.
+  %% Slots this producer writes: evidence.tool_results and evidence.knowledge.
+  subgraph PR["Producers"]
+    PI["instructions<br/>governance.instructions"]
+    PC["capability policy<br/>governance.capabilities"]
+    PM["mcp-producer-go, kind mcp<br/>evidence.tool_results<br/>evidence.knowledge"]
+    PS["state<br/>state.task"]
+    PH["interaction<br/>interaction.history<br/>interaction.query"]
+  end
+  APP["application<br/>batches, route policy, profile,<br/>budget, grant"]
+  ASM["assembler<br/>validate, admit, resolve,<br/>fit, render, trace"]
+  PAY["payload"]
+  TR[("trace")]
+  MO(["model"])
+  PI --> APP
+  PC --> APP
+  PM --> APP
+  PS --> APP
+  PH --> APP
+  APP -->|"snapshot"| ASM
+  ASM --> PAY
+  ASM --> TR
+  PAY --> MO
+
+---
+title: 03-item.svg
+---
+flowchart LR
+  %% Fixed by the specification: the body rule, authority, trust and injection_risk; no hook changes them.
+  %% Suppressed: a block with no item is reported with a why; it is not an exclusion.
+  %% Hooks: Source, Version, Eligibility, Redactor, Describer, Rerank, Variants; a zero value keeps the default.
+  R["CallToolResult"]
+  M["producer.Mapper<br/>MapCall"]
+  E["embedded resource<br/>its own item, id &lt;call id&gt;#&lt;block index&gt;"]
+  S["suppressed<br/>audience user · non_text · error · input_required · no text"]
+  I["item, evidence.tool_results<br/>id: the call id, the model's tool_use id<br/>body: structuredContent as canonical JSON, else the text blocks joined by a blank line<br/>source: Hooks.Source, else mcp:&lt;tool&gt;?&lt;sha256 of the canonical arguments&gt;<br/>source_version: sha256 of the body<br/>freshness: Call.ReceivedAt, the host's clock<br/>scope: copied from Context<br/>authority observation · trust unverified · lineage verbatim<br/>injection_risk untrusted_content, unless the route marks the server verified<br/>eligibility: &lt;producer&gt; &lt;tool&gt; result"]
+  R --> M
+  M --> E
+  M --> S
+  M --> I
+
+---
+title: 04-batch.svg
+---
+flowchart LR
+  %% One batch per producer per model call; the host adds producer: { id, kind: mcp } at the freeze.
+  %% producer.Validate refuses a batch that carries a governance.capabilities item.
+  %% A cached read's items stay in every batch until they expire, the server sends resources/updated or the host reads again; the first batch after expiry lists them as excluded, reason expired.
+  B["gosdk.Binding<br/>sending middleware"]
+  BA["Batch()<br/>items: the calls since the last Batch()<br/>excluded: expired cached reads, stage producer"]
+  V["producer.Validate<br/>producer_batch.schema.json"]
+  RP["Report<br/>Suppressed: id, why"]
+  PR["Proposals()<br/>one per tool of the last tools/list<br/>id tool:&lt;producer&gt;/&lt;name&gt;, canonical body, sha256<br/>fresh: false after tools/list_changed"]
+  B --> BA
+  BA --> V
+  B --> RP
+  B --> PR
+
+---
+title: 05-loop.svg
+---
+flowchart LR
+  %% Each model call is a new single-turn request: system, the tools as text, one user message (R-7, R-12).
+  %% The guard admits a call only when tool:<server>/<name> is in the grant's allowed_ids.
+  %% Assemble returns the payload and the trace, a refusal and the trace, or SnapshotRejectedError.
+  P["propose<br/>Proposals() from each server,<br/>sorted by id, to the policy"]
+  BT["batches<br/>instructions, capability policy,<br/>fs, git, state, conversation"]
+  SN[("snapshot<br/>frozen with the clock reading")]
+  A["assembler.Assemble<br/>payload and trace"]
+  RQ["model request<br/>system, tools, one user message"]
+  MO(["model"])
+  HT["history turn<br/>the model's text and tool calls,<br/>as text"]
+  G["guard<br/>tool:&lt;server&gt;/&lt;name&gt;<br/>in allowed_ids"]
+  X["tools/call<br/>through the binding"]
+  P --> BT --> SN --> A --> RQ --> MO --> HT --> G --> X --> P
+
+---
+title: 06-run.svg
+---
+flowchart LR
+  %% Settings: claude-opus-5-5, effort medium, 16,000 max output tokens, budget 60,000, at most 12 calls.
+  %% Outcome: four calls in 31 seconds, stop end_turn, the check passed.
+  %% Prompt cache: the prefix of tools and system, 2,855 tokens, written on call 1 and read on calls 2 to 4.
+  %% Replay: TestRecordedRuns serves the exchanges, the clock and the responses from the files on every CI run.
+  C1["call 1<br/>10 items · 227 uncached in · 54 out<br/>cache write 2,855<br/>list_allowed_directories"]
+  C2["call 2<br/>12 items · 376 uncached in · 215 out<br/>cache read 2,855<br/>directory_tree · git_log, 50 commits"]
+  C3["call 3<br/>15 items · 16,388 uncached in · 3,272 out<br/>cache read 2,855<br/>31 read_text_file, one per case"]
+  C4["call 4<br/>47 items · 24,577 uncached in · 605 out<br/>cache read 2,855<br/>the answer, no tool call"]
+  T["task<br/>the cases that list R-15, and the commit<br/>that added per-tool token budgets"]
+  AN[("answer<br/>three cases named word for word<br/>commit 6463f79")]
+  T --> C1 --> C2 --> C3 --> C4 --> AN
+
+---
+title: 07-status.svg
+---
+flowchart LR
+  %% No cluster run yet: nothing has run against OpenShift AI, and M10 gates nothing.
+  %% Listing: waits on issue 18, which proposes conformance/producer/ in the specification repository.
+  RP["mcp-producer-go<br/>github.com/contextwindowarchitecture/mcp-producer-go<br/>31 conformance cases · CI green<br/>two recorded runs, replayed in CI"]
+  D["discussion 17<br/>filed 2026-12-11, awaiting a reply"]
+  IS["issues 18 to 25<br/>one per open question of guides/mcp.md,<br/>and isError with structuredContent<br/>filed 2026-12-11"]
+  OP["operator note<br/>kubernetes-sigs/mcp-lifecycle-operator<br/>opt-in label: drafted, not filed"]
+  LI["listing pull request<br/>implementations/ in the specification repository"]
+  M10["M10: a run on OpenShift AI<br/>not made"]
+  M13["M13: producers in Python, TypeScript, Rust<br/>gated on the run, the write-up, these slides"]
+  RP --> D --> IS --> LI
+  RP --> OP
+  RP --> M10
+  RP --> M13

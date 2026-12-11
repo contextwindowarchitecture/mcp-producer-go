@@ -2,7 +2,7 @@
 
 This document explains what the library does with a Model Context Protocol result, for a reader who knows MCP and has not read the Context Window Architecture specification. `README.md` has the install and the two calls; `docs/decisions.md` has every default; `docs/hosting.md` has the findings from running it.
 
-Sections: 1 the terms, 2 what the library does and does not do, 3 the path from a result to a payload, 4 the packages, 5 the hooks and why each is one, 6 the SDK's cache and `expired`, 7 what a host supplies, 8 the worked example, 9 outside and inside OpenShift AI.
+The slides under `svg/slides/` present the same material in seven diagrams. Sections: 1 the terms, 2 what the library does and does not do, 3 the path from a result to a payload, 4 the packages, 5 the hooks and why each is one, 6 the SDK's cache and `expired`, 7 what a host supplies, 8 the worked example, 9 outside and inside OpenShift AI.
 
 ## 1. The terms
 
