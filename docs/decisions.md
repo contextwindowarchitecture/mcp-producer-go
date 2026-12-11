@@ -1,0 +1,40 @@
+# Decisions
+
+The defaults this library takes where `guides/mcp.md` leaves a choice open, and the item-field defaults it carries from that guide. A host overrides a default through the option or hook the table names. A change to a row names the specification issue or revision that settled it.
+
+## 1. Defaults for the open questions
+
+Rows 1 to 7 are the open questions in `guides/mcp.md`; row 8 is one this library found. Each is an interim choice. Each gets an issue on `contextwindowarchitecture/contextwindowarchitecture`, and the library's behaviour follows the specification once it rules.
+
+| # | Question | Default in this library | Visible how |
+| :-- | :-- | :-- | :-- |
+| 1 | Source or call key | `source` is the host's domain source when the `SourceFunc` hook returns one, for example `k8s:<cluster>/<apiVersion>/<kind>/<namespace>/<name>`; otherwise `mcp:<tool>?<sha256 of canonical arguments>`. Option `KeyByCall` appends the call id so two identical side-effecting calls never supersede each other. `KeyByCallFromAnnotations` reads the tool's `readOnlyHint`, only when `Context.Verified` is true | `Options.KeyByCall`, `Options.KeyByCallFromAnnotations`; documented in `docs/decisions.md` |
+| 2 | `audience: ["user"]` content | Never a candidate. Reported in the `Report` struct returned beside the batch, not in `excluded`, because no exclusion code fits | `Report.Suppressed[]` with `why: audience_user` |
+| 3 | Images, audio, blobs | Never candidates. Reported as suppressed. Optional `Describer` hook returns text emitted with `lineage: extracted` or `generated` | `Report.Suppressed[]` with `why: non_text`; `Hooks.Describer` |
+| 4 | Prompts | Not handled. A helper `ResourceItems(messages)` extracts embedded resources from `prompts/get` messages for the host to emit as evidence | `producer.ResourceItems` |
+| 5 | Pinning the capability grant | The stub policy stores the SHA-256 it approved per tool id and declines a definition whose hash changed, with `Declined{reason: hash_changed}` | `capability/allowlist` |
+| 6 | `_meta` hints | Ignored. No vendor keys are defined | `docs/decisions.md` |
+| 7 | Producer fixtures | Defined by this repository under `conformance/`, in the layout `docs/fixtures.md` describes; lifted unchanged into the spec repository's `conformance/producer/` once accepted | `conformance/` |
+| 8 | `isError` with `structuredContent` (not in `mcp.md`; found in `openshift-mcp-server`, which returns the error text plus `{ code, reason }` for a Kubernetes `Status` error) | Body is the text blocks, a blank line, then the canonical `structuredContent`; `lineage: extracted`. The `mcp.md` body rule would drop the text the model needs | `docs/decisions.md`; upstream issue |
+
+## 2. Item-field defaults from `guides/mcp.md`
+
+| Field | Default | Hook |
+| :-- | :-- | :-- |
+| `id` | The host's tool-call id | `Call.ID`, required |
+| `body` | `structuredContent` canonical when present; else `text` blocks joined by a blank line; both when `isError` is true (default 8) | none |
+| `source_version` | `sha256:` of the body unless the result names a version | `Hooks.Version` |
+| `freshness` | `Call.ReceivedAt`, supplied by the host | required; makes fixtures deterministic |
+| `expires` | Omitted for tool results; `ReceivedAt + ttlMs` for resources when `ttlMs > 0` | none |
+| `scope` | Copied from `Context.Scope`; keys the host did not set are not set | none |
+| `trust` | `unverified` | none |
+| `injection_risk` | `untrusted_content`; omitted when `Context.Verified` is true | none |
+| `lineage` | `verbatim`; `extracted` after any conversion; `redacted` after `Hooks.Redactor` changed the body | `Hooks.Redactor` |
+| `eligibility` | `"<producer id> <tool> result"`; never blank | `Hooks.Eligibility` |
+| `isError: true` | Emitted like any result | none |
+| JSON-RPC error | No item, no row | none |
+| `resource_link` | Stays as text in the call's body unless the host read it before the freeze | host calls `MapResource` |
+| Resource bound for `evidence.knowledge` | Requires `Hooks.Rerank`; without it the resource goes to `evidence.tool_results` | `Hooks.Rerank` |
+| Variants | None by default. `Hooks.Variants` returns bodies cached by content hash. Per-tool `NoVariants` for tools whose output must stay whole, such as a result that carries a token the next call must present | `Hooks.Variants`, `Options.NoVariants` |
+
+The library validates every batch it returns against the embedded `producer_batch.schema.json` in its tests, and offers `producer.Validate(batch)` to hosts.
