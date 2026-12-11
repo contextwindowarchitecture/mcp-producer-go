@@ -28,33 +28,9 @@ func (a *Anthropic) Name() string { return "anthropic" }
 // system entry carries the cache breakpoint: tools and system come before
 // it in the prefix and the user message, which changes every call, after.
 func (a *Anthropic) Call(ctx context.Context, req Request) (Response, error) {
-	params := anthropic.BetaMessageNewParams{
-		Model:     anthropic.Model(req.Model),
-		MaxTokens: int64(req.MaxTokens),
-		Messages:  []anthropic.BetaMessageParam{anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock(req.User))},
-		Fallbacks: anthropic.BetaFallbacksParamOfDefault(),
-		Betas:     []anthropic.AnthropicBeta{anthropic.AnthropicBetaServerSideFallback2026_07_01},
-	}
-	if req.Effort != "" {
-		params.OutputConfig = anthropic.BetaOutputConfigParam{Effort: anthropic.BetaOutputConfigEffort(req.Effort)}
-	}
-	for i, text := range req.System {
-		block := anthropic.BetaTextBlockParam{Text: text}
-		if i == len(req.System)-1 {
-			block.CacheControl = anthropic.BetaCacheControlEphemeralParam{}
-		}
-		params.System = append(params.System, block)
-	}
-	for _, tool := range req.Tools {
-		schema, err := inputSchema(tool.InputSchema)
-		if err != nil {
-			return Response{}, fmt.Errorf("tool %s: %w", tool.Name, err)
-		}
-		t := anthropic.BetaToolParam{Name: tool.Name, InputSchema: schema}
-		if tool.Description != "" {
-			t.Description = anthropic.String(tool.Description)
-		}
-		params.Tools = append(params.Tools, anthropic.BetaToolUnionParam{OfTool: &t})
+	params, err := buildParams(req)
+	if err != nil {
+		return Response{}, err
 	}
 	msg, err := a.client.Beta.Messages.New(ctx, params)
 	if err != nil {
@@ -83,6 +59,41 @@ func (a *Anthropic) Call(ctx context.Context, req Request) (Response, error) {
 		}
 	}
 	return out, nil
+}
+
+// buildParams is the request as the SDK sends it. The cache breakpoint is
+// the SDK's constructor, not a zero-value struct: the field is omitzero,
+// and a zero value is dropped from the body without a word.
+func buildParams(req Request) (anthropic.BetaMessageNewParams, error) {
+	params := anthropic.BetaMessageNewParams{
+		Model:     anthropic.Model(req.Model),
+		MaxTokens: int64(req.MaxTokens),
+		Messages:  []anthropic.BetaMessageParam{anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock(req.User))},
+		Fallbacks: anthropic.BetaFallbacksParamOfDefault(),
+		Betas:     []anthropic.AnthropicBeta{anthropic.AnthropicBetaServerSideFallback2026_07_01},
+	}
+	if req.Effort != "" {
+		params.OutputConfig = anthropic.BetaOutputConfigParam{Effort: anthropic.BetaOutputConfigEffort(req.Effort)}
+	}
+	for i, text := range req.System {
+		block := anthropic.BetaTextBlockParam{Text: text}
+		if i == len(req.System)-1 {
+			block.CacheControl = anthropic.NewBetaCacheControlEphemeralParam()
+		}
+		params.System = append(params.System, block)
+	}
+	for _, tool := range req.Tools {
+		schema, err := inputSchema(tool.InputSchema)
+		if err != nil {
+			return anthropic.BetaMessageNewParams{}, fmt.Errorf("tool %s: %w", tool.Name, err)
+		}
+		t := anthropic.BetaToolParam{Name: tool.Name, InputSchema: schema}
+		if tool.Description != "" {
+			t.Description = anthropic.String(tool.Description)
+		}
+		params.Tools = append(params.Tools, anthropic.BetaToolUnionParam{OfTool: &t})
+	}
+	return params, nil
 }
 
 // inputSchema turns a JSON Schema object into the SDK's parameter: the

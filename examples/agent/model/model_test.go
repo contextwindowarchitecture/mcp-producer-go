@@ -62,6 +62,37 @@ func TestInputSchema(t *testing.T) {
 	}
 }
 
+// The Messages request body carries the system entries with the cache
+// breakpoint on the last, the tools with their schemas, the effort, the
+// fallbacks and the one user message. The breakpoint is checked on the wire
+// form: the first live run sent none, because a zero-value cache_control is
+// omitted by the SDK.
+func TestAnthropicParams(t *testing.T) {
+	params, err := buildParams(sample)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := json.Marshal(params)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := string(raw)
+	for _, want := range []string{
+		`"cache_control":{"type":"ephemeral"}`,
+		`"system":[{"text":"rules"`,
+		`"effort":"medium"`,
+		`"fallbacks":"default"`,
+		`"max_tokens":100`,
+		`"name":"read"`,
+		`"required":["path"]`,
+		`"role":"user"`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("body lacks %s: %s", want, body)
+		}
+	}
+}
+
 // The chat-completions request carries system entries, the user message and
 // the tools as functions; the response's tool calls and usage come back.
 func TestOpenAI(t *testing.T) {

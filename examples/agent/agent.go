@@ -246,6 +246,10 @@ func (a *agent) propose(ctx context.Context) (capability.Result, error) {
 		}
 		all = append(all, proposals...)
 	}
+	// A server lists its tools in an order of its own, and the grant's items
+	// would follow it into the snapshot. Sorting by id keeps the frozen bytes
+	// independent of that order and of paging.
+	slices.SortFunc(all, func(x, y capability.Proposal) int { return strings.Compare(x.ID, y.ID) })
 	return a.policy.Propose(capability.Request{Route: a.route.Name, User: a.route.User, At: a.clock.now()}, all)
 }
 
