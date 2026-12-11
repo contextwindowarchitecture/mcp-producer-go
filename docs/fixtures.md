@@ -70,6 +70,17 @@ Hooks are code, so a fixture names a deterministic built-in instead. Each is sim
 
 The runner writes one report for the whole corpus, in the shape of the specification repository's `implementations/<language>.json`: `source`, the module path; `report.implementation` with `name`, `version` and `language`; `report.contract` with the `repository`, `commit` and `dirty` flag of the embedded contract; and `report.cases[]` with each case's `id`, `rules`, `outcome` (`passed` or `failed`) and `detail`. A test fails when the committed report differs from a fresh run.
 
+## Recording
+
+```sh
+go run ./cmd/mcp-producer probe -testserver -record conformance/cases/<id>/input.json -id c1 call <tool> '{"arg":1}'
+go run ./cmd/mcp-producer probe -url http://localhost:3001/mcp -record conformance/cases/<id>/input.json -id r1 read <uri>
+```
+
+`probe -record` appends the request and its JSON-RPC result or error to the named list of `input.json`, creating the file with an empty `context` when it does not exist, and fills `recorded_from` from the server's `initialize` result. For a read it also looks the URI up in `resources/list` and records its `lastModified` as `last_modified`. The case author then sets `context`, `options` and `case.json` by hand. Responses are recorded once and committed; the runner never calls a server.
+
+The cases in this repository record from `conformance/testserver` and from `@modelcontextprotocol/server-everything` 2.4.1 (`npx -y @modelcontextprotocol/server-everything@2.4.1 streamableHttp`, port 3001). Cases shaped like the reference server's `pods_list` and `resources_get` results (`call-structured-list-items`, `call-is-error-structured`, `call-paged-list`, `source-cluster-prefix`) use the test server's imitations of those tools until responses from a running `openshift-mcp-server` replace them.
+
 ## Regenerating
 
 ```sh

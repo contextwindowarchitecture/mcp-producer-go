@@ -2,7 +2,7 @@
 
 mcp-producer-go is a Go library that turns the results a Model Context Protocol (MCP) client receives into Context Window Architecture (CWA) producer batches, for applications that assemble model context with a CWA assembler.
 
-Status: candidate reference implementation. The mapper for `tools/call` and `resources/read` results and for the resources embedded in prompts is in place with its tests, as are tool-definition proposals and the allow-list stub policy; the go-sdk middleware and the fixtures follow.
+Status: candidate reference implementation. The mapper for `tools/call` and `resources/read` results and for the resources embedded in prompts is in place with its tests, as are tool-definition proposals, the allow-list stub policy and a fixture corpus of 30 cases with its runner; the go-sdk middleware follows.
 
 ## How an application uses it
 
@@ -44,6 +44,19 @@ go test ./...
 
 `gofmt -l .` prints nothing when every file is formatted. CI runs the three commands on Go 1.26 and 1.27 and checks that every commit carries a `Signed-off-by` line.
 
+## Fixtures
+
+`conformance/cases/<id>/` holds one case each: a recorded MCP response in `input.json`, the host context and options the case exercises, and the batch and report this implementation must produce. `go test ./conformance` runs every case and fails when `conformance-report.json` is stale. `docs/fixtures.md` defines the files. The cases are language-neutral JSON, written to be lifted into the specification repository's `conformance/producer/`.
+
+```sh
+go run ./cmd/mcp-producer map -all      # rewrite every case's expected files from its input.json
+go run ./cmd/mcp-producer report        # rewrite conformance-report.json
+go run ./cmd/mcp-producer probe -testserver call pods_table
+go run ./cmd/mcp-producer probe -url http://localhost:3001/mcp -record conformance/cases/<id>/input.json -id c1 call <tool> '{"arg":1}'
+```
+
+`probe` connects over Streamable HTTP (`-url`), stdio (`-cmd`) or to the in-process test server (`-testserver`), prints one result and with `-record` appends it to a case's `input.json`. `conformance/testserver` is a go-sdk server that returns the shapes the reference server never emits: embedded resources, resource links, annotated blocks, image and audio, a Status-style error with `structuredContent`, a paged table, cache hints on reads and a prompt with an embedded resource.
+
 ## The embedded contract
 
 `internal/contract/` embeds the item, batch and route-policy schemas, the exclusion and refusal codes and the slot defaults from the specification repository, pinned by commit and SHA-256 in `internal/contract/cwa.lock.json`. The package's tests hold the embedded files to the lock. To move to a newer specification commit, with a checkout of [contextwindowarchitecture/contextwindowarchitecture](https://github.com/contextwindowarchitecture/contextwindowarchitecture) beside this repository:
@@ -57,6 +70,7 @@ Commit the refreshed files and the lock together.
 ## Documents
 
 - `docs/decisions.md`: the defaults this library takes where `guides/mcp.md` leaves a choice open, and the item-field defaults it carries from the guide.
+- `docs/fixtures.md`: the fixture file layout, the built-in hooks a case may name, and how to regenerate expectations.
 - `guides/mcp.md` and `guides/producers.md` in the specification repository: the rules this library implements.
 
 ## License
