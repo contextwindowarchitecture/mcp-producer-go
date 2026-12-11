@@ -1,0 +1,9 @@
+mcp-producer-go, a Context Window Architecture producer for Model Context Protocol clients
+Copyright 2026 Melvin Hillsman
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+internal/contract/cwa/ holds JSON Schemas and contract data copied from the Context Window Architecture
+specification repository (github.com/contextwindowarchitecture/contextwindowarchitecture), Copyright 2026
+Melvin Hillsman, licensed under the Apache License, Version 2.0; see internal/contract/cwa/LICENSE and
+internal/contract/cwa/NOTICE.
