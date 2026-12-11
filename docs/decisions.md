@@ -32,7 +32,12 @@ Rows 1 to 7 are the open questions in `guides/mcp.md`; row 8 is one this library
 | `lineage` | `verbatim`; `extracted` after any conversion; `redacted` after `Hooks.Redactor` changed the body | `Hooks.Redactor` |
 | `eligibility` | `"<producer id> <tool> result"`; never blank | `Hooks.Eligibility` |
 | `isError: true` | Emitted like any result | none |
-| JSON-RPC error | No item, no row | none |
+| JSON-RPC error | No item, no row; reported as suppressed with `why: rpc_error` | none |
+| `resultType: "input_required"` | No item; reported as suppressed with `why: incomplete`. The application finishes the exchange before the freeze | none |
+| Empty body | A result whose blocks leave no text, such as an image alone, yields no item and is reported as suppressed with `why: empty_result`; an item's body is non-blank text | `Hooks.Describer` |
+| Embedded resource | Its own item with id `<call id>#<block index>`, `source` the resource `uri`, `source_version` the `lastModified` annotation else `sha256:` of the text, eligibility `"<producer id> <tool> embedded resource <uri>"` | `Hooks.ResourceSource` |
+| `resource_link` text | `<uri> (<name>): <description>`, each part only when present, joined to the body as a text block; `lineage: extracted` | none |
+| `Describer` text | Emitted in place of the block with the lineage the hook returns, `extracted` or `generated`; any other value becomes `extracted` | `Hooks.Describer` |
 | `resource_link` | Stays as text in the call's body unless the host read it before the freeze | host calls `MapResource` |
 | Resource bound for `evidence.knowledge` | Requires `Hooks.Rerank`; without it the resource goes to `evidence.tool_results` | `Hooks.Rerank` |
 | Variants | None by default. `Hooks.Variants` returns bodies cached by content hash. Per-tool `NoVariants` for tools whose output must stay whole, such as a result that carries a token the next call must present | `Hooks.Variants`, `Options.NoVariants` |

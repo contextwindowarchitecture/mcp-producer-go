@@ -2,11 +2,31 @@
 
 mcp-producer-go is a Go library that turns the results a Model Context Protocol (MCP) client receives into Context Window Architecture (CWA) producer batches, for applications that assemble model context with a CWA assembler.
 
-Status: candidate reference implementation. The repository holds the module skeleton, the embedded contract and the recorded design decisions. The mapper follows.
+Status: candidate reference implementation. The mapper for `tools/call` results is in place with its tests; resources, capability proposals, the go-sdk middleware and the fixtures follow.
 
 ## How an application uses it
 
 The library attaches to an MCP client as sending middleware from the official Go SDK, `github.com/modelcontextprotocol/go-sdk`. Each `tools/call` and `resources/read` result the client receives becomes one `evidence.tool_results` or `evidence.knowledge` item, and the items for one model call are returned as one batch, `{ items, excluded }`, valid against the published `producer_batch.schema.json`. A host that uses another MCP client calls the mapper directly with the decoded JSON-RPC result. The rules come from `guides/mcp.md` in the specification repository; the choices the guide leaves open are in `docs/decisions.md`.
+
+The mapper, package `producer`, is the part that exists today:
+
+```go
+m := producer.New(
+    producer.Context{ProducerID: "crm-mcp", Scope: producer.Scope{Tenant: "northwind", User: "u_91"}},
+    producer.Options{},
+    producer.Hooks{Source: func(c producer.Call) string { return orderSource(c) }},
+)
+items, suppressed, err := m.MapCall(producer.Call{
+    ID: "obs:call_01", Tool: "lookup_order", Arguments: args, // the call as sent
+    Result: &result,                                          // wire.CallToolResult, decoded from the response
+    ReceivedAt: receivedAt,
+})
+batch := producer.NewBatch()
+batch.Add(items...)
+err = producer.Validate(batch)
+```
+
+`Call.ID` is the host's id for the model's tool call and becomes the item's id. `suppressed` lists content the mapper did not emit and why: user-only blocks, images and audio without a `Describer`, JSON-RPC errors, `input_required` results and results with no text. The application adds `producer: { id, kind: "mcp" }` when it freezes the snapshot.
 
 ## Prerequisites
 
