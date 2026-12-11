@@ -2,10 +2,13 @@ package main
 
 import (
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
+	"net/http"
 	"os"
 	"os/exec"
 	"strings"
@@ -41,6 +44,8 @@ func runProbe(args []string) error {
 	timeout := fs.Duration("timeout", 30*time.Second, "request timeout")
 	batch := fs.Bool("batch", false, "attach the producer as middleware and print the batch, report and proposals after the request")
 	producerID := fs.String("producer", "probe-mcp", "with -batch: the producer id")
+	tokenFile := fs.String("token-file", "", "with -url: a file holding the bearer token to send as Authorization, such as the caller's token for a passthrough server")
+	caFile := fs.String("ca-file", "", "with -url: a PEM file with the CA that signed the server's certificate")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -65,7 +70,11 @@ func runProbe(args []string) error {
 	case *inProcess:
 		session, err = testserver.Connect(ctx, client)
 	case *url != "":
-		session, err = client.Connect(ctx, &mcp.StreamableClientTransport{Endpoint: *url}, nil)
+		httpClient, cerr := httpClientFor(*tokenFile, *caFile)
+		if cerr != nil {
+			return cerr
+		}
+		session, err = client.Connect(ctx, &mcp.StreamableClientTransport{Endpoint: *url, HTTPClient: httpClient}, nil)
 	case *cmd != "":
 		parts := strings.Fields(*cmd)
 		session, err = client.Connect(ctx, &mcp.CommandTransport{Command: exec.Command(parts[0], parts[1:]...)}, nil)
@@ -317,4 +326,46 @@ func appendRecord(path, list string, entry any, server *mcp.Implementation) erro
 	}
 	fmt.Fprintf(os.Stderr, "recorded %s into %s\n", list, path)
 	return nil
+}
+
+// httpClientFor builds the HTTP client for -url: the bearer token from
+// tokenFile on every request, and the CA from caFile trusted for TLS. Both
+// are optional; with neither it returns nil and the SDK uses its default.
+func httpClientFor(tokenFile, caFile string) (*http.Client, error) {
+	if tokenFile == "" && caFile == "" {
+		return nil, nil
+	}
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	if caFile != "" {
+		pem, err := os.ReadFile(caFile)
+		if err != nil {
+			return nil, err
+		}
+		pool := x509.NewCertPool()
+		if !pool.AppendCertsFromPEM(pem) {
+			return nil, fmt.Errorf("%s holds no certificate", caFile)
+		}
+		transport.TLSClientConfig = &tls.Config{RootCAs: pool, MinVersion: tls.VersionTLS12}
+	}
+	var rt http.RoundTripper = transport
+	if tokenFile != "" {
+		raw, err := os.ReadFile(tokenFile)
+		if err != nil {
+			return nil, err
+		}
+		rt = bearer{token: strings.TrimSpace(string(raw)), next: transport}
+	}
+	return &http.Client{Transport: rt}, nil
+}
+
+// bearer adds the Authorization header to every request.
+type bearer struct {
+	token string
+	next  http.RoundTripper
+}
+
+func (b bearer) RoundTrip(req *http.Request) (*http.Response, error) {
+	req = req.Clone(req.Context())
+	req.Header.Set("Authorization", "Bearer "+b.token)
+	return b.next.RoundTrip(req)
 }
