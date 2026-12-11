@@ -1,0 +1,22 @@
+{
+  "excluded": [],
+  "items": [
+    {
+      "authority": "observation",
+      "body": "{\"days_since_purchase\":12,\"order_id\":\"8821\",\"total\":240}",
+      "eligibility": "crm-mcp lookup_order result for the order the user named",
+      "freshness": "2026-09-22T11:59:30Z",
+      "id": "obs:call_01",
+      "injection_risk": "untrusted_content",
+      "lineage": "verbatim",
+      "scope": {
+        "tenant": "northwind",
+        "user": "u_91"
+      },
+      "slot": "evidence.tool_results",
+      "source": "crm:orders/8821",
+      "source_version": "sha256:59027491febeb808ec68b74b062341be06cb5ee271438f72b2ab758a6b547251",
+      "trust": "unverified"
+    }
+  ]
+}

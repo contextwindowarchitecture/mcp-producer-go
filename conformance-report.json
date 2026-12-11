@@ -1,0 +1,26 @@
+{
+  "source": "github.com/contextwindowarchitecture/mcp-producer-go",
+  "report": {
+    "implementation": {
+      "name": "github.com/contextwindowarchitecture/mcp-producer-go",
+      "version": "0.1.0",
+      "language": "Go"
+    },
+    "contract": {
+      "repository": "contextwindowarchitecture/contextwindowarchitecture",
+      "commit": "733aa776d173f01e2c12a117a499f908e7c8735f",
+      "dirty": false
+    },
+    "cases": [
+      {
+        "id": "call-structured-content",
+        "rules": [
+          "R-10",
+          "R-13",
+          "R-15"
+        ],
+        "outcome": "passed"
+      }
+    ]
+  }
+}

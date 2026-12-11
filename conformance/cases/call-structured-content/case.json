@@ -1,0 +1,5 @@
+{
+  "id": "call-structured-content",
+  "rules": ["R-10", "R-13", "R-15"],
+  "description": "The worked example of guides/mcp.md: a complete result with structuredContent becomes one evidence.tool_results item whose body is the canonical structuredContent, with a domain source from the host."
+}

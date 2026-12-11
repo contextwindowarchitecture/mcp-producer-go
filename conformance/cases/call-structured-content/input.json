@@ -1,0 +1,30 @@
+{
+  "recorded_from": { "server": "guides/mcp.md", "revision": "2026-07-28", "section": "A worked example" },
+  "context": {
+    "producer_id": "crm-mcp",
+    "scope": { "tenant": "northwind", "user": "u_91" },
+    "verified": false,
+    "received_at": "2026-09-22T11:59:30Z"
+  },
+  "options": {
+    "source_template": "crm:orders/{order_id}",
+    "eligibility_template": "{producer} {tool} result for the order the user named"
+  },
+  "calls": [
+    {
+      "id": "obs:call_01",
+      "tool": "lookup_order",
+      "arguments": { "order_id": "8821" },
+      "result": {
+        "resultType": "complete",
+        "content": [
+          { "type": "text", "text": "{\"order_id\": \"8821\", \"total\": 240, \"days_since_purchase\": 12}" }
+        ],
+        "structuredContent": { "order_id": "8821", "total": 240, "days_since_purchase": 12 },
+        "isError": false
+      }
+    }
+  ],
+  "reads": [],
+  "prompts": []
+}
