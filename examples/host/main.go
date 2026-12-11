@@ -30,7 +30,6 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/contextwindowarchitecture/mcp-producer-go/capability"
-	"github.com/contextwindowarchitecture/mcp-producer-go/capability/allowlist"
 	"github.com/contextwindowarchitecture/mcp-producer-go/conformance/testserver"
 	"github.com/contextwindowarchitecture/mcp-producer-go/gosdk"
 	"github.com/contextwindowarchitecture/mcp-producer-go/producer"
@@ -120,29 +119,19 @@ type host struct {
 // in for the application's capability policy and names the tools by their
 // proposal ids, tool:<producer>/<name>.
 func newHost(producerID string, allow []string) *host {
-	tools := map[string]allowlist.Entry{}
-	for _, name := range allow {
-		if name = strings.TrimSpace(name); name != "" {
-			tools["tool:"+producerID+"/"+name] = allowlist.Entry{}
-		}
-	}
-	policy, err := allowlist.New(allowlist.File{
-		Producer: "capability-policy",
-		Version:  "poc/v1",
-		Source:   "allowlist:" + route,
-		Routes:   map[string]allowlist.Route{route: {Users: []string{user}, Tools: tools}},
-	})
-	if err != nil {
-		panic(err) // the literals above are complete
-	}
-	return &host{
+	h := &host{
 		producerID: producerID,
-		scope:      producer.Scope{Tenant: tenant, User: user, Task: task},
-		policy:     policy,
 		now:        time.Now,
 		slots:      []string{producer.SlotToolResults, producer.SlotKnowledge},
 		budgets:    map[string]int{"long_log": 600, "pods_table": 600},
 	}
+	h.scope = h.route().Scope()
+	policy, err := h.route().AllowList(map[string][]string{producerID: allow})
+	if err != nil {
+		panic(err) // the literals above are complete
+	}
+	h.policy = policy
+	return h
 }
 
 // attach adds the producer to the client. The hooks are the host's: the
