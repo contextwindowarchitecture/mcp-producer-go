@@ -1,6 +1,6 @@
 # Producer conformance cases under conformance/producer/
 
-Label: `conformance`. Open question 7 in `guides/mcp.md`: "Nothing tests producers."
+Label: `conformance`. Open question 7 in `guides/mcp.md`: "Nothing tests producers." Filed 2026-12-11 as https://github.com/contextwindowarchitecture/contextwindowarchitecture/issues/18.
 
 ## What should change
 

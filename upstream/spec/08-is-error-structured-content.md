@@ -1,6 +1,6 @@
 # guides/mcp.md: the body of an isError result that also carries structuredContent
 
-Label: `spec`. Not among the guide's open questions; found while mapping `openshift-mcp-server`.
+Label: `spec`. Not among the guide's open questions; found while mapping `openshift-mcp-server`. Filed 2026-12-11 as https://github.com/contextwindowarchitecture/contextwindowarchitecture/issues/25.
 
 ## What should change
 

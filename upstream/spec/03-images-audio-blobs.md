@@ -1,6 +1,6 @@
 # guides/mcp.md: images, audio and blobs
 
-Label: `spec`. Open question 3 in `guides/mcp.md`.
+Label: `spec`. Open question 3 in `guides/mcp.md`. Filed 2026-12-11 as https://github.com/contextwindowarchitecture/contextwindowarchitecture/issues/21.
 
 ## What should change
 

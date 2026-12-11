@@ -1,6 +1,6 @@
 # guides/mcp.md: content marked audience ["user"] has no exclusion code
 
-Label: `spec`. Open question 2 in `guides/mcp.md`.
+Label: `spec`. Open question 2 in `guides/mcp.md`. Filed 2026-12-11 as https://github.com/contextwindowarchitecture/contextwindowarchitecture/issues/20.
 
 ## What should change
 

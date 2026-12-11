@@ -1,6 +1,6 @@
 # guides/mcp.md: a call key for tool calls with side effects
 
-Label: `spec`. Open question 1 in `guides/mcp.md`.
+Label: `spec`. Open question 1 in `guides/mcp.md`. Filed 2026-12-11 as https://github.com/contextwindowarchitecture/contextwindowarchitecture/issues/19.
 
 ## What should change
 

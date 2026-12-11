@@ -1,6 +1,6 @@
 # guides/mcp.md: prompts, and the embedded resources inside them
 
-Label: `spec`. Open question 4 in `guides/mcp.md`.
+Label: `spec`. Open question 4 in `guides/mcp.md`. Filed 2026-12-11 as https://github.com/contextwindowarchitecture/contextwindowarchitecture/issues/22.
 
 ## What should change
 

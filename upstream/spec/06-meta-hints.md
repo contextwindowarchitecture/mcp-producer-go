@@ -1,6 +1,6 @@
 # guides/mcp.md: hints from servers in _meta
 
-Label: `spec`. Open question 6 in `guides/mcp.md`.
+Label: `spec`. Open question 6 in `guides/mcp.md`. Filed 2026-12-11 as https://github.com/contextwindowarchitecture/contextwindowarchitecture/issues/24.
 
 ## What should change
 
