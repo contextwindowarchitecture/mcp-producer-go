@@ -92,6 +92,10 @@ The route policy is the `odh-agent-loop` draft and the profile the specification
 cd discovery/mcpserver && go test ./...
 ```
 
+## Upstream
+
+`upstream/` holds the drafts this repository proposes to the projects it depends on: one issue per open question in `guides/mcp.md` and the one this repository found, each citing the default in `docs/decisions.md` and the fixture that shows it; the proposal for `conformance/producer/` in the specification repository; a note to the MCP lifecycle operator on the opt-in label; and the steps to list this implementation. `upstream/README.md` records what has been filed.
+
 ## The embedded contract
 
 `internal/contract/` embeds the item, batch and route-policy schemas, the exclusion and refusal codes and the slot defaults from the specification repository, pinned by commit and SHA-256 in `internal/contract/cwa.lock.json`. The package's tests hold the embedded files to the lock. To move to a newer specification commit, with a checkout of [contextwindowarchitecture/contextwindowarchitecture](https://github.com/contextwindowarchitecture/contextwindowarchitecture) beside this repository:
