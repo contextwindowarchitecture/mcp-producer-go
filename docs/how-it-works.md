@@ -43,7 +43,7 @@ It does not:
 
 ## 3. The path from a result to a payload
 
-The diagram is `svg/how-it-works.svg`; this is its source.
+The diagram is `svg/how-it-works.svg`. Its source is `how-it-works.mmd` at the repository root, repeated here.
 
 ```mermaid
 flowchart LR
@@ -56,7 +56,7 @@ flowchart LR
   BA["producer.Batch<br/>{ items, excluded }"]
   C["capability.Propose<br/>id, canonical body, hash"]
   P["capability policy<br/>allowlist stub"]
-  H(["host batches<br/>instructions, state, history, query"])
+  H(["host batches"])
   SN[("snapshot<br/>frozen by the host")]
   A["assembler-go<br/>Assemble"]
   MO["model request"]
@@ -69,7 +69,7 @@ flowchart LR
   C -->|"proposals"| P
   P -->|"admitted items, grant"| SN
   BA -->|"producer: { id, kind: mcp }"| SN
-  H --> SN
+  H -->|"instructions, state, history, query"| SN
   SN -->|"snapshot.json"| A
   A -->|"payload.json"| MO
   A -->|"trace.json"| T

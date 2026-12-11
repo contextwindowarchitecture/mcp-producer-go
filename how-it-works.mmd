@@ -1,0 +1,27 @@
+flowchart LR
+  %% The host makes every MCP request; the library sees the exchange.
+  %% Items never carry governance.capabilities; the policy's items do.
+  %% One snapshot per model call (R-12).
+  S(["MCP server"])
+  B["gosdk binding<br/>sending middleware"]
+  M["producer.Mapper<br/>MapCall"]
+  BA["producer.Batch<br/>{ items, excluded }"]
+  C["capability.Propose<br/>id, canonical body, hash"]
+  P["capability policy<br/>allowlist stub"]
+  H(["host batches"])
+  SN[("snapshot<br/>frozen by the host")]
+  A["assembler-go<br/>Assemble"]
+  MO["model request"]
+  T[("trace")]
+  S -->|"tools/call result, JSON-RPC"| B
+  S -->|"tools/list result"| B
+  B -->|"wire.CallToolResult"| M
+  M -->|"items, suppressed"| BA
+  B -->|"wire.Tool"| C
+  C -->|"proposals"| P
+  P -->|"admitted items, grant"| SN
+  BA -->|"producer: { id, kind: mcp }"| SN
+  H -->|"instructions, state, history, query"| SN
+  SN -->|"snapshot.json"| A
+  A -->|"payload.json"| MO
+  A -->|"trace.json"| T
