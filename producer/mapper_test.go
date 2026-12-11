@@ -349,3 +349,24 @@ func TestValidateRejects(t *testing.T) {
 		}
 	}
 }
+
+// TestValidateRefusesGovernance: a tool definition this producer wrote into
+// governance.capabilities is refused before any assembler sees it (R-15),
+// although the item itself is well-formed.
+func TestValidateRefusesGovernance(t *testing.T) {
+	b := NewBatch()
+	b.Add(Item{ID: "tool:crm-mcp/lookup_order", Slot: "governance.capabilities", Source: "allowlist", SourceVersion: "v3", Authority: "governing", Trust: "verified", Freshness: "2026-09-22T11:59:30Z", InjectionRisk: "none", Body: `{"name":"lookup_order"}`})
+	raw, _ := json.Marshal(b)
+	if err := ValidateJSON(raw); err != nil {
+		t.Fatalf("schema rejected a well-formed item: %v", err)
+	}
+	err := Validate(b)
+	if err == nil || !strings.Contains(err.Error(), "governance.capabilities") {
+		t.Errorf("Validate accepted a governance item: %v", err)
+	}
+	b = NewBatch()
+	b.Add(Item{ID: "s", Slot: "state.task", Source: "s", SourceVersion: "v", Authority: "state", Trust: "verified", Freshness: "2026-09-22T11:59:30Z", Body: "b"})
+	if Validate(b) == nil {
+		t.Error("Validate accepted a state item")
+	}
+}

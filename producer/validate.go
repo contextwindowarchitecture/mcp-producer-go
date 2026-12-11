@@ -23,19 +23,31 @@ var (
 	schemaErr   error
 )
 
-// Validate checks a batch against the embedded producer_batch.schema.json,
-// with format assertions on, and returns the first problem. It checks what
-// the schema can see: a well-formed batch may still be excluded by an
-// assembler on the route's rules.
+// Validate checks a batch from this producer: it must be valid against the
+// embedded producer_batch.schema.json, with format assertions on, and every
+// item must be in one of the two evidence slots, the only slots an mcp
+// producer may send (R-15). A tool definition in governance.capabilities is
+// the capability policy's to emit, never this producer's, and is refused
+// here before any assembler sees it. A batch that passes may still be
+// excluded by an assembler on the route's rules.
 func Validate(b *Batch) error {
 	raw, err := json.Marshal(b)
 	if err != nil {
 		return fmt.Errorf("producer: %w", err)
 	}
-	return ValidateJSON(raw)
+	if err := ValidateJSON(raw); err != nil {
+		return err
+	}
+	for _, item := range b.Items {
+		if item.Slot != SlotToolResults && item.Slot != SlotKnowledge {
+			return fmt.Errorf("producer: item %s is in slot %s, which an mcp producer may not send (R-15)", item.ID, item.Slot)
+		}
+	}
+	return nil
 }
 
-// ValidateJSON checks a batch given as JSON bytes.
+// ValidateJSON checks a batch given as JSON bytes against the schema alone,
+// without the slot rule, so a policy's items can be checked with it too.
 func ValidateJSON(raw []byte) error {
 	schemaOnce.Do(compile)
 	if schemaErr != nil {
