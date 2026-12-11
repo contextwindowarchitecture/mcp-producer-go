@@ -11,7 +11,7 @@ Rows 1 to 7 are the open questions in `guides/mcp.md`; row 8 is one this library
 | 1 | Source or call key | `source` is the host's domain source when the `SourceFunc` hook returns one, for example `k8s:<cluster>/<apiVersion>/<kind>/<namespace>/<name>`; otherwise `mcp:<tool>?<sha256 of canonical arguments>`. Option `KeyByCall` appends the call id so two identical side-effecting calls never supersede each other. `KeyByCallFromAnnotations` reads the tool's `readOnlyHint`, only when `Context.Verified` is true | `Options.KeyByCall`, `Options.KeyByCallFromAnnotations`; documented in `docs/decisions.md` |
 | 2 | `audience: ["user"]` content | Never a candidate. Reported in the `Report` struct returned beside the batch, not in `excluded`, because no exclusion code fits | `Report.Suppressed[]` with `why: audience_user` |
 | 3 | Images, audio, blobs | Never candidates. Reported as suppressed. Optional `Describer` hook returns text emitted with `lineage: extracted` or `generated` | `Report.Suppressed[]` with `why: non_text`; `Hooks.Describer` |
-| 4 | Prompts | Not handled. A helper `ResourceItems(messages)` extracts embedded resources from `prompts/get` messages for the host to emit as evidence | `producer.ResourceItems` |
+| 4 | Prompts | The messages are not the producer's. `Mapper.ResourceItems(prompt)` emits the embedded resources in a `prompts/get` result as `evidence.tool_results` items with id `<prompt id>#<message index>.<block index>` and eligibility `"<producer id> prompt <name> embedded resource <uri>"`; text blocks are left to the application's interaction producer | `Mapper.ResourceItems` |
 | 5 | Pinning the capability grant | The stub policy stores the SHA-256 it approved per tool id and declines a definition whose hash changed, with `Declined{reason: hash_changed}` | `capability/allowlist` |
 | 6 | `_meta` hints | Ignored. No vendor keys are defined | `docs/decisions.md` |
 | 7 | Producer fixtures | Defined by this repository under `conformance/`, in the layout `docs/fixtures.md` describes; lifted unchanged into the spec repository's `conformance/producer/` once accepted | `conformance/` |
@@ -39,7 +39,14 @@ Rows 1 to 7 are the open questions in `guides/mcp.md`; row 8 is one this library
 | `resource_link` text | `<uri> (<name>): <description>`, each part only when present, joined to the body as a text block; `lineage: extracted` | none |
 | `Describer` text | Emitted in place of the block with the lineage the hook returns, `extracted` or `generated`; any other value becomes `extracted` | `Hooks.Describer` |
 | `resource_link` | Stays as text in the call's body unless the host read it before the freeze | host calls `MapResource` |
-| Resource bound for `evidence.knowledge` | Requires `Hooks.Rerank`; without it the resource goes to `evidence.tool_results` | `Hooks.Rerank` |
+| Resource read, id and slot | One item per `contents` entry with id `<read id>#<index>`; `Read.Purpose` `tool_results` gives `evidence.tool_results` and `observation`, `knowledge` gives `evidence.knowledge` and `reference_only` with `relevance` from `Hooks.Rerank` | `Read.Purpose`, `Hooks.Rerank` |
+| Resource bound for `evidence.knowledge` without a score | `Hooks.Rerank` absent or returning `ok: false` sends the item to `evidence.tool_results` and reports it as suppressed with `why: no_rerank`; the item is still emitted | `Hooks.Rerank` |
+| Resource `source` | The entry's `uri`; `Hooks.ReadSource` replaces it with a domain source | `Hooks.ReadSource` |
+| Resource `source_version` | The entry's `lastModified` annotation, else `sha256:` of the text | none |
+| Resource eligibility | `"<producer id> resource <uri>"` | none |
+| `cacheScope: "private"` | Items carry `Context.Scope`, which must set `tenant` or `user`; a read without either is an error, since the content depends on the caller's authorization | none |
+| `cacheScope: "public"` | Items carry `Options.PublicScope` when the host set it, else `Context.Scope`; an empty `PublicScope` carries no scope | `Options.PublicScope` |
+| Resource `blob` | No item; reported as suppressed with `why: non_text` unless `Hooks.DescribeResource` returns text | `Hooks.DescribeResource` |
 | Variants | None by default. `Hooks.Variants` returns bodies cached by content hash. Per-tool `NoVariants` for tools whose output must stay whole, such as a result that carries a token the next call must present | `Hooks.Variants`, `Options.NoVariants` |
 
 The library validates every batch it returns against the embedded `producer_batch.schema.json` in its tests, and offers `producer.Validate(batch)` to hosts.

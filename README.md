@@ -2,7 +2,7 @@
 
 mcp-producer-go is a Go library that turns the results a Model Context Protocol (MCP) client receives into Context Window Architecture (CWA) producer batches, for applications that assemble model context with a CWA assembler.
 
-Status: candidate reference implementation. The mapper for `tools/call` results is in place with its tests; resources, capability proposals, the go-sdk middleware and the fixtures follow.
+Status: candidate reference implementation. The mapper for `tools/call` and `resources/read` results and for the resources embedded in prompts is in place with its tests; capability proposals, the go-sdk middleware and the fixtures follow.
 
 ## How an application uses it
 
@@ -26,7 +26,7 @@ batch.Add(items...)
 err = producer.Validate(batch)
 ```
 
-`Call.ID` is the host's id for the model's tool call and becomes the item's id. `suppressed` lists content the mapper did not emit and why: user-only blocks, images and audio without a `Describer`, JSON-RPC errors, `input_required` results and results with no text. The application adds `producer: { id, kind: "mcp" }` when it freezes the snapshot.
+`MapResource` does the same for one `resources/read`, with `Read.Purpose` choosing between `evidence.tool_results` and `evidence.knowledge`, and `ResourceItems` emits the resources embedded in a `prompts/get` result. `Call.ID` is the host's id for the model's tool call and becomes the item's id; a read's or prompt's items take the host's id plus `#` and the entry index. `suppressed` lists content the mapper did not emit and why: user-only blocks, images and audio without a `Describer`, JSON-RPC errors, `input_required` results and results with no text. The application adds `producer: { id, kind: "mcp" }` when it freezes the snapshot.
 
 ## Prerequisites
 
