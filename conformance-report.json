@@ -122,6 +122,13 @@
         "outcome": "passed"
       },
       {
+        "id": "call-token-budget",
+        "rules": [
+          "R-16"
+        ],
+        "outcome": "passed"
+      },
+      {
         "id": "call-variants-head",
         "rules": [
           "R-13"

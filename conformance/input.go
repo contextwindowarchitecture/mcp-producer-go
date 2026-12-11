@@ -50,6 +50,7 @@ type InputOptions struct {
 	KeyByCallFromAnnotations bool            `json:"key_by_call_from_annotations"`
 	NoVariants               []string        `json:"no_variants"`
 	PublicScope              *producer.Scope `json:"public_scope"`
+	TokenBudgets             map[string]int  `json:"token_budgets"`
 	IncludeOutputSchema      bool            `json:"include_output_schema"`
 	SourceTemplate           string          `json:"source_template"`
 	ReadSourceTemplate       string          `json:"read_source_template"`

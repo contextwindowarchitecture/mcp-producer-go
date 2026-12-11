@@ -24,6 +24,7 @@ func Run(in Input) (*producer.Batch, *Report, error) {
 			KeyByCall:                in.Options.KeyByCall,
 			KeyByCallFromAnnotations: in.Options.KeyByCallFromAnnotations,
 			NoVariants:               in.Options.NoVariants,
+			TokenBudgets:             in.Options.TokenBudgets,
 			PublicScope:              in.Options.PublicScope,
 		},
 		hooks(in),

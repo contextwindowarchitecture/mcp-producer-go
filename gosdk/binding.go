@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -133,8 +134,11 @@ func ClientOptions(base *mcp.ClientOptions) *mcp.ClientOptions {
 // Batch returns the items mapped since the last call, as the one batch for
 // this model call, with the report of what was suppressed, and resets both.
 // Unless Options.DropCachedReads is set it also carries the items of earlier
-// reads the SDK may still serve from its cache; see Options. The host
-// validates the batch with producer.Validate before the freeze.
+// reads the SDK may still serve from its cache; see Options. The first Batch
+// after such a read's ttlMs has elapsed lists its items in excluded with
+// reason expired and stage producer, as guides/mcp.md asks, and later ones
+// omit them. The host validates the batch with producer.Validate before the
+// freeze.
 func (b *Binding) Batch() (*producer.Batch, producer.Report) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -147,16 +151,24 @@ func (b *Binding) Batch() (*producer.Batch, producer.Report) {
 		}
 		now := b.opts.Now()
 		for uri, k := range b.kept {
-			if !now.Before(k.expires) {
-				delete(b.kept, uri)
-				continue
-			}
 			for _, it := range k.items {
-				if !seen[it.ID] {
+				if seen[it.ID] {
+					continue
+				}
+				if now.Before(k.expires) {
 					batch.Add(it)
+				} else {
+					// A read the SDK may still serve has outlived its ttlMs:
+					// the guide has it excluded as expired where it shows,
+					// once, rather than dropped in silence.
+					batch.Excluded = append(batch.Excluded, producer.Excluded{ItemID: it.ID, Reason: "expired", Stage: "producer"})
 				}
 			}
+			if !now.Before(k.expires) {
+				delete(b.kept, uri)
+			}
 		}
+		sort.Slice(batch.Excluded, func(i, j int) bool { return batch.Excluded[i].ItemID < batch.Excluded[j].ItemID })
 	}
 	report := producer.Report{Suppressed: b.suppressed}
 	if report.Suppressed == nil {

@@ -203,6 +203,13 @@ func TestReadsAndKeptItems(t *testing.T) {
 	if len(batch.Items) != 1 || batch.Items[0].ID != "read_1#0" || batch.Items[0].Freshness != start.Format(time.RFC3339Nano) {
 		t.Errorf("kept items: %s", ids(batch))
 	}
+	// The expired read is excluded as expired in this batch and absent from the next.
+	if len(batch.Excluded) != 1 || batch.Excluded[0] != (producer.Excluded{ItemID: "read_2#0", Reason: "expired", Stage: "producer"}) {
+		t.Errorf("expired rows: %+v", batch.Excluded)
+	}
+	if batch, _ = f.batch(t); len(batch.Excluded) != 0 || len(batch.Items) != 1 {
+		t.Errorf("after the expired row: %d items, %+v", len(batch.Items), batch.Excluded)
+	}
 	// resources/updated drops the kept items and empties the SDK cache. The
 	// SDK's Subscribe returns before the server has registered the listen,
 	// so the update is repeated until the binding has seen it.

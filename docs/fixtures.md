@@ -33,7 +33,7 @@ Expected files are stored indented with sorted keys for review; comparison is on
 | :-- | :-- |
 | `recorded_from` | Where the responses came from: `server` and its `commit` or `version`; a list when the entries come from more than one server. `probe -record` writes it from the server's `initialize` result. Free-form; the runner does not read it |
 | `context` | `producer.Context`: `producer_id`, `scope`, `verified`. `received_at` is the default for entries that omit theirs |
-| `options` | `producer.Options` (`key_by_call`, `key_by_call_from_annotations`, `no_variants`, `public_scope`), `capability.Options` (`include_output_schema`) and the built-in hooks below |
+| `options` | `producer.Options` (`key_by_call`, `key_by_call_from_annotations`, `no_variants`, `public_scope`, `token_budgets`), `capability.Options` (`include_output_schema`) and the built-in hooks below |
 | `calls[]` | One `tools/call` each: `id`, `tool`, `arguments`, optional `read_only_hint` and `received_at`, and `result`, the JSON-RPC result, or `error`, the JSON-RPC error |
 | `reads[]` | One `resources/read` each: `id`, `uri`, `purpose` (`tool_results`, the default, or `knowledge`), `query`, optional `last_modified` (the resource's `lastModified` from `resources/list`) and `received_at`, and `result` or `error` |
 | `prompts[]` | One `prompts/get` each: `id`, `name`, optional `received_at`, `result` |

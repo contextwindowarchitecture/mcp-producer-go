@@ -134,6 +134,12 @@ type Options struct {
 	// cacheScope "public" carry in place of Context.Scope. Public content
 	// does not depend on the caller, so the route may let it carry less.
 	PublicScope *Scope
+	// TokenBudgets caps the rendered body of a tool's item, by tool name,
+	// as the item's token_budget. The assembler takes a shorter variant
+	// within the cap when the item has one, and otherwise omits the item
+	// as over_budget (R-16). A tool whose results are unbounded, such as a
+	// log or a list, gets a budget and a head variant from Hooks.Variants.
+	TokenBudgets map[string]int
 }
 
 // Hooks let a host refine fields the guide leaves to it. Each is optional,
@@ -187,6 +193,7 @@ type Item struct {
 	Lineage       string    `json:"lineage,omitempty"`
 	InjectionRisk string    `json:"injection_risk,omitempty"`
 	Eligibility   string    `json:"eligibility,omitempty"`
+	TokenBudget   *int      `json:"token_budget,omitempty"`
 	Variants      []Variant `json:"variants,omitempty"`
 	Body          string    `json:"body"`
 }

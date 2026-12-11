@@ -1,0 +1,7 @@
+{
+  "id": "call-token-budget",
+  "rules": [
+    "R-16"
+  ],
+  "description": "A per-tool token budget becomes the item's token_budget on that tool's item only; with a head variant the assembler can take the variant within the cap instead of omitting the item."
+}

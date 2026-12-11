@@ -28,7 +28,8 @@ Rows 1 to 7 are the open questions in `guides/mcp.md`; row 8 is one this library
 | `expires` | Omitted for tool results; `ReceivedAt + ttlMs` for resources when `ttlMs > 0` | none |
 | `scope` | Copied from `Context.Scope`; keys the host did not set are not set | none |
 | `trust` | `unverified` | none |
-| `injection_risk` | `untrusted_content`; omitted when `Context.Verified` is true | none |
+| `injection_risk` | `untrusted_content`; omitted when `Context.Verified` is true. An assembler fills the slot default, `untrusted_content`, for an absent field, so the item is treated the same either way; the library never writes `none`, the one value that claims otherwise | none |
+| `token_budget` | Omitted. `Options.TokenBudgets[tool]` sets it on the call's own item, for tools whose results are unbounded; pair it with a `head` variant so the assembler shortens before it omits | `Options.TokenBudgets` |
 | `lineage` | `verbatim`; `extracted` after any conversion; `redacted` after `Hooks.Redactor` changed the body | `Hooks.Redactor` |
 | `eligibility` | `"<producer id> <tool> result"`; never blank | `Hooks.Eligibility` |
 | `isError: true` | Emitted like any result | none |
@@ -71,7 +72,7 @@ The library validates every batch it returns against the embedded `producer_batc
 | `Read.LastModified` | The `lastModified` annotation of the URI's entry in the last `resources/list` the client made | none |
 | `ReadOnlyHint` | From the tool's annotations in the last `tools/list`; nil for a tool not listed | none |
 | Proposal freshness | False after `tools/list_changed`, and once `ttlMs` has elapsed when the server gave one; a `tools/list` without `ttlMs` stays fresh until `list_changed` | none |
-| Reads the SDK caches | The SDK serves a `resources/read` with positive `ttlMs` from its cache without reaching the middleware, so the binding keeps the read's items and emits them in every `Batch()` until `expires`, `resources/updated` for the URI or a prefix of it, or a new read of the URI | `Options.DropCachedReads` |
+| Reads the SDK caches | The SDK serves a `resources/read` with positive `ttlMs` from its cache without reaching the middleware, so the binding keeps the read's items and emits them in every `Batch()` until `expires`, `resources/updated` for the URI or a prefix of it, or a new read of the URI. The first `Batch()` after `expires` lists them in `excluded` as `expired`, stage `producer` | `Options.DropCachedReads` |
 | `list_changed` subscription | The SDK subscribes only when `ClientOptions` carries a handler; `gosdk.ClientOptions(base)` adds no-op handlers for tools and resources | host passes it to `mcp.NewClient` |
 | Errors without a JSON-RPC code | Reported as suppressed with `why: rpc_error` and code 0 | none |
 | Conversion | SDK results are converted to the wire types through their JSON form, so the mapping equals the fixtures' | none |

@@ -93,6 +93,9 @@ func (m *Mapper) MapCall(call Call) ([]Item, []Suppressed, error) {
 	item.SourceVersion = m.version(call, body)
 	item.Eligibility = m.eligibility(call)
 	item.Variants = m.variants(call, item)
+	if budget, ok := m.Options.TokenBudgets[call.Tool]; ok && budget > 0 {
+		item.TokenBudget = &budget
+	}
 	return append([]Item{item}, items...), suppressed, nil
 }
 
