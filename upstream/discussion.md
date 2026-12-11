@@ -1,6 +1,6 @@
 # Discussions post: an MCP producer, and eight questions from building it
 
-Category: Ideas. Filed before the issues, as `CONTRIBUTING.md` asks.
+Category: Ideas. Filed 2026-12-11 as https://github.com/contextwindowarchitecture/contextwindowarchitecture/discussions/17, before the issues, as `CONTRIBUTING.md` asks.
 
 ---
 
