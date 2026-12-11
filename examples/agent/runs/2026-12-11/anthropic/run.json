@@ -1,0 +1,135 @@
+{
+  "task": {
+    "text": "In the checkout you have tools for, each directory under conformance/cases holds a case.json with an id, a rules list and a description. Which cases list rule R-15? For each, give the case id and its description word for word. Then, from the commit history, give the hash of the commit whose subject says it added per-tool token budgets. Answer in plain text once you have what you need.",
+    "expect": [
+      "call-structured-content",
+      "tool-proposal-canonical",
+      "tool-proposal-hash-changed",
+      "6463f79"
+    ]
+  },
+  "settings": {
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "budget": 60000,
+    "max_calls": 12
+  },
+  "started": "2026-12-11T19:38:26.5561Z",
+  "finished": "2026-12-11T19:38:58.946282Z",
+  "calls": [
+    {
+      "n": 1,
+      "assembly_time": "2026-12-11T19:38:26.561634Z",
+      "input_tokens": 1956,
+      "included": 10,
+      "excluded": 0,
+      "compressed": 0,
+      "stop_reason": "tool_use",
+      "usage": {
+        "input": 3082,
+        "output": 54,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "tool_calls": [
+        "list_allowed_directories"
+      ]
+    },
+    {
+      "n": 2,
+      "assembly_time": "2026-12-11T19:38:27.905899Z",
+      "input_tokens": 2028,
+      "included": 12,
+      "excluded": 0,
+      "compressed": 0,
+      "stop_reason": "tool_use",
+      "usage": {
+        "input": 3237,
+        "output": 219,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "tool_calls": [
+        "search_files",
+        "git_log"
+      ]
+    },
+    {
+      "n": 3,
+      "assembly_time": "2026-12-11T19:38:29.952266Z",
+      "input_tokens": 8176,
+      "included": 15,
+      "excluded": 0,
+      "compressed": 0,
+      "stop_reason": "tool_use",
+      "usage": {
+        "input": 13859,
+        "output": 3249,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "tool_calls": [
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file",
+        "read_text_file"
+      ]
+    },
+    {
+      "n": 4,
+      "assembly_time": "2026-12-11T19:38:51.93526Z",
+      "input_tokens": 12365,
+      "included": 47,
+      "excluded": 0,
+      "compressed": 0,
+      "stop_reason": "end_turn",
+      "usage": {
+        "input": 22030,
+        "output": 705,
+        "cache_read": 0,
+        "cache_write": 0
+      }
+    }
+  ],
+  "stop": "end_turn",
+  "answer": "Three of the 31 cases list R-15.\n\n1. **call-structured-content** (rules R-10, R-13, R-15)\n   \"The worked example of guides/mcp.md: a complete result with structuredContent becomes one evidence.tool_results item whose body is the canonical structuredContent, with a domain source from the host.\"\n\n2. **tool-proposal-canonical** (rules R-15, R-13)\n   \"Every tool definition becomes a proposal with id tool:\u003cproducer\u003e/\u003cname\u003e and a canonical body of name, description and inputSchema; the allow-list admits the listed ones, pinning their hashes at first sight, as governance.capabilities items, and declines the rest as not_listed.\"\n   The file-reading tool showed the angle brackets as `\u0026lt;` and `\u0026gt;`. It escapes them everywhere, including the email addresses in commit messages, so the file most likely contains `\u003cproducer\u003e` and `\u003cname\u003e` as written above.\n\n3. **tool-proposal-hash-changed** (rules R-15)\n   \"A listed tool whose definition hash differs from the reviewed one is declined as hash_changed and not admitted; the other listed tools are unaffected.\"\n\nThe commit that added per-tool token budgets is **6463f79344a14809d24f9f36ad62a6c283afff95**. Its subject is \"feat: per-tool token budgets and expired rows for cached reads.\"",
+  "usage": {
+    "input": 42208,
+    "output": 4227,
+    "cache_read": 0,
+    "cache_write": 0
+  },
+  "check": {
+    "pass": true,
+    "missing": []
+  }
+}

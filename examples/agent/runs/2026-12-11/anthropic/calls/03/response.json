@@ -1,0 +1,622 @@
+{
+  "text": "I'll read all 31 case.json files together to find the ones that list R-15.",
+  "tool_calls": [
+    {
+      "id": "toolu_01W4MxNmsXKuCfEjkDee1ACf",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-audience-user/case.json"
+      }
+    },
+    {
+      "id": "toolu_01VQ3rQAraoTdKJkRrRMPT9D",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-embedded-resource/case.json"
+      }
+    },
+    {
+      "id": "toolu_019sebqvczdL8v4adW6g7ssy",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-image-described/case.json"
+      }
+    },
+    {
+      "id": "toolu_016yFhM68EtvrdJSwFfvFeTb",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-image-suppressed/case.json"
+      }
+    },
+    {
+      "id": "toolu_01C8nm8rHUFiVZim7YTKPgvr",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-is-error/case.json"
+      }
+    },
+    {
+      "id": "toolu_01X9AS1mjPHcKHSXhnH9TKdW",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-is-error-structured/case.json"
+      }
+    },
+    {
+      "id": "toolu_01UJ4gYydhUgjibHQW5NeV9m",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-jsonrpc-error/case.json"
+      }
+    },
+    {
+      "id": "toolu_01FBYZVG1prtdECcFcJpnNjk",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-key-by-call/case.json"
+      }
+    },
+    {
+      "id": "toolu_01N1hFYDZ3i2KnuD7KpFsYYD",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-paged-list/case.json"
+      }
+    },
+    {
+      "id": "toolu_0122rpdGC9dXGXcLnW3w3z6w",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-redacted/case.json"
+      }
+    },
+    {
+      "id": "toolu_013UUXz9iD6tbmhbJJqCk9bL",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-resource-link-unread/case.json"
+      }
+    },
+    {
+      "id": "toolu_01P457HzuYcPZXoXMSzQZSu8",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-structured-content/case.json"
+      }
+    },
+    {
+      "id": "toolu_01JCjfgfuyKhhGXJoom81Mz7",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-structured-list-items/case.json"
+      }
+    },
+    {
+      "id": "toolu_01FfXNtTakbyQkExCgzDbYwu",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-text-blocks/case.json"
+      }
+    },
+    {
+      "id": "toolu_01PANHHxzEgu9nA2nrMexa9z",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-token-budget/case.json"
+      }
+    },
+    {
+      "id": "toolu_01RkST6ZBKdaAnVratDTDLFx",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-variants-head/case.json"
+      }
+    },
+    {
+      "id": "toolu_01UysX6JVRcDH8udczrYsndk",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/prompt-embedded-resource/case.json"
+      }
+    },
+    {
+      "id": "toolu_012EXDPe15TkgZSk6htt8kYm",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-blob-suppressed/case.json"
+      }
+    },
+    {
+      "id": "toolu_01Fvkswobao3ncgjQsP4XFL9",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-cache-scope-private/case.json"
+      }
+    },
+    {
+      "id": "toolu_01769bQE88GeW7kWEQ7PCsg5",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-cache-scope-public/case.json"
+      }
+    },
+    {
+      "id": "toolu_01NeskZ9JXdbdu6MDWmws54Z",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-knowledge-no-rerank/case.json"
+      }
+    },
+    {
+      "id": "toolu_01PchujPz9zp2pySobhdfxpF",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-knowledge-relevance/case.json"
+      }
+    },
+    {
+      "id": "toolu_01QsrJ9ncHbc2E6bZD4iYh1E",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-last-modified/case.json"
+      }
+    },
+    {
+      "id": "toolu_01WcJ8G9cHRgtFGZpr1KR4FX",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-multi-contents/case.json"
+      }
+    },
+    {
+      "id": "toolu_01QfuEdgSQ6wBjohiyDNLLbK",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-ttl-expires/case.json"
+      }
+    },
+    {
+      "id": "toolu_01JDTSyRsBgnWMgMcUHbXHfb",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-ttl-zero/case.json"
+      }
+    },
+    {
+      "id": "toolu_01MMVmB2doS1WXPMmRg56fJ8",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/scope-copied/case.json"
+      }
+    },
+    {
+      "id": "toolu_01SMuu4basHqTHNL1gn3PXHR",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/source-cluster-prefix/case.json"
+      }
+    },
+    {
+      "id": "toolu_01C1jVEf4QmAX3adMg9QNwQC",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/tool-proposal-canonical/case.json"
+      }
+    },
+    {
+      "id": "toolu_01VsJDTx9xSnsB1ooLuAcDw3",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/tool-proposal-hash-changed/case.json"
+      }
+    },
+    {
+      "id": "toolu_01NqwxqAM6PXD44VYc6oSoJZ",
+      "name": "read_text_file",
+      "input": {
+        "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/verified-unmarked/case.json"
+      }
+    }
+  ],
+  "stop_reason": "tool_use",
+  "usage": {
+    "input": 13859,
+    "output": 3249,
+    "cache_read": 0,
+    "cache_write": 0
+  },
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChvWBUwBqucagEeunyxwA",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQSpwcKEAgUGAI4AUIIdGhpbmtpbmcSDGDFTOozXhG8GNwoYhoMctGK4l3pjt7Wqj33IjB6YuYxeKuh93h1KRn3ckx7Y6SQ/OkjYd8AXtjKaRqzDXKiuIBh1f/lNci5GVIKOpkqxAZmrpUXr5WOpxN2Z1Kgn9ORbNDcEU/sg9AdK1bt6q94NG6IeHTSBrG5MgocWRn/jaFSf23G9HgoUoYpxgX/btPaJUOPsnfpI9ITP9aSkchtMZC9T6gSGXy/8LlrSNqB3lm0l1xb0+fmLvUe4wEJES7A4CHcEcS3pjsEQuWOyEDK1UMQrbSbZIvmzekEChgrSJamohUsSJxIHRIE/U8C7yY6yBVsQUAXnrF31iiNc6CnKrAs5+L54qiGScOpHeuApdPOse1dFPso7Y6MYmhDZG90gixbLyz/jw/mDzpGq2HV242GHYQGaAMgpp3J88fqF+S5e66OHU2ThQrmvfj22pjnn8uweevIiU8BWlAPsQuUujFCr117g/tOyXTXTQR98hrtsAEviK4qUDCPr7WfcjIT5kKPQrCDoO8cA4qqWKCs3kWR2Vp7sMT46HrTF1q7JXEO6ZkSaUweiEg4GxuMxwVezOJWnIdtI3FRpuAZ7rJGDADUeGcucRyJ2/6dHAikq5nLD2LXxJwIgTQxrX4umsecLkjCtnlCa+0Lgeu2vN2zCFyuY383auXgiAIvoj0ZgKPXwuAvAwvKlO7IuHZxE1PJVXG+ci2FgnDrNBTQ66mKjF1EGkLIifyu/WiOxlP2zLPAO+UiUYDWB8pTZKxLOMwVWdo2xnyH8Qq6Ar5LTKPIIPhXDGsPpFS5GqkKzILWZI6d869hd17PLT0Q8Y8COE3fjFeNmj13/f05k7+Mq7SdGnffSWyic68Qgeu3VLDeHS4EqvzM5uBapYlwiqnYQ+W29FzPf8KXpEMBh16EK7Dg4UfnPEJxS9/vibiU+ekTcJbSDRcl7N6psSjfbdlthdIlvkykiaB+T0LWRiTYuWAt2RIK4obZ1PKekXeCRsROOyoVQdNq/ysmBa2S9Z18t79nQN5CAdFL7XjrNxNn3VcWUgZw8T3uB+qOg3mVxHXz4TeyS21AfaA/Y4QQk16Kgt5vuN8ii6AD/eHTCGyDB1TIubiFqjk8tRoeoNvWZ9FuyLZJ3149XyzLzmoEDH/akNBZdzGMvHtqztPiJcXuuoJcb88trwX4LXMv/0eDWH9w1E9GS8DlvV9ly5wn87F8RrMm7ItdxBgB"
+      },
+      {
+        "type": "text",
+        "text": "I'll read all 31 case.json files together to find the ones that list R-15."
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01W4MxNmsXKuCfEjkDee1ACf",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-audience-user/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01VQ3rQAraoTdKJkRrRMPT9D",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-embedded-resource/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_019sebqvczdL8v4adW6g7ssy",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-image-described/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_016yFhM68EtvrdJSwFfvFeTb",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-image-suppressed/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01C8nm8rHUFiVZim7YTKPgvr",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-is-error/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01X9AS1mjPHcKHSXhnH9TKdW",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-is-error-structured/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01UJ4gYydhUgjibHQW5NeV9m",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-jsonrpc-error/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01FBYZVG1prtdECcFcJpnNjk",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-key-by-call/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01N1hFYDZ3i2KnuD7KpFsYYD",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-paged-list/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_0122rpdGC9dXGXcLnW3w3z6w",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-redacted/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_013UUXz9iD6tbmhbJJqCk9bL",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-resource-link-unread/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01P457HzuYcPZXoXMSzQZSu8",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-structured-content/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01JCjfgfuyKhhGXJoom81Mz7",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-structured-list-items/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01FfXNtTakbyQkExCgzDbYwu",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-text-blocks/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01PANHHxzEgu9nA2nrMexa9z",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-token-budget/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01RkST6ZBKdaAnVratDTDLFx",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/call-variants-head/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01UysX6JVRcDH8udczrYsndk",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/prompt-embedded-resource/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_012EXDPe15TkgZSk6htt8kYm",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-blob-suppressed/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01Fvkswobao3ncgjQsP4XFL9",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-cache-scope-private/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01769bQE88GeW7kWEQ7PCsg5",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-cache-scope-public/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01NeskZ9JXdbdu6MDWmws54Z",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-knowledge-no-rerank/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01PchujPz9zp2pySobhdfxpF",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-knowledge-relevance/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01QsrJ9ncHbc2E6bZD4iYh1E",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-last-modified/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01WcJ8G9cHRgtFGZpr1KR4FX",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-multi-contents/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01QfuEdgSQ6wBjohiyDNLLbK",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-ttl-expires/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01JDTSyRsBgnWMgMcUHbXHfb",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/read-ttl-zero/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01MMVmB2doS1WXPMmRg56fJ8",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/scope-copied/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01SMuu4basHqTHNL1gn3PXHR",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/source-cluster-prefix/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01C1jVEf4QmAX3adMg9QNwQC",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/tool-proposal-canonical/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01VsJDTx9xSnsB1ooLuAcDw3",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/tool-proposal-hash-changed/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01NqwxqAM6PXD44VYc6oSoJZ",
+        "name": "read_text_file",
+        "input": {
+          "path": "/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go/conformance/cases/verified-unmarked/case.json"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      }
+    ],
+    "container": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 13859,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "iterations": [
+        {
+          "input_tokens": 13859,
+          "output_tokens": 3249,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message",
+          "model": null
+        }
+      ],
+      "output_tokens": 3249,
+      "output_tokens_details": {
+        "thinking_tokens": 128
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}

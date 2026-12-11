@@ -1,0 +1,63 @@
+{
+  "text": "Three of the 31 cases list R-15.\n\n1. **call-structured-content** (rules R-10, R-13, R-15)\n   \"The worked example of guides/mcp.md: a complete result with structuredContent becomes one evidence.tool_results item whose body is the canonical structuredContent, with a domain source from the host.\"\n\n2. **tool-proposal-canonical** (rules R-15, R-13)\n   \"Every tool definition becomes a proposal with id tool:\u003cproducer\u003e/\u003cname\u003e and a canonical body of name, description and inputSchema; the allow-list admits the listed ones, pinning their hashes at first sight, as governance.capabilities items, and declines the rest as not_listed.\"\n   The file-reading tool showed the angle brackets as `\u0026lt;` and `\u0026gt;`. It escapes them everywhere, including the email addresses in commit messages, so the file most likely contains `\u003cproducer\u003e` and `\u003cname\u003e` as written above.\n\n3. **tool-proposal-hash-changed** (rules R-15)\n   \"A listed tool whose definition hash differs from the reviewed one is declined as hash_changed and not admitted; the other listed tools are unaffected.\"\n\nThe commit that added per-tool token budgets is **6463f79344a14809d24f9f36ad62a6c283afff95**. Its subject is \"feat: per-tool token budgets and expired rows for cached reads.\"",
+  "tool_calls": null,
+  "stop_reason": "end_turn",
+  "usage": {
+    "input": 22030,
+    "output": 705,
+    "cache_read": 0,
+    "cache_write": 0
+  },
+  "raw": {
+    "model": "claude-opus-5-5",
+    "id": "msg_011ChvWD7DHCthSTtB96jA9X",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAQS8wkKEAgUGAI4AUIIdGhpbmtpbmcSDFgSoiYUw/2YlPMYARoM+no5vUYMfV/PKPIfIjDV3oyxdXg4s5et3vub8VgQlZuw04fvumJDhv0JoowBEelKbNQ6vW8K8YR7jgcAUZwqkAmItA4Gt08+mSKdcJhtt04a0gBVmAo6nkz5Ioy5z6cD5fpgGq7MQIrWUW7NZQnoQiw4xddyto4e7RlBAWVxm+3RcGArpSfSeqSSgOqEzwZk+0RtqESZNkfe7NB7M9PiDBctWVWcJgkhjXmdpruk0vfCMPYvCeljZtro2q3nYmP9Y8AE+iR/qq6RvOVX7sJEqMVtEwFda2RoMNBg58lDwNDVxtSP0it9hG4oowoYeo0VkEz2r4gf8BvFFElYfVe7KNK9IzN5Rx0NrHx4b/Bqa8RSEKTPnSDgh6+fWpCQFlUkj9c5N2ps3oImKWtkdnSS9fcNg5yxDJP8h/lP9HyjvTBhlRQDjtJsWb3LnncuLsZtPnrKXNB+4YUqk4QEBZ9xIZ8baZO7+uq5xZ+di6Qk/CGfxB4Qqgt6GezZLBbiKjpOz2oX6iiqgtttyh1vVesWlohUcLLQ0UXz1gF8zPFE4nwP/rho1NIjWAs3b2rdQPNdp4kpXQHggK8zBtcIYjkcS9/HRXFtaz79TJxysex+8unfpFoNvprq70oyx7sJ8RcIakjk/0OK7ecHbhPelkRFfgcBs8JKRm8l0SQ5AqVUyK2qqeKfFGGdFBphLideKdTThZRqANwkYi+/OowIl2byIB+l5LXDpUqtwLY5+W+A7dAfcowau9rFnmNqknP3ycZDIoLaop/yo1nwYsV0R4yTv4d3LLdgIypoL+pdoWLyGvTObLDjbzoQKJW4UW1X+7H0WtRv6QGiwLGPASTU8EbBgAuwWIchR/1tw+jZECW/kxfNIByYbaR0gIwNlTl3XKG+ZIVhDUI+fdOM0pCr+mZWfQQXcawjxyMCUZ2yJmEIlDtlbk/htASDAaiUMBOfurr9cyKPq1b2uougbCo82jpC+hJvIreDxhWzQBBTRtQ+bhzFuXx2MJl0h9pCS5IPjaPZ1/FHrTfoaFSnqORsmDx6wiANz4Z4lX/poyhC/mCF5798ff9gxrS2MnBTKSFk3PGxCmDV3lqLsjXHRtp2aYaRN8ZZ2RcX57vJ1rj4go35Ha3cspNrKyDWVr8PEwoTR1U5C2tUJcOd4JEUewUkLfEnotrpeRbpJD69WGDeS7JQL4DCH5IGKIbwxyk7+SHE4sgG/6OhacnbKqrYieXrtSxhgdDDBaT46zHd/0rXOwDIam/OHNjzp66Z9iY+vXC+2eDVe1PCgvSfW5DnKJ0jLMxZ0Tkjy29XXQPTMYp/jqaT8CqmsVE6dT4XLpoYviNXk/wU+3lqT9fDy9o/NYYbkUlgzJIsa7T4XmDwZssmsTjXmBn7L9BA0FjQl7N1Bs84P/ff+8h+F8RjXkfKEqLLhUDP/VF9sNvmrxsDsXhZgRJ9dqwz9KXw9QvTh+OcUbU0AGm8QY36tpmA5oFl94QVnaWIqfobpNG2lDsY9c/6ZBdKSdyZPSHP3WLmMKFNXl0MwCO4RCvoTYKEcm2n1qQEhA2J7hguN8i7tea98XUZneZaxcNwgdH24fh7BWImGxfCo+GKQgqvrkctCLoD4zddEPbWPcWR9CRPaX95MxoySm1sAhGnGAE="
+      },
+      {
+        "type": "text",
+        "text": "Three of the 31 cases list R-15.\n\n1. **call-structured-content** (rules R-10, R-13, R-15)\n   \"The worked example of guides/mcp.md: a complete result with structuredContent becomes one evidence.tool_results item whose body is the canonical structuredContent, with a domain source from the host.\"\n\n2. **tool-proposal-canonical** (rules R-15, R-13)\n   \"Every tool definition becomes a proposal with id tool:\u003cproducer\u003e/\u003cname\u003e and a canonical body of name, description and inputSchema; the allow-list admits the listed ones, pinning their hashes at first sight, as governance.capabilities items, and declines the rest as not_listed.\"\n   The file-reading tool showed the angle brackets as `\u0026lt;` and `\u0026gt;`. It escapes them everywhere, including the email addresses in commit messages, so the file most likely contains `\u003cproducer\u003e` and `\u003cname\u003e` as written above.\n\n3. **tool-proposal-hash-changed** (rules R-15)\n   \"A listed tool whose definition hash differs from the reviewed one is declined as hash_changed and not admitted; the other listed tools are unaffected.\"\n\nThe commit that added per-tool token budgets is **6463f79344a14809d24f9f36ad62a6c283afff95**. Its subject is \"feat: per-tool token budgets and expired rows for cached reads.\""
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 22030,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "iterations": [
+        {
+          "input_tokens": 22030,
+          "output_tokens": 705,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message",
+          "model": null
+        }
+      ],
+      "output_tokens": 705,
+      "output_tokens_details": {
+        "thinking_tokens": 259
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  }
+}
