@@ -126,3 +126,40 @@ type Error struct {
 	Message string          `json:"message"`
 	Data    json.RawMessage `json:"data,omitempty"`
 }
+
+// GetPromptResult is the result member of a prompts/get response.
+type GetPromptResult struct {
+	Description string          `json:"description,omitempty"`
+	Messages    []PromptMessage `json:"messages"`
+	Meta        json.RawMessage `json:"_meta,omitempty"`
+}
+
+// PromptMessage is one message of a prompt: a role and one content block,
+// or an array of blocks.
+type PromptMessage struct {
+	Role    string          `json:"role"`
+	Content json.RawMessage `json:"content"`
+}
+
+// Blocks returns the message's content as a list, whether the server sent
+// one block or an array.
+func (m PromptMessage) Blocks() ([]Content, error) {
+	raw := trimLeft(m.Content)
+	if len(raw) == 0 || raw[0] != '[' {
+		var one Content
+		if err := json.Unmarshal(m.Content, &one); err != nil {
+			return nil, err
+		}
+		return []Content{one}, nil
+	}
+	var many []Content
+	err := json.Unmarshal(m.Content, &many)
+	return many, err
+}
+
+func trimLeft(b []byte) []byte {
+	for len(b) > 0 && (b[0] == ' ' || b[0] == '\n' || b[0] == '\t' || b[0] == '\r') {
+		b = b[1:]
+	}
+	return b
+}

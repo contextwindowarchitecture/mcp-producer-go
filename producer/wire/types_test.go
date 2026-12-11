@@ -56,3 +56,25 @@ func TestUserOnly(t *testing.T) {
 		}
 	}
 }
+
+func TestPromptMessageBlocks(t *testing.T) {
+	var r GetPromptResult
+	src := `{"messages":[
+	  {"role":"user","content":{"type":"text","text":"hi"}},
+	  {"role":"assistant","content":[{"type":"text","text":"a"},{"type":"resource","resource":{"uri":"file:///x","text":"x"}}]}
+	]}`
+	if err := json.Unmarshal([]byte(src), &r); err != nil {
+		t.Fatal(err)
+	}
+	one, err := r.Messages[0].Blocks()
+	if err != nil || len(one) != 1 || one[0].Text != "hi" {
+		t.Errorf("one: %+v %v", one, err)
+	}
+	many, err := r.Messages[1].Blocks()
+	if err != nil || len(many) != 2 || many[1].Resource.URI != "file:///x" {
+		t.Errorf("many: %+v %v", many, err)
+	}
+	if _, err := (PromptMessage{Content: json.RawMessage(`5`)}).Blocks(); err == nil {
+		t.Error("number accepted as content")
+	}
+}
