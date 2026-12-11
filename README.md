@@ -2,13 +2,25 @@
 
 mcp-producer-go is a Go library that turns the results a Model Context Protocol (MCP) client receives into Context Window Architecture (CWA) producer batches, for applications that assemble model context with a CWA assembler.
 
-Status: candidate reference implementation. The mapper for `tools/call` and `resources/read` results and for the resources embedded in prompts is in place with its tests, as are tool-definition proposals, the allow-list stub policy and a fixture corpus of 30 cases with its runner; the go-sdk middleware follows.
+Status: candidate reference implementation. The mapper, tool-definition proposals, the allow-list stub policy, a fixture corpus of 30 cases with its runner and the go-sdk binding are in place with their tests; the example host and the assembler round trip follow.
 
 ## How an application uses it
 
 The library attaches to an MCP client as sending middleware from the official Go SDK, `github.com/modelcontextprotocol/go-sdk`. Each `tools/call` and `resources/read` result the client receives becomes one `evidence.tool_results` or `evidence.knowledge` item, and the items for one model call are returned as one batch, `{ items, excluded }`, valid against the published `producer_batch.schema.json`. A host that uses another MCP client calls the mapper directly with the decoded JSON-RPC result. The rules come from `guides/mcp.md` in the specification repository; the choices the guide leaves open are in `docs/decisions.md`.
 
-The mapper, package `producer`, is the part that exists today:
+With the Go SDK the whole producer is two calls, `gosdk.Attach` before `Connect` and `binding.Batch()` at the freeze:
+
+```go
+client := mcp.NewClient(&mcp.Implementation{Name: "agent", Version: "1"}, gosdk.ClientOptions(nil))
+binding := gosdk.Attach(client, producer.Context{ProducerID: "crm-mcp", Scope: scope}, gosdk.Options{})
+session, err := client.Connect(ctx, transport, nil)
+// ... tools/list, tools/call and resources/read through session as usual ...
+proposals, fresh, err := binding.Proposals() // tool definitions for the capability policy
+batch, report := binding.Batch()             // the items of this model call
+err = producer.Validate(batch)
+```
+
+`docs/hosting.md` covers the binding, including what the SDK's own result cache means for it. A host with another MCP client uses the mapper, package `producer`, directly:
 
 ```go
 m := producer.New(
@@ -40,7 +52,10 @@ Tool definitions from `tools/list` never become items of this producer. Package 
 gofmt -l .
 go vet ./...
 go test ./...
+MCP_EVERYTHING_URL=http://localhost:3001/mcp go test ./gosdk -run TestEverything
 ```
+
+The last line runs the cross-check against `npx -y @modelcontextprotocol/server-everything@2.4.1 streamableHttp`; without the variable the test is skipped.
 
 `gofmt -l .` prints nothing when every file is formatted. CI runs the three commands on Go 1.26 and 1.27 and checks that every commit carries a `Signed-off-by` line.
 
@@ -71,6 +86,7 @@ Commit the refreshed files and the lock together.
 
 - `docs/decisions.md`: the defaults this library takes where `guides/mcp.md` leaves a choice open, and the item-field defaults it carries from the guide.
 - `docs/fixtures.md`: the fixture file layout, the built-in hooks a case may name, and how to regenerate expectations.
+- `docs/hosting.md`: binding to the Go SDK, the SDK's cache, and the result shapes of `openshift-mcp-server` and `server-everything`.
 - `guides/mcp.md` and `guides/producers.md` in the specification repository: the rules this library implements.
 
 ## License

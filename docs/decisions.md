@@ -59,3 +59,19 @@ The library validates every batch it returns against the embedded `producer_batc
 | Proposal body | Canonical JSON of `name`, `description` and `inputSchema`; `outputSchema` only with `Options.IncludeOutputSchema`; `title`, `icons`, `annotations` and `_meta` dropped | `capability.Options.IncludeOutputSchema` |
 | Annotations | Passed beside the body in `Proposal.Annotations` for a policy that trusts the server; never in the body or the hash | none |
 | Policy result | `Admitted` items under the policy's identity, `Declined` with `not_listed`, `hash_changed` or `unknown_route`, and the snapshot `Grant` | `capability.Policy` |
+
+## 4. The Go SDK binding
+
+| Behaviour | Default | Option |
+| :-- | :-- | :-- |
+| Where the binding sits | Sending middleware on `mcp.Client` for `tools/list`, `tools/call`, `resources/list`, `resources/read` and `prompts/get`; receiving middleware for `tools/list_changed`, `resources/list_changed` and `resources/updated`. One binding per client, one client per server | none |
+| Ids | `call_<n>`, `read_<n>`, `prompt_<n>`, numbered per method from 1 | `Options.ID` |
+| Receipt time | `time.Now` when the result arrives | `Options.Now` |
+| Read purpose | `tool_results`; `gosdk.ForKnowledge(ctx, query)` on the read's context chooses `knowledge` | context |
+| `Read.LastModified` | The `lastModified` annotation of the URI's entry in the last `resources/list` the client made | none |
+| `ReadOnlyHint` | From the tool's annotations in the last `tools/list`; nil for a tool not listed | none |
+| Proposal freshness | False after `tools/list_changed`, and once `ttlMs` has elapsed when the server gave one; a `tools/list` without `ttlMs` stays fresh until `list_changed` | none |
+| Reads the SDK caches | The SDK serves a `resources/read` with positive `ttlMs` from its cache without reaching the middleware, so the binding keeps the read's items and emits them in every `Batch()` until `expires`, `resources/updated` for the URI or a prefix of it, or a new read of the URI | `Options.DropCachedReads` |
+| `list_changed` subscription | The SDK subscribes only when `ClientOptions` carries a handler; `gosdk.ClientOptions(base)` adds no-op handlers for tools and resources | host passes it to `mcp.NewClient` |
+| Errors without a JSON-RPC code | Reported as suppressed with `why: rpc_error` and code 0 | none |
+| Conversion | SDK results are converted to the wire types through their JSON form, so the mapping equals the fixtures' | none |
