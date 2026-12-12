@@ -74,7 +74,7 @@ The route policy is the `odh-agent-loop` draft in `mapping.md`, which lists the 
 
 ## A model in the loop
 
-`examples/agent` is the host with a model in the loop, in its own module so the library's `go.mod` carries no model SDK. It runs two servers, the reference filesystem server over `npx` as producer `fs` and the git server over `uvx` as producer `git`, both confined to one checkout, and asks the model a question about that checkout's files and history (`task.go`). `examples/internal/cwa` holds the route policy, the profile, the allow-list stub and the snapshot builder the host and the agent share.
+`examples/agent` is the host with a model in the loop, in its own module so the library's `go.mod` carries no model SDK. Its `checkout` profile runs two servers, the reference filesystem server over `npx` as producer `fs` and the git server over `uvx` as producer `git`, both confined to one checkout, and asks the model a question about that checkout's files and history (`task.go`). Its `cluster` profile runs one server, the `openshift-mcp-server` the MCP lifecycle operator deployed, over Streamable HTTP with the caller's bearer token on every request, as producer `<namespace>/<name>`, and asks about that namespace (`profiles.go`). `run.json` names the profile, so a replay rebuilds the same route. `examples/internal/cwa` holds the route policy, the profile, the allow-list stub and the snapshot builder the host and the agent share.
 
 Per model call, in order:
 
@@ -118,6 +118,8 @@ What the agent needed that the library or the specification did not give, and wh
 | 11 | The `xml:` wraps escape `<` and `>` in every body. The model read `tool:&lt;producer&gt;/&lt;name&gt;` in a case description, said so in its answer, and reasoned that the file holds the angle brackets. The renderer is correct by the conformance cases; the model has to know the text is escaped | Documented here; the instructions could say that bodies are XML-escaped |
 | 12 | The model asked for 31 `read_text_file` calls in one turn, one per `case.json`, in both runs. All 31 ran, each observation carried its `tool_use` id, and the fourth snapshot held 47 items with nothing excluded or compressed under a budget of 60,000. The route's `max_per_source: 3` did not bite because every file is its own source | No change. A smaller budget would exercise fitting; the head variant at 4,000 runes was never needed, since the longest body was under that |
 | 13 | Two runs of the same task differ in the model's second step: `search_files` for `**/case.json` in the first, `directory_tree` in the second, whose result is larger. Everything a run records is replayable; nothing makes two live runs alike. The assembler's estimate stayed 37 to 44 percent under the provider's count in both | Documented here. A comparison across runs reads `run.json`, not the snapshots |
+| 14 | The snapshot schema requires `scope.tenant` (`minLength: 1`). The first cluster run was refused by the assembler before its first model call, with the route's tenant empty as `docs/odh.md` had suggested for ODH, which has no tenant. The schema leaves no way to send none; the choice is the host's and the route policy's | Fixed in `profiles.go`: the cluster profile takes the `MCPServer`'s namespace as the tenant unless `-tenant` names another; `docs/odh.md` corrected |
+| 15 | Against the same server, the same five tools and the same question, `claude-opus-5-5` and `qwen3-8b` made the same three tool calls with near-identical arguments and received the same items: the producer and the loop did not differ between providers. The 8B model's answer omitted the pod status, the first part of a three-part question | Reported by the check in `run.json`; the recording holds the payload it answered from. No change |
 
 ### The live runs
 
@@ -142,6 +144,33 @@ The second run, with the breakpoint sent:
 | 4 | 47 | 15,483 | 24,577 | 0 | 2,855 | 605 | none: the answer |
 
 Total: 41,568 uncached input, 8,565 cached, 4,146 output tokens.
+
+### The cluster runs
+
+Both under `runs/2026-12-12/`, profile `cluster`: `kubernetes-mcp-server` v0.2.0 deployed by `deploy/odh/openshift-mcp-server.yaml` on an OpenShift AI 3.5.6 cluster, reached through `oc port-forward` with the caller's token; producer `cwa-poc/openshift-mcp-server`, five allowed tools, `scope.tenant` `cwa-poc`, `scope.user` `caller`. The task asks about the namespace the server runs in: the pods and their status, the server pod's image, service account and port, and the Services (`profiles.go`).
+
+`cluster-anthropic`: `claude-opus-5-5`, effort `medium`, 16,000 max output tokens, budget 60,000; three model calls in 7 seconds, stop `end_turn`, the check passed. The answer gave the pod as Running, the image by digest, the service account, the port and the one Service with its selector.
+
+| Call | Items in | Counted by the assembler | Provider input, uncached | Cache write | Cache read | Provider output | Tool calls |
+| --: | --: | --: | --: | --: | --: | --: | :-- |
+| 1 | 8 | 1,899 | 202 | 3,075 | 0 | 176 | `pods_list_in_namespace` cwa-poc, `resources_list` Service in cwa-poc |
+| 2 | 11 | 2,194 | 840 | 0 | 3,075 | 113 | `pods_get` the server's pod |
+| 3 | 13 | 3,751 | 4,288 | 0 | 3,075 | 297 | none: the answer |
+
+Total: 5,330 uncached input, 6,150 cached, 586 output tokens.
+
+`cluster-openai`: `qwen3-8b`, served by vLLM on the same cluster as a KServe `InferenceService` (`--enable-auto-tool-choice --tool-call-parser=hermes`, thinking off, `max_model_len` 16,384), reached through `oc port-forward` to the predictor pod with `-provider openai -base-url http://localhost:18000/v1 -effort "" -max-tokens 4000 -budget 10000`; four model calls in 20 seconds, stop `stop`, the check failed on `Running` (finding 15).
+
+| Call | Items in | Counted by the assembler | Provider input | Provider output | Tool calls |
+| --: | --: | --: | --: | --: | :-- |
+| 1 | 8 | 1,899 | 2,019 | 33 | `pods_list_in_namespace` cwa-poc, limit 50 |
+| 2 | 10 | 2,063 | 2,252 | 48 | `pods_get` the server's pod |
+| 3 | 12 | 3,610 | 4,576 | 37 | `resources_list` Service in cwa-poc |
+| 4 | 14 | 3,746 | 4,767 | 157 | none: the answer |
+
+Total: 13,614 input and 275 output tokens; the endpoint reports no cache fields.
+
+`runs/2026-12-12/cluster/` holds the probe's `tools/list` from the same server, one batch built from a `pods_list_in_namespace` result through the producer middleware, and the `discovery/mcpserver` listing of the `MCPServer`.
 
 ## Result shapes: `openshift-mcp-server`
 

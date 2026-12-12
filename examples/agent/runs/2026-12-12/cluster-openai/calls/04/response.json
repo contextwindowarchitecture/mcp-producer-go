@@ -1,0 +1,48 @@
+{
+  "text": "The pod with the name starting with `openshift-mcp-server` is `openshift-mcp-server-5f6bbf9b85-shfz4`. The full image reference it runs is `quay.io/containers/kubernetes_mcp_server@sha256:2435ffc744a763df4df29369b222ff4dac98a23ac10493ecf464b7ececd483e0`. The service account it uses is `openshift-mcp-server`, and the container port is `8080`.\n\nThe Service in the namespace `cwa-poc` is named `openshift-mcp-server`.",
+  "tool_calls": null,
+  "stop_reason": "stop",
+  "usage": {
+    "input": 4767,
+    "output": 157,
+    "cache_read": 0,
+    "cache_write": 0
+  },
+  "raw": {
+    "id": "chatcmpl-8d59620175a5ac04",
+    "object": "chat.completion",
+    "created": 1797039552,
+    "model": "qwen3-8b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "The pod with the name starting with `openshift-mcp-server` is `openshift-mcp-server-5f6bbf9b85-shfz4`. The full image reference it runs is `quay.io/containers/kubernetes_mcp_server@sha256:2435ffc744a763df4df29369b222ff4dac98a23ac10493ecf464b7ececd483e0`. The service account it uses is `openshift-mcp-server`, and the container port is `8080`.\n\nThe Service in the namespace `cwa-poc` is named `openshift-mcp-server`.",
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "reasoning": null
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null,
+        "token_ids": null,
+        "routed_experts": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": "vllm-0.24.0+rhaiv.13-tp2-e39c2c45",
+    "usage": {
+      "prompt_tokens": 4767,
+      "total_tokens": 4924,
+      "completion_tokens": 157,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "prompt_text": null,
+    "kv_transfer_params": null
+  }
+}

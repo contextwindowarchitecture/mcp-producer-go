@@ -218,9 +218,9 @@ Nothing in sections 3 to 8 names a platform. The library needs an MCP transport,
 
 Inside OpenShift AI the same library is placed differently and changes nothing in the path:
 
-- The server is found instead of configured: `discovery/mcpserver` reads the endpoint from the MCP lifecycle operator's `MCPServer` status, and the host connects over Streamable HTTP.
-- The identity is the caller's: under `passthrough` the host forwards the user's token, so `Context.Scope` carries the tenant and user the cluster knows, and a `cacheScope: private` read is scoped to them.
+- The server is found instead of configured: `discovery/mcpserver` reads the endpoint from the MCP lifecycle operator's `MCPServer` status (`verifiedEndpointURL`, or `address.url` from the `v1alpha1` API that OpenShift AI 3.5 serves), and the host connects over Streamable HTTP.
+- The identity is the caller's: under `passthrough` the host forwards the user's token, so `Context.Scope` carries the user the cluster knows and the tenant the host chooses, since the snapshot schema requires one and the platform has none; a `cacheScope: private` read is scoped to them.
 - `openshift-mcp-server` with `stateless = true` sends no notifications, so the host lists tools per session (section 6).
 - Its error results carry `isError` with `structuredContent`; the body rule keeps the text and the structure (decision 8).
 
-`docs/odh.md` has the manifest and the operator path. The run on a cluster is M10 of the plan and is not made yet; `openshift-ai.md` in the planning directory is written when it is.
+`docs/odh.md` has the manifest, the operator path and what the run on a cluster found. The two runs against an OpenShift AI 3.5.6 cluster, one with the Messages API and one with a model the cluster serves, are under `examples/agent/runs/2026-12-12/` and in `docs/hosting.md`, The cluster runs.

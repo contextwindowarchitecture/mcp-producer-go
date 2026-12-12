@@ -1,0 +1,68 @@
+{
+  "text": "",
+  "tool_calls": [
+    {
+      "id": "chatcmpl-tool-9729f209242eea0d",
+      "name": "resources_list",
+      "input": {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "namespace": "cwa-poc"
+      }
+    }
+  ],
+  "stop_reason": "tool_calls",
+  "usage": {
+    "input": 4576,
+    "output": 37,
+    "cache_read": 0,
+    "cache_write": 0
+  },
+  "raw": {
+    "id": "chatcmpl-977932aa52aebf0d",
+    "object": "chat.completion",
+    "created": 1797039548,
+    "model": "qwen3-8b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [
+            {
+              "id": "chatcmpl-tool-9729f209242eea0d",
+              "type": "function",
+              "function": {
+                "name": "resources_list",
+                "arguments": "{\"apiVersion\": \"v1\", \"kind\": \"Service\", \"namespace\": \"cwa-poc\"}"
+              }
+            }
+          ],
+          "reasoning": null
+        },
+        "logprobs": null,
+        "finish_reason": "tool_calls",
+        "stop_reason": null,
+        "token_ids": null,
+        "routed_experts": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": "vllm-0.24.0+rhaiv.13-tp2-e39c2c45",
+    "usage": {
+      "prompt_tokens": 4576,
+      "total_tokens": 4613,
+      "completion_tokens": 37,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "prompt_text": null,
+    "kv_transfer_params": null
+  }
+}

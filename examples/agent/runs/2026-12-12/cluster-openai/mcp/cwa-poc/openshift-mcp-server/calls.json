@@ -1,0 +1,417 @@
+[
+  {
+    "name": "pods_list_in_namespace",
+    "arguments": {
+      "limit": 50,
+      "namespace": "cwa-poc"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "kubernetes-mcp-server",
+          "title": "kubernetes-mcp-server",
+          "version": "",
+          "websiteUrl": "https://github.com/containers/kubernetes-mcp-server"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "NAMESPACE   APIVERSION   KIND   NAME                                    READY   STATUS    RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES   LABELS\ncwa-poc     v1           Pod    openshift-mcp-server-5f6bbf9b85-shfz4   1/1     Running   0          13m   10.131.2.93   worker02   \u003cnone\u003e           \u003cnone\u003e            app=mcp-server,mcp-server=openshift-mcp-server,pod-template-hash=5f6bbf9b85\n"
+        }
+      ],
+      "structuredContent": {
+        "columns": [
+          "Name",
+          "Namespace",
+          "Status",
+          "Age",
+          "Labels",
+          "apiVersion",
+          "kind"
+        ],
+        "items": [
+          {
+            "Age": "13m",
+            "IP": "10.131.2.93",
+            "Labels": "app=mcp-server,mcp-server=openshift-mcp-server,pod-template-hash=5f6bbf9b85",
+            "Name": "openshift-mcp-server-5f6bbf9b85-shfz4",
+            "Namespace": "cwa-poc",
+            "Node": "worker02",
+            "Nominated Node": "\u003cnone\u003e",
+            "Readiness Gates": "\u003cnone\u003e",
+            "Ready": "1/1",
+            "Restarts": "0",
+            "Status": "Running",
+            "apiVersion": "v1",
+            "kind": "Pod"
+          }
+        ]
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "pods_get",
+    "arguments": {
+      "name": "openshift-mcp-server-5f6bbf9b85-shfz4",
+      "namespace": "cwa-poc"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "kubernetes-mcp-server",
+          "title": "kubernetes-mcp-server",
+          "version": "",
+          "websiteUrl": "https://github.com/containers/kubernetes-mcp-server"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  annotations:\n    k8s.ovn.org/pod-networks: '{\"default\":{\"ip_addresses\":[\"10.131.2.93/23\"],\"mac_address\":\"0a:58:0a:83:02:5d\",\"gateway_ips\":[\"10.131.2.1\"],\"routes\":[{\"dest\":\"10.128.0.0/14\",\"nextHop\":\"10.131.2.1\"},{\"dest\":\"172.30.0.0/16\",\"nextHop\":\"10.131.2.1\"},{\"dest\":\"169.254.0.5/32\",\"nextHop\":\"10.131.2.1\"},{\"dest\":\"100.64.0.0/16\",\"nextHop\":\"10.131.2.1\"}],\"ip_address\":\"10.131.2.93/23\",\"gateway_ip\":\"10.131.2.1\",\"role\":\"primary\"}}'\n    k8s.v1.cni.cncf.io/network-status: |-\n      [{\n          \"name\": \"ovn-kubernetes\",\n          \"interface\": \"eth0\",\n          \"ips\": [\n              \"10.131.2.93\"\n          ],\n          \"mac\": \"0a:58:0a:83:02:5d\",\n          \"default\": true,\n          \"dns\": {}\n      }]\n    mcp.x-k8s.io/config-hash: 1d46a5f0b6f559027f313f755ccfb666161085b72ec57a92c189369384ab218f\n    openshift.io/scc: restricted-v2\n    seccomp.security.alpha.kubernetes.io/pod: runtime/default\n    security.openshift.io/validated-scc-subject-type: user\n  creationTimestamp: \"2026-12-12T01:25:26Z\"\n  generateName: openshift-mcp-server-5f6bbf9b85-\n  generation: 1\n  labels:\n    app: mcp-server\n    mcp-server: openshift-mcp-server\n    pod-template-hash: 5f6bbf9b85\n  name: openshift-mcp-server-5f6bbf9b85-shfz4\n  namespace: cwa-poc\n  ownerReferences:\n  - apiVersion: apps/v1\n    blockOwnerDeletion: true\n    controller: true\n    kind: ReplicaSet\n    name: openshift-mcp-server-5f6bbf9b85\n    uid: 4bbffc47-8427-4889-85ec-4dad02a4ec40\n  resourceVersion: \"1297977075\"\n  uid: b3ee1f96-2cb2-434e-b72f-c7f52279df74\nspec:\n  containers:\n  - args:\n    - --config\n    - /etc/kubernetes-mcp-server/config.toml\n    env:\n    - name: TLS_MIN_VERSION\n      value: VersionTLS12\n    - name: TLS_CIPHER_SUITES\n      value: TLS_AES_128_GCM_SHA256,TLS_AES_256_GCM_SHA384,TLS_CHACHA20_POLY1305_SHA256,TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256,TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256\n    image: quay.io/containers/kubernetes_mcp_server@sha256:2435ffc744a763df4df29369b222ff4dac98a23ac10493ecf464b7ececd483e0\n    imagePullPolicy: IfNotPresent\n    name: mcp-server\n    ports:\n    - containerPort: 8080\n      name: mcp\n      protocol: TCP\n    readinessProbe:\n      failureThreshold: 3\n      periodSeconds: 10\n      successThreshold: 1\n      tcpSocket:\n        port: 8080\n      timeoutSeconds: 1\n    resources: {}\n    securityContext:\n      allowPrivilegeEscalation: false\n      capabilities:\n        drop:\n        - ALL\n      readOnlyRootFilesystem: true\n      runAsNonRoot: true\n      runAsUser: 1001130000\n      seccompProfile:\n        type: RuntimeDefault\n    terminationMessagePath: /dev/termination-log\n    terminationMessagePolicy: File\n    volumeMounts:\n    - mountPath: /etc/kubernetes-mcp-server\n      name: vol-0\n      readOnly: true\n    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount\n      name: kube-api-access-jqh8s\n      readOnly: true\n  dnsPolicy: ClusterFirst\n  enableServiceLinks: true\n  imagePullSecrets:\n  - name: openshift-mcp-server-dockercfg-pg5nd\n  nodeName: worker02\n  preemptionPolicy: PreemptLowerPriority\n  priority: 0\n  restartPolicy: Always\n  schedulerName: default-scheduler\n  securityContext:\n    fsGroup: 1001130000\n    seLinuxOptions:\n      level: s0:c34,c4\n    seccompProfile:\n      type: RuntimeDefault\n  serviceAccount: openshift-mcp-server\n  serviceAccountName: openshift-mcp-server\n  terminationGracePeriodSeconds: 30\n  tolerations:\n  - effect: NoExecute\n    key: node.kubernetes.io/not-ready\n    operator: Exists\n    tolerationSeconds: 300\n  - effect: NoExecute\n    key: node.kubernetes.io/unreachable\n    operator: Exists\n    tolerationSeconds: 300\n  volumes:\n  - configMap:\n      defaultMode: 420\n      name: openshift-mcp-server-config\n    name: vol-0\n  - name: kube-api-access-jqh8s\n    projected:\n      defaultMode: 420\n      sources:\n      - serviceAccountToken:\n          expirationSeconds: 3607\n          path: token\n      - configMap:\n          items:\n          - key: ca.crt\n            path: ca.crt\n          name: kube-root-ca.crt\n      - downwardAPI:\n          items:\n          - fieldRef:\n              apiVersion: v1\n              fieldPath: metadata.namespace\n            path: namespace\n      - configMap:\n          items:\n          - key: service-ca.crt\n            path: service-ca.crt\n          name: openshift-service-ca.crt\nstatus:\n  conditions:\n  - lastProbeTime: null\n    lastTransitionTime: \"2026-12-12T01:25:29Z\"\n    observedGeneration: 1\n    status: \"True\"\n    type: PodReadyToStartContainers\n  - lastProbeTime: null\n    lastTransitionTime: \"2026-12-12T01:25:26Z\"\n    observedGeneration: 1\n    status: \"True\"\n    type: Initialized\n  - lastProbeTime: null\n    lastTransitionTime: \"2026-12-12T01:25:29Z\"\n    observedGeneration: 1\n    status: \"True\"\n    type: Ready\n  - lastProbeTime: null\n    lastTransitionTime: \"2026-12-12T01:25:29Z\"\n    observedGeneration: 1\n    status: \"True\"\n    type: ContainersReady\n  - lastProbeTime: null\n    lastTransitionTime: \"2026-12-12T01:25:26Z\"\n    observedGeneration: 1\n    status: \"True\"\n    type: PodScheduled\n  containerStatuses:\n  - containerID: cri-o://b93768285362eff14e65a43890d748ce36063f47ffad4e8cf89cc4cde03fac54\n    image: quay.io/containers/kubernetes_mcp_server@sha256:2435ffc744a763df4df29369b222ff4dac98a23ac10493ecf464b7ececd483e0\n    imageID: quay.io/containers/kubernetes_mcp_server@sha256:2435ffc744a763df4df29369b222ff4dac98a23ac10493ecf464b7ececd483e0\n    lastState: {}\n    name: mcp-server\n    ready: true\n    resources: {}\n    restartCount: 0\n    started: true\n    state:\n      running:\n        startedAt: \"2026-12-12T01:25:29Z\"\n    user:\n      linux:\n        gid: 0\n        supplementalGroups:\n        - 0\n        - 1001130000\n        uid: 1001130000\n    volumeMounts:\n    - mountPath: /etc/kubernetes-mcp-server\n      name: vol-0\n      readOnly: true\n      recursiveReadOnly: Disabled\n    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount\n      name: kube-api-access-jqh8s\n      readOnly: true\n      recursiveReadOnly: Disabled\n  hostIP: 10.0.10.61\n  hostIPs:\n  - ip: 10.0.10.61\n  observedGeneration: 1\n  phase: Running\n  podIP: 10.131.2.93\n  podIPs:\n  - ip: 10.131.2.93\n  qosClass: BestEffort\n  startTime: \"2026-12-12T01:25:26Z\"\n"
+        }
+      ],
+      "structuredContent": {
+        "apiVersion": "v1",
+        "kind": "Pod",
+        "metadata": {
+          "annotations": {
+            "k8s.ovn.org/pod-networks": "{\"default\":{\"ip_addresses\":[\"10.131.2.93/23\"],\"mac_address\":\"0a:58:0a:83:02:5d\",\"gateway_ips\":[\"10.131.2.1\"],\"routes\":[{\"dest\":\"10.128.0.0/14\",\"nextHop\":\"10.131.2.1\"},{\"dest\":\"172.30.0.0/16\",\"nextHop\":\"10.131.2.1\"},{\"dest\":\"169.254.0.5/32\",\"nextHop\":\"10.131.2.1\"},{\"dest\":\"100.64.0.0/16\",\"nextHop\":\"10.131.2.1\"}],\"ip_address\":\"10.131.2.93/23\",\"gateway_ip\":\"10.131.2.1\",\"role\":\"primary\"}}",
+            "k8s.v1.cni.cncf.io/network-status": "[{\n    \"name\": \"ovn-kubernetes\",\n    \"interface\": \"eth0\",\n    \"ips\": [\n        \"10.131.2.93\"\n    ],\n    \"mac\": \"0a:58:0a:83:02:5d\",\n    \"default\": true,\n    \"dns\": {}\n}]",
+            "mcp.x-k8s.io/config-hash": "1d46a5f0b6f559027f313f755ccfb666161085b72ec57a92c189369384ab218f",
+            "openshift.io/scc": "restricted-v2",
+            "seccomp.security.alpha.kubernetes.io/pod": "runtime/default",
+            "security.openshift.io/validated-scc-subject-type": "user"
+          },
+          "creationTimestamp": "2026-12-12T01:25:26Z",
+          "generateName": "openshift-mcp-server-5f6bbf9b85-",
+          "generation": 1,
+          "labels": {
+            "app": "mcp-server",
+            "mcp-server": "openshift-mcp-server",
+            "pod-template-hash": "5f6bbf9b85"
+          },
+          "name": "openshift-mcp-server-5f6bbf9b85-shfz4",
+          "namespace": "cwa-poc",
+          "ownerReferences": [
+            {
+              "apiVersion": "apps/v1",
+              "blockOwnerDeletion": true,
+              "controller": true,
+              "kind": "ReplicaSet",
+              "name": "openshift-mcp-server-5f6bbf9b85",
+              "uid": "4bbffc47-8427-4889-85ec-4dad02a4ec40"
+            }
+          ],
+          "resourceVersion": "1297977075",
+          "uid": "b3ee1f96-2cb2-434e-b72f-c7f52279df74"
+        },
+        "spec": {
+          "containers": [
+            {
+              "args": [
+                "--config",
+                "/etc/kubernetes-mcp-server/config.toml"
+              ],
+              "env": [
+                {
+                  "name": "TLS_MIN_VERSION",
+                  "value": "VersionTLS12"
+                },
+                {
+                  "name": "TLS_CIPHER_SUITES",
+                  "value": "TLS_AES_128_GCM_SHA256,TLS_AES_256_GCM_SHA384,TLS_CHACHA20_POLY1305_SHA256,TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256,TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256"
+                }
+              ],
+              "image": "quay.io/containers/kubernetes_mcp_server@sha256:2435ffc744a763df4df29369b222ff4dac98a23ac10493ecf464b7ececd483e0",
+              "imagePullPolicy": "IfNotPresent",
+              "name": "mcp-server",
+              "ports": [
+                {
+                  "containerPort": 8080,
+                  "name": "mcp",
+                  "protocol": "TCP"
+                }
+              ],
+              "readinessProbe": {
+                "failureThreshold": 3,
+                "periodSeconds": 10,
+                "successThreshold": 1,
+                "tcpSocket": {
+                  "port": 8080
+                },
+                "timeoutSeconds": 1
+              },
+              "resources": {},
+              "securityContext": {
+                "allowPrivilegeEscalation": false,
+                "capabilities": {
+                  "drop": [
+                    "ALL"
+                  ]
+                },
+                "readOnlyRootFilesystem": true,
+                "runAsNonRoot": true,
+                "runAsUser": 1001130000,
+                "seccompProfile": {
+                  "type": "RuntimeDefault"
+                }
+              },
+              "terminationMessagePath": "/dev/termination-log",
+              "terminationMessagePolicy": "File",
+              "volumeMounts": [
+                {
+                  "mountPath": "/etc/kubernetes-mcp-server",
+                  "name": "vol-0",
+                  "readOnly": true
+                },
+                {
+                  "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                  "name": "kube-api-access-jqh8s",
+                  "readOnly": true
+                }
+              ]
+            }
+          ],
+          "dnsPolicy": "ClusterFirst",
+          "enableServiceLinks": true,
+          "imagePullSecrets": [
+            {
+              "name": "openshift-mcp-server-dockercfg-pg5nd"
+            }
+          ],
+          "nodeName": "worker02",
+          "preemptionPolicy": "PreemptLowerPriority",
+          "priority": 0,
+          "restartPolicy": "Always",
+          "schedulerName": "default-scheduler",
+          "securityContext": {
+            "fsGroup": 1001130000,
+            "seLinuxOptions": {
+              "level": "s0:c34,c4"
+            },
+            "seccompProfile": {
+              "type": "RuntimeDefault"
+            }
+          },
+          "serviceAccount": "openshift-mcp-server",
+          "serviceAccountName": "openshift-mcp-server",
+          "terminationGracePeriodSeconds": 30,
+          "tolerations": [
+            {
+              "effect": "NoExecute",
+              "key": "node.kubernetes.io/not-ready",
+              "operator": "Exists",
+              "tolerationSeconds": 300
+            },
+            {
+              "effect": "NoExecute",
+              "key": "node.kubernetes.io/unreachable",
+              "operator": "Exists",
+              "tolerationSeconds": 300
+            }
+          ],
+          "volumes": [
+            {
+              "configMap": {
+                "defaultMode": 420,
+                "name": "openshift-mcp-server-config"
+              },
+              "name": "vol-0"
+            },
+            {
+              "name": "kube-api-access-jqh8s",
+              "projected": {
+                "defaultMode": 420,
+                "sources": [
+                  {
+                    "serviceAccountToken": {
+                      "expirationSeconds": 3607,
+                      "path": "token"
+                    }
+                  },
+                  {
+                    "configMap": {
+                      "items": [
+                        {
+                          "key": "ca.crt",
+                          "path": "ca.crt"
+                        }
+                      ],
+                      "name": "kube-root-ca.crt"
+                    }
+                  },
+                  {
+                    "downwardAPI": {
+                      "items": [
+                        {
+                          "fieldRef": {
+                            "apiVersion": "v1",
+                            "fieldPath": "metadata.namespace"
+                          },
+                          "path": "namespace"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "configMap": {
+                      "items": [
+                        {
+                          "key": "service-ca.crt",
+                          "path": "service-ca.crt"
+                        }
+                      ],
+                      "name": "openshift-service-ca.crt"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "status": {
+          "conditions": [
+            {
+              "lastProbeTime": null,
+              "lastTransitionTime": "2026-12-12T01:25:29Z",
+              "observedGeneration": 1,
+              "status": "True",
+              "type": "PodReadyToStartContainers"
+            },
+            {
+              "lastProbeTime": null,
+              "lastTransitionTime": "2026-12-12T01:25:26Z",
+              "observedGeneration": 1,
+              "status": "True",
+              "type": "Initialized"
+            },
+            {
+              "lastProbeTime": null,
+              "lastTransitionTime": "2026-12-12T01:25:29Z",
+              "observedGeneration": 1,
+              "status": "True",
+              "type": "Ready"
+            },
+            {
+              "lastProbeTime": null,
+              "lastTransitionTime": "2026-12-12T01:25:29Z",
+              "observedGeneration": 1,
+              "status": "True",
+              "type": "ContainersReady"
+            },
+            {
+              "lastProbeTime": null,
+              "lastTransitionTime": "2026-12-12T01:25:26Z",
+              "observedGeneration": 1,
+              "status": "True",
+              "type": "PodScheduled"
+            }
+          ],
+          "containerStatuses": [
+            {
+              "containerID": "cri-o://b93768285362eff14e65a43890d748ce36063f47ffad4e8cf89cc4cde03fac54",
+              "image": "quay.io/containers/kubernetes_mcp_server@sha256:2435ffc744a763df4df29369b222ff4dac98a23ac10493ecf464b7ececd483e0",
+              "imageID": "quay.io/containers/kubernetes_mcp_server@sha256:2435ffc744a763df4df29369b222ff4dac98a23ac10493ecf464b7ececd483e0",
+              "lastState": {},
+              "name": "mcp-server",
+              "ready": true,
+              "resources": {},
+              "restartCount": 0,
+              "started": true,
+              "state": {
+                "running": {
+                  "startedAt": "2026-12-12T01:25:29Z"
+                }
+              },
+              "user": {
+                "linux": {
+                  "gid": 0,
+                  "supplementalGroups": [
+                    0,
+                    1001130000
+                  ],
+                  "uid": 1001130000
+                }
+              },
+              "volumeMounts": [
+                {
+                  "mountPath": "/etc/kubernetes-mcp-server",
+                  "name": "vol-0",
+                  "readOnly": true,
+                  "recursiveReadOnly": "Disabled"
+                },
+                {
+                  "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                  "name": "kube-api-access-jqh8s",
+                  "readOnly": true,
+                  "recursiveReadOnly": "Disabled"
+                }
+              ]
+            }
+          ],
+          "hostIP": "10.0.10.61",
+          "hostIPs": [
+            {
+              "ip": "10.0.10.61"
+            }
+          ],
+          "observedGeneration": 1,
+          "phase": "Running",
+          "podIP": "10.131.2.93",
+          "podIPs": [
+            {
+              "ip": "10.131.2.93"
+            }
+          ],
+          "qosClass": "BestEffort",
+          "startTime": "2026-12-12T01:25:26Z"
+        }
+      },
+      "resultType": "complete"
+    }
+  },
+  {
+    "name": "resources_list",
+    "arguments": {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "namespace": "cwa-poc"
+    },
+    "result": {
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "kubernetes-mcp-server",
+          "title": "kubernetes-mcp-server",
+          "version": "",
+          "websiteUrl": "https://github.com/containers/kubernetes-mcp-server"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "NAMESPACE   APIVERSION   KIND      NAME                   TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE   SELECTOR                          LABELS\ncwa-poc     v1           Service   openshift-mcp-server   ClusterIP   172.30.165.97   \u003cnone\u003e        8080/TCP   13m   mcp-server=openshift-mcp-server   app=mcp-server,mcp-server=openshift-mcp-server\n"
+        }
+      ],
+      "structuredContent": {
+        "items": [
+          {
+            "Age": "13m",
+            "Cluster-IP": "172.30.165.97",
+            "External-IP": "\u003cnone\u003e",
+            "Labels": "app=mcp-server,mcp-server=openshift-mcp-server",
+            "Name": "openshift-mcp-server",
+            "Namespace": "cwa-poc",
+            "Port(s)": "8080/TCP",
+            "Selector": "mcp-server=openshift-mcp-server",
+            "Type": "ClusterIP",
+            "apiVersion": "v1",
+            "kind": "Service"
+          }
+        ]
+      },
+      "resultType": "complete"
+    }
+  }
+]

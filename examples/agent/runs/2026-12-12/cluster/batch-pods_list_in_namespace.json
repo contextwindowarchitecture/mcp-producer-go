@@ -1,0 +1,70 @@
+{
+  "result": {
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "kubernetes-mcp-server",
+        "title": "kubernetes-mcp-server",
+        "version": "",
+        "websiteUrl": "https://github.com/containers/kubernetes-mcp-server"
+      }
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "NAMESPACE   APIVERSION   KIND   NAME                                    READY   STATUS    RESTARTS   AGE     IP            NODE       NOMINATED NODE   READINESS GATES   LABELS\ncwa-poc     v1           Pod    openshift-mcp-server-5f6bbf9b85-shfz4   1/1     Running   0          8m10s   10.131.2.93   worker02   \u003cnone\u003e           \u003cnone\u003e            app=mcp-server,mcp-server=openshift-mcp-server,pod-template-hash=5f6bbf9b85\n"
+      }
+    ],
+    "structuredContent": {
+      "columns": [
+        "Name",
+        "Namespace",
+        "Status",
+        "Age",
+        "Labels",
+        "apiVersion",
+        "kind"
+      ],
+      "items": [
+        {
+          "Age": "8m10s",
+          "IP": "10.131.2.93",
+          "Labels": "app=mcp-server,mcp-server=openshift-mcp-server,pod-template-hash=5f6bbf9b85",
+          "Name": "openshift-mcp-server-5f6bbf9b85-shfz4",
+          "Namespace": "cwa-poc",
+          "Node": "worker02",
+          "Nominated Node": "\u003cnone\u003e",
+          "Readiness Gates": "\u003cnone\u003e",
+          "Ready": "1/1",
+          "Restarts": "0",
+          "Status": "Running",
+          "apiVersion": "v1",
+          "kind": "Pod"
+        }
+      ]
+    },
+    "resultType": "complete"
+  }
+}
+{
+  "batch": {
+    "items": [
+      {
+        "id": "call_1",
+        "slot": "evidence.tool_results",
+        "source": "mcp:pods_list_in_namespace?80c8dc490fc147a52fdf126393e65466117c231bb4ea7d856c9a7daeec22b0f6",
+        "source_version": "sha256:d38a8ba3fe43c3ef504f2e9704ca6484dda0dd46492b2bf0e9db71a0548957d0",
+        "authority": "observation",
+        "trust": "unverified",
+        "freshness": "2026-12-12T01:33:36.056216Z",
+        "lineage": "verbatim",
+        "injection_risk": "untrusted_content",
+        "eligibility": "cwa-poc/openshift-mcp-server pods_list_in_namespace result",
+        "body": "{\"columns\":[\"Name\",\"Namespace\",\"Status\",\"Age\",\"Labels\",\"apiVersion\",\"kind\"],\"items\":[{\"Age\":\"8m10s\",\"IP\":\"10.131.2.93\",\"Labels\":\"app=mcp-server,mcp-server=openshift-mcp-server,pod-template-hash=5f6bbf9b85\",\"Name\":\"openshift-mcp-server-5f6bbf9b85-shfz4\",\"Namespace\":\"cwa-poc\",\"Node\":\"worker02\",\"Nominated Node\":\"\u003cnone\u003e\",\"Readiness Gates\":\"\u003cnone\u003e\",\"Ready\":\"1/1\",\"Restarts\":\"0\",\"Status\":\"Running\",\"apiVersion\":\"v1\",\"kind\":\"Pod\"}]}"
+      }
+    ],
+    "excluded": []
+  },
+  "report": {
+    "suppressed": []
+  }
+}
