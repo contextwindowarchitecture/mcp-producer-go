@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A visitor's guide to mcp-producer-go</title>
+<meta name="description" content="Context Window Architecture in one page: what a producer is, how mcp-producer-go turns MCP results into CWA items, and how it runs beside openshift-mcp-server on OpenShift AI.">
+<style>
+/* Tokens follow docs/SVG-STYLE.md so the page and the slides read as one set.
+   Layout: a sticky part bar, one 1100 px column, each part a numbered run of sections. */
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --frame: #f6f8fa; --line: #d0d7de; --t: #1f2328; --m: #59636e; --flow: #57606a;
+  --user: #f6f8fa; --user-s: #6e7781;
+  --gate: #fff4e0; --gate-s: #c27c0e; --gate-b: #a3680c;
+  --core: #ecf2ff; --core-s: #3b6fd8; --core-b: #3b6fd8;
+  --src:  #e6f6f4; --src-s:  #1f8f84; --src-b:  #1c8278;
+  --out:  #f3ecff; --out-s:  #7a4fd6; --out-b:  #7a4fd6;
+  --store:#eaf7ec; --store-s:#2e8b46; --store-b:#2c8543;
+  --deny: #fdecec; --deny-s: #d1242f;
+  --badge-t: #ffffff;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --focus: #3b6fd8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0d1117; --frame: #151b23; --line: #30363d; --t: #e6edf3; --m: #9198a1; --flow: #8b949e;
+    --user: #161b22; --user-s: #6e7681;
+    --gate: #2e2310; --gate-s: #e3a33b; --gate-b: #e3a33b;
+    --core: #14213d; --core-s: #6d9bff; --core-b: #6d9bff;
+    --src:  #0f2a28; --src-s:  #3fb8a9; --src-b:  #3fb8a9;
+    --out:  #251a40; --out-s:  #a888ff; --out-b:  #a888ff;
+    --store:#112a19; --store-s:#4cc06a; --store-b:#4cc06a;
+    --deny: #3a1417; --deny-s: #ff6b6b;
+    --badge-t: #0d1117; --focus: #6d9bff;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d1117; --frame: #151b23; --line: #30363d; --t: #e6edf3; --m: #9198a1; --flow: #8b949e;
+  --user: #161b22; --user-s: #6e7681;
+  --gate: #2e2310; --gate-s: #e3a33b; --gate-b: #e3a33b;
+  --core: #14213d; --core-s: #6d9bff; --core-b: #6d9bff;
+  --src:  #0f2a28; --src-s:  #3fb8a9; --src-b:  #3fb8a9;
+  --out:  #251a40; --out-s:  #a888ff; --out-b:  #a888ff;
+  --store:#112a19; --store-s:#4cc06a; --store-b:#4cc06a;
+  --deny: #3a1417; --deny-s: #ff6b6b;
+  --badge-t: #0d1117; --focus: #6d9bff;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--t); font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--core-s); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, pre, .mono { font-family: var(--mono); }
+code { font-size: 0.92em; background: var(--frame); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+pre { margin: 0; font-size: 12px; line-height: 1.5; overflow-x: auto; background: var(--frame); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+h1, h2, h3, h4 { text-wrap: balance; margin: 0; line-height: 1.25; }
+h1 { font-size: 30px; font-weight: 700; }
+h2 { font-size: 22px; font-weight: 700; }
+h3 { font-size: 16px; font-weight: 650; }
+h4 { font-size: 14px; font-weight: 650; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 20px; }
+li { margin: 4px 0; max-width: 72ch; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+th { color: var(--m); font-weight: 650; font-size: 12px; letter-spacing: 0.3px; text-transform: uppercase; }
+td.num, th.num { text-align: right; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.m { color: var(--m); }
+.s { font-size: 13px; }
+.lbl { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--m); }
+.wrap { width: min(1100px, 100% - 32px); margin: 0 auto; }
+.tbl { overflow-x: auto; }
+
+/* Top bar */
+.top { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 18px; min-height: 52px; flex-wrap: wrap; padding: 6px 0; }
+.brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 10px; }
+.brand .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--core-s); display: inline-block; }
+.parts { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
+.parts a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; color: var(--m); font-weight: 600; font-size: 13.5px; }
+.parts a .n { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line); display: inline-grid; place-items: center; font-size: 11px; font-weight: 700; }
+.parts a[aria-current="true"] { color: var(--t); background: var(--frame); }
+.parts a[aria-current="true"] .n { background: var(--core-s); color: var(--badge-t); border-color: var(--core-s); }
+.parts a:hover { text-decoration: none; color: var(--t); }
+.theme { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.theme button { background: var(--bg); border: 0; padding: 5px 10px; font-size: 12.5px; cursor: pointer; color: var(--m); }
+.theme button[aria-pressed="true"] { background: var(--frame); color: var(--t); font-weight: 650; }
+.theme button + button { border-left: 1px solid var(--line); }
+
+/* Hero */
+.hero { padding: 44px 0 28px; display: grid; gap: 18px; }
+.hero p { font-size: 17px; max-width: 70ch; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 6px; }
+.tile { display: grid; gap: 6px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--frame); color: var(--t); }
+.tile:hover { text-decoration: none; border-color: var(--core-s); }
+.tile .n { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: var(--m); }
+.tile strong { font-size: 16px; }
+.tile span { color: var(--m); font-size: 13.5px; }
+.needs { display: flex; gap: 8px 18px; flex-wrap: wrap; font-size: 13px; color: var(--m); }
+.needs b { color: var(--t); font-weight: 650; }
+
+/* Parts and sections */
+.part { padding: 28px 0 40px; border-top: 1px solid var(--line); }
+.part-head { display: grid; gap: 8px; margin-bottom: 24px; }
+.part-head .lbl { color: var(--core-s); }
+.part-head p { color: var(--m); }
+section { display: grid; gap: 14px; padding: 22px 0; border-top: 1px dashed var(--line); }
+section > h3 { font-size: 19px; display: flex; gap: 12px; align-items: baseline; }
+section > h3 .no { color: var(--m); font-weight: 600; font-size: 13px; font-family: var(--mono); }
+.lead { max-width: 76ch; }
+.src-note { font-size: 12.5px; color: var(--m); }
+.src-note code { font-size: 11.5px; }
+
+/* Role cards and chips */
+.card { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); padding: 14px 16px; display: grid; gap: 8px; }
+.card h4 { display: flex; align-items: center; gap: 10px; }
+.badge { width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--badge-t); flex: none; }
+.r-gate .badge { background: var(--gate-b); } .r-core .badge { background: var(--core-b); } .r-src .badge { background: var(--src-b); } .r-out .badge { background: var(--out-b); } .r-store .badge { background: var(--store-b); } .r-user .badge { background: var(--user-s); color: #fff; }
+.r-gate { background: var(--gate); border-color: var(--gate-s); } .r-core { background: var(--core); border-color: var(--core-s); } .r-src { background: var(--src); border-color: var(--src-s); } .r-out { background: var(--out); border-color: var(--out-s); } .r-store { background: var(--store); border-color: var(--store-s); } .r-user { background: var(--user); border-color: var(--user-s); } .r-deny { background: var(--deny); border-color: var(--deny-s); }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); font-size: 12px; font-family: var(--mono); background: var(--frame); white-space: nowrap; }
+.chip.r-gate, .chip.r-core, .chip.r-src, .chip.r-out, .chip.r-store, .chip.r-user { font-family: var(--mono); }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+/* Grid children default to min-width auto; wide JSON and code must scroll inside their box, never widen the page. */
+section > *, .frame > *, .card > *, .io > *, .two > *, .gate > *, .run > *, .does > * { min-width: 0; }
+.frame { background: var(--frame); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.two { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.stack { display: grid; gap: 14px; }
+.panel.static { position: static; grid-template-columns: max-content 1fr; align-items: baseline; }
+.panel.static .lbl { grid-column: 1; } .panel.static h4 { grid-column: 2; }
+.panel.static dl, .panel.static .hint { grid-column: 1 / -1; }
+.panel { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; background: var(--bg); position: sticky; top: 64px; }
+.panel h4 { font-family: var(--mono); font-weight: 650; font-size: 13.5px; word-break: break-all; }
+.panel dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; font-size: 13px; }
+.panel dt { color: var(--m); } .panel dd { margin: 0; }
+.panel .hint { color: var(--m); font-size: 12.5px; }
+
+/* Buttons */
+.btn { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 13.5px; font-weight: 600; }
+.btn:hover { background: var(--frame); }
+.btn[disabled] { opacity: 0.45; cursor: default; }
+.btn.primary { background: var(--core-s); border-color: var(--core-s); color: var(--badge-t); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.seg button { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 4px 12px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--m); }
+.seg button[aria-pressed="true"] { background: var(--t); color: var(--bg); border-color: var(--t); }
+.seg.mono button { font-family: var(--mono); font-weight: 600; font-size: 12.5px; }
+
+/* Payload anatomy */
+.payload { display: grid; gap: 10px; }
+.blk { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; cursor: pointer; text-align: left; background: var(--bg); width: 100%; }
+.blk:hover { border-color: var(--t); }
+.blk[aria-pressed="true"] { outline: 2px solid var(--focus); outline-offset: 0; }
+.blk .tag { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--m); }
+.blk .tag b { font-family: var(--mono); color: var(--t); font-weight: 600; }
+.blk pre { background: none; border: 0; padding: 0; white-space: pre-wrap; word-break: break-word; }
+.blk.r-gate pre, .blk.r-core pre, .blk.r-src pre, .blk.r-out pre { background: none; }
+.stripe { border-left: 4px solid var(--line); }
+.stripe.r-gate { border-left-color: var(--gate-s); background: var(--bg); } .stripe.r-core { border-left-color: var(--core-s); background: var(--bg); } .stripe.r-src { border-left-color: var(--src-s); background: var(--bg); } .stripe.r-out { border-left-color: var(--out-s); background: var(--bg); }
+.msg { border: 1px dashed var(--line); border-radius: 12px; padding: 10px; display: grid; gap: 8px; }
+.msg > .lbl { padding-left: 4px; }
+
+/* SVG diagrams */
+.diagram { width: 100%; height: auto; display: block; }
+.diagram text { font-family: var(--sans); fill: var(--t); }
+.diagram .m { fill: var(--m); }
+.diagram .mono { font-family: var(--mono); }
+.diagram .h2 { font-size: 14px; font-weight: 650; } .diagram .b { font-size: 12px; } .diagram .s { font-size: 11px; }
+.diagram .node rect, .diagram .node path.shape { stroke-width: 1.4; }
+.diagram .n-user rect { fill: var(--user); stroke: var(--user-s); } .diagram .n-gate rect { fill: var(--gate); stroke: var(--gate-s); } .diagram .n-core rect { fill: var(--core); stroke: var(--core-s); } .diagram .n-src rect { fill: var(--src); stroke: var(--src-s); } .diagram .n-out rect { fill: var(--out); stroke: var(--out-s); } .diagram .n-store rect { fill: var(--store); stroke: var(--store-s); }
+.diagram .n-store .cap { fill: none; stroke: var(--store-s); stroke-width: 1.4; }
+.diagram .flow { stroke: var(--flow); stroke-width: 1.8; fill: none; }
+.diagram .ah { fill: var(--flow); }
+.diagram .edge-lbl { font-size: 11px; fill: var(--m); }
+.diagram.stepped .node, .diagram.stepped .edge, .diagram.stepped .edge-lbl { transition: opacity 0.2s; }
+.diagram.stepped .node:not(.on), .diagram.stepped .edge:not(.on), .diagram.stepped .edge-lbl:not(.on) { opacity: 0.38; }
+.diagram.stepped .node.on rect { stroke-width: 2.4; }
+.diagram .node.pick { cursor: pointer; }
+.diagram .node.pick:hover rect { stroke-width: 2.4; }
+.diagram .node.sel rect { stroke-width: 2.6; }
+.diagram.picking .node:not(.sel):not(.keep) { opacity: 0.4; }
+@media (prefers-reduced-motion: reduce) { .diagram.stepped .node, .diagram.stepped .edge, .diagram.stepped .edge-lbl { transition: none; } }
+.stepper { display: grid; gap: 12px; }
+.stepper .ctl { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.stepper .ctl .where { color: var(--m); font-size: 13px; font-variant-numeric: tabular-nums; }
+.stepper .text { border-left: 3px solid var(--core-s); padding: 2px 0 2px 14px; display: grid; gap: 4px; }
+.stepper .text b { font-size: 15px; }
+.steps-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.steps-list button { border: 1px solid var(--line); background: var(--bg); border-radius: 6px; width: 30px; height: 30px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--m); }
+.steps-list button[aria-current="step"] { background: var(--core-s); color: var(--badge-t); border-color: var(--core-s); }
+
+/* JSON viewer */
+.json { font-family: var(--mono); font-size: 12px; line-height: 1.5; white-space: pre; overflow: auto; max-height: 540px; background: var(--frame); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.json .k { color: var(--t); font-weight: 600; } .json .v { color: var(--m); } .json .str { color: var(--t); }
+.json .hl { background: var(--core); outline: 1px solid var(--core-s); border-radius: 3px; }
+.json .el { color: var(--m); font-style: italic; }
+.notes { display: grid; gap: 6px; }
+.note { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; cursor: default; display: grid; gap: 2px; background: var(--bg); }
+.note:hover, .note.on { border-color: var(--core-s); background: var(--core); }
+.note b { font-family: var(--mono); font-weight: 600; font-size: 12.5px; }
+.io { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.io .lbl { margin-bottom: 6px; display: block; }
+
+/* Fields */
+.fields { display: grid; gap: 4px; }
+.field { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: baseline; padding: 6px 10px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; text-align: left; background: none; width: 100%; font-family: var(--mono); font-size: 12.5px; }
+.field:hover { background: var(--frame); border-color: var(--line); }
+.field[aria-pressed="true"] { background: var(--core); border-color: var(--core-s); }
+.field .fk { font-weight: 650; } .field .fv { color: var(--m); word-break: break-all; }
+
+/* Chart */
+.chart { display: grid; gap: 6px; font-variant-numeric: tabular-nums; }
+.chart .row { display: grid; grid-template-columns: 220px 1fr 64px; gap: 10px; align-items: center; font-size: 12.5px; }
+.chart .row .id { font-family: var(--mono); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chart .row .val { text-align: right; color: var(--m); }
+.bar { position: relative; height: 14px; background: var(--frame); border-radius: 3px; overflow: hidden; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--core-s); border-radius: 0 3px 3px 0; min-width: 2px; }
+.bar i.cached { background: var(--core); border: 1px solid var(--core-s); border-left: 0; }
+.chart .grp { margin-top: 8px; display: flex; gap: 8px; align-items: center; }
+.axis { display: grid; grid-template-columns: 220px 1fr 64px; gap: 10px; font-size: 11px; color: var(--m); }
+.axis .ticks { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 2px; }
+.legend { display: flex; gap: 16px; font-size: 12px; color: var(--m); flex-wrap: wrap; }
+.legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; background: var(--core-s); }
+.legend i.cached { background: var(--core); border: 1px solid var(--core-s); }
+.runs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.run { display: grid; gap: 10px; }
+.run .chart .row { grid-template-columns: 54px 1fr 58px; }
+.run .axis { grid-template-columns: 54px 1fr 58px; }
+.outcome { font-size: 13px; display: grid; gap: 4px; }
+.pass, .fail { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; font-size: 12.5px; }
+.pass::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--store-s); }
+.fail::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--deny-s); }
+.tip { position: fixed; pointer-events: none; background: var(--t); color: var(--bg); font-size: 12px; padding: 4px 8px; border-radius: 6px; z-index: 20; display: none; max-width: 320px; }
+
+/* Lists in frames */
+.does { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.does ul { padding-left: 18px; }
+dl.terms { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: 14px; }
+dl.terms dt { font-weight: 650; } dl.terms dd { margin: 0; max-width: 80ch; }
+
+/* Gate simulator */
+.gate { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.ctrls { display: grid; gap: 10px; }
+.ctrls > * { min-width: 0; }
+.ctrl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.ctrl label { font-size: 13.5px; } .ctrl label code { font-size: 12px; }
+.ctrl select { font: inherit; font-size: 13px; color: var(--t); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; max-width: 100%; min-width: 0; }
+.switch { position: relative; width: 44px; height: 24px; border-radius: 12px; background: var(--line); border: 0; cursor: pointer; flex: none; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); transition: left 0.15s; }
+.switch[aria-checked="true"] { background: var(--core-s); } .switch[aria-checked="true"]::after { left: 23px; }
+@media (prefers-reduced-motion: reduce) { .switch::after { transition: none; } }
+.verdict { border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; border: 1px solid var(--line); }
+.verdict.ok { background: var(--store); border-color: var(--store-s); } .verdict.no { background: var(--deny); border-color: var(--deny-s); }
+.verdict .lbl { color: inherit; }
+.gates { display: grid; gap: 4px; font-size: 13px; }
+.gates div { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: baseline; }
+.gates .ok::before { content: "✓"; color: var(--store-s); font-weight: 700; }
+.gates .no::before { content: "✕"; color: var(--deny-s); font-weight: 700; }
+.gates .skip::before { content: "·"; color: var(--m); }
+.gates .skip { color: var(--m); }
+.gates code { font-size: 11.5px; }
+
+/* Annotated config */
+.cfg { display: grid; gap: 2px; }
+.cfg > * { min-width: 0; }
+.cfg button { text-align: left; font-family: var(--mono); font-size: 12.5px; padding: 4px 10px; border: 1px solid transparent; border-radius: 6px; background: none; cursor: pointer; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cfg button:hover { background: var(--frame); border-color: var(--line); }
+.cfg button[aria-pressed="true"] { background: var(--core); border-color: var(--core-s); }
+.cfg .c { color: var(--m); }
+
+/* Flow of HTML cards with arrows */
+.flowrow { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; align-items: stretch; }
+.flowrow .card { position: relative; }
+.flowrow .card:not(:last-child)::after { content: ""; position: absolute; right: -8px; top: 50%; width: 8px; border-top: 2px solid var(--flow); }
+.flowrow .card h4 { font-size: 13.5px; }
+.flowrow .card p, .flowrow .card li { font-size: 12.5px; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; font-size: 13px; }
+.kv dt { color: var(--m); } .kv dd { margin: 0; font-family: var(--mono); font-size: 12.5px; word-break: break-all; }
+
+/* Footer */
+footer { border-top: 1px solid var(--line); padding: 30px 0 48px; display: grid; gap: 18px; }
+footer ol li { margin: 6px 0; }
+
+@media (max-width: 900px) {
+  .tiles, .grid3, .grid4, .runs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .two, .gate, .io, .does, .grid2 { grid-template-columns: 1fr; }
+  .panel { position: static; }
+  .flowrow { grid-auto-flow: row; grid-auto-columns: auto; }
+  .flowrow .card:not(:last-child)::after { right: auto; left: 50%; top: auto; bottom: -8px; width: 0; height: 8px; border-top: 0; border-left: 2px solid var(--flow); }
+}
+@media (max-width: 560px) {
+  .tiles, .grid3, .grid4, .runs { grid-template-columns: 1fr; }
+  h1 { font-size: 24px; }
+  .chart .row, .axis { grid-template-columns: 110px 1fr 54px; }
+  .field { grid-template-columns: 1fr; }
+  dl.terms, .panel dl { grid-template-columns: 1fr; }
+  .ctrl { grid-template-columns: minmax(0, 1fr); }
+  .ctrl select { width: 100%; }
+  .ctrl .switch { justify-self: start; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" style="color:inherit"><span class="dot" aria-hidden="true"></span>mcp-producer-go</a>
+    <nav class="parts" aria-label="Parts">
+      <a href="#part-1" data-part="part-1"><span class="n">1</span>CWA</a>
+      <a href="#part-2" data-part="part-2"><span class="n">2</span>The producer in MCP</a>
+      <a href="#part-3" data-part="part-3"><span class="n">3</span>On OpenShift AI</a>
+    </nav>
+    <div class="theme" role="group" aria-label="Theme">
+      <button type="button" data-theme-set="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <span class="lbl">A visitor's guide</span>
+    <h1>mcp-producer-go turns the results an MCP client receives into Context Window Architecture producer batches.</h1>
+    <p>This page is for someone meeting Context Window Architecture (CWA), this producer, or OpenShift AI's MCP operator for the first time. Every figure, file and JSON object on it is copied from the repository: the conformance fixtures, one recorded run with a model in the loop, the manifests, and the runs against an OpenShift AI 3.5.6 cluster.</p>
+    <div class="tiles">
+      <a class="tile" href="#part-1"><span class="n">PART 1</span><strong>What CWA is</strong><span>Items, slots, producers, the snapshot, the assembler, and the request that comes out.</span></a>
+      <a class="tile" href="#part-2"><span class="n">PART 2</span><strong>How the producer fits within MCP</strong><span>One tool result's path from JSON-RPC to the model request, with the fixtures that define it.</span></a>
+      <a class="tile" href="#part-3"><span class="n">PART 3</span><strong>Running it on OpenShift AI</strong><span>The MCPServer object, the operator, discovery, the caller's token, the agent as a pod, and three recorded cluster runs.</span></a>
+    </div>
+    <div class="needs"><b>To read:</b> nothing. <b>To run the tests:</b> Go 1.26 or newer. <b>For the cluster path:</b> an OpenShift AI or Open Data Hub cluster with the MCP lifecycle operator. <a href="https://github.com/contextwindowarchitecture/mcp-producer-go">Repository</a> · <a href="https://github.com/contextwindowarchitecture/mcp-producer-go/blob/main/docs/start-here.md">start-here.md</a></div>
+  </div>
+
+  <!-- ============================ PART 1 ============================ -->
+  <article class="part" id="part-1">
+    <div class="wrap">
+      <div class="part-head">
+        <span class="lbl">Part 1</span>
+        <h2>Context Window Architecture</h2>
+        <p>CWA is a specification for what goes into a model request. Each piece of text the model will see is an item with fields that say where it came from, how far to trust it and where it goes. Components called producers emit items; the application freezes one snapshot per model call; an assembler turns the snapshot into the request body and a trace.</p>
+      </div>
+
+      <section id="s1-1">
+        <h3><span class="no">1.1</span>A model request, taken apart</h3>
+        <p class="lead">This is the request body the assembler rendered for the second model call of a recorded run, with the <code>cwa-messages/v1</code> renderer. Select any block to see the item behind it: its slot, the producer that emitted it and the tokens the assembler counted. One block came from this library.</p>
+        <div class="two">
+          <div class="payload" id="payload"></div>
+          <aside class="panel" id="payload-panel" aria-live="polite">
+            <span class="lbl">Selected block</span>
+            <h4>Select a block</h4>
+            <p class="hint">Each block of the request is one item of the snapshot. The colour is the item's slot family: governance, evidence, state or interaction.</p>
+          </aside>
+        </div>
+        <p class="src-note">Source: <code>examples/agent/runs/2026-12-11/anthropic-2/calls/02/payload.json</code> and <code>trace.json</code>. The assembler counted 2,028 input tokens for the twelve items with the <code>estimate-utf8/v1</code> tokenizer; the provider counted 3,231 (376 uncached and 2,855 read from its cache).</p>
+      </section>
+
+      <section id="s1-2">
+        <h3><span class="no">1.2</span>Where a producer sits</h3>
+        <p class="lead">Five producers fed that snapshot. Select one to see the slots it writes and what it put into the second call. This library is the producer of kind <code>mcp</code>, one per MCP server, and it writes two slots.</p>
+        <div class="stack">
+          <div class="frame">
+            <svg class="diagram" id="where" viewBox="0 0 1100 420" role="img" aria-labelledby="where-t where-d">
+              <title id="where-t">Where a producer sits</title>
+              <desc id="where-d">Five producers, instructions, capability policy, mcp-producer-go, state and interaction, hand batches to the application, which freezes a snapshot with the route policy, profile, budget and grant. The assembler validates, admits, resolves, fits, renders and traces, producing the payload sent to the model and the trace.</desc>
+              <defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+              <text class="s m" x="20" y="22" style="font-weight:700;letter-spacing:1.2px">PRODUCERS</text>
+              <g class="node n-gate pick" data-prod="policy-registry"><rect x="20" y="34" width="250" height="56" rx="10"/><text class="h2" x="34" y="57">instructions</text><text class="s mono" x="34" y="77">governance.instructions</text></g>
+              <g class="node n-gate pick" data-prod="capability-policy"><rect x="20" y="104" width="250" height="56" rx="10"/><text class="h2" x="34" y="127">capability policy</text><text class="s mono" x="34" y="147">governance.capabilities</text></g>
+              <g class="node n-core pick" data-prod="fs"><rect x="20" y="174" width="250" height="72" rx="10"/><text class="h2" x="34" y="197">mcp-producer-go, kind mcp</text><text class="s mono" x="34" y="217">evidence.tool_results</text><text class="s mono" x="34" y="233">evidence.knowledge</text></g>
+              <g class="node n-src pick" data-prod="state-svc"><rect x="20" y="260" width="250" height="56" rx="10"/><text class="h2" x="34" y="283">state</text><text class="s mono" x="34" y="303">state.task</text></g>
+              <g class="node n-out pick" data-prod="conversation"><rect x="20" y="330" width="250" height="72" rx="10"/><text class="h2" x="34" y="353">interaction</text><text class="s mono" x="34" y="373">interaction.history</text><text class="s mono" x="34" y="389">interaction.query</text></g>
+              <g class="node n-user keep"><rect x="380" y="170" width="220" height="100" rx="10"/><text class="h2" x="394" y="195">application</text><text class="b" x="394" y="216">batches, route policy, profile,</text><text class="b" x="394" y="234">budget, grant</text><text class="s m" x="394" y="256">freezes one snapshot per call</text></g>
+              <g class="node n-store keep"><rect x="690" y="170" width="200" height="100" rx="10"/><text class="h2" x="704" y="195">assembler</text><text class="b" x="704" y="216">validate, admit, resolve,</text><text class="b" x="704" y="234">fit, render, trace</text><text class="s m" x="704" y="256">assembler-go</text></g>
+              <g class="node n-user keep"><rect x="960" y="110" width="120" height="48" rx="10"/><text class="h2" x="974" y="139">payload</text></g>
+              <g class="node n-store keep"><rect x="960" y="282" width="120" height="48" rx="10"/><text class="h2" x="974" y="311">trace</text></g>
+              <g class="node n-user keep"><rect x="960" y="20" width="120" height="48" rx="24"/><text class="h2" x="992" y="49">model</text></g>
+              <path class="flow" d="M270 62 H330 V220 H378" marker-end="url(#ah1)"/>
+              <path class="flow" d="M270 132 H330" />
+              <path class="flow" d="M270 210 H330" />
+              <path class="flow" d="M270 288 H330" />
+              <path class="flow" d="M270 366 H330 V220" />
+              <path class="flow" d="M600 220 H688" marker-end="url(#ah1)"/><text class="edge-lbl" x="615" y="212">snapshot</text>
+              <path class="flow" d="M890 200 H925 V134 H958" marker-end="url(#ah1)"/>
+              <path class="flow" d="M890 240 H925 V306 H958" marker-end="url(#ah1)"/>
+              <path class="flow" d="M1020 110 V70" marker-end="url(#ah1)"/>
+            </svg>
+          </div>
+          <aside class="panel static" id="where-panel" aria-live="polite">
+            <span class="lbl">Selected producer</span>
+            <h4>Select a producer</h4>
+            <p class="hint">The library this repository holds is the third card. Everything else in the picture is the application's, or the assembler's.</p>
+          </aside>
+        </div>
+        <p class="src-note">Source: <code>svg/slides/02-where.svg</code>, drawn from <code>svg/slides/slides.mmd</code>; the counts from <code>calls/02/snapshot.json</code> of the same run.</p>
+      </section>
+
+      <section id="s1-3">
+        <h3><span class="no">1.3</span>The rules this page cites</h3>
+        <p class="lead">The specification numbers its requirements. Four of them explain most of what the producer does and refuses to do.</p>
+        <div class="grid4">
+          <div class="card r-gate"><h4><span class="badge">R</span>R-10</h4><p class="s">User and fetched content is marked and never elevated. Every item this library emits carries <code>trust: unverified</code> and <code>injection_risk: untrusted_content</code>, and no hook can change those fields.</p></div>
+          <div class="card r-gate"><h4><span class="badge">R</span>R-12</h4><p class="s">One frozen snapshot per model call, with a trace. Each model call of the example agent is a new single-turn request built from a new snapshot.</p></div>
+          <div class="card r-gate"><h4><span class="badge">R</span>R-15</h4><p class="s">MCP output is evidence. Which tools the model may call is decided outside the model: tool definitions never become items of this producer, and <code>producer.Validate</code> refuses a batch that carries a <code>governance.capabilities</code> item.</p></div>
+          <div class="card r-gate"><h4><span class="badge">R</span>R-7, R-13, R-16, R-18</h4><p class="s">History as text; reranking and variants; budgets. They shape the <code>Rerank</code> and <code>Variants</code> hooks and the per-tool <code>TokenBudgets</code> option.</p></div>
+        </div>
+      </section>
+
+      <section id="s1-4">
+        <h3><span class="no">1.4</span>The terms</h3>
+        <dl class="terms">
+          <dt>Item</dt><dd>One piece of text bound for the model, with the fields that say where it came from, how far to trust it and where it goes.</dd>
+          <dt>Slot</dt><dd>The place an item takes in the request. This library writes <code>evidence.tool_results</code> and <code>evidence.knowledge</code>.</dd>
+          <dt>Producer</dt><dd>A component that emits items. An MCP server, through this library, is one producer of kind <code>mcp</code>, identified by an id the application chooses.</dd>
+          <dt>Batch</dt><dd>What one producer hands over for one model call: <code>{ items, excluded }</code>.</dd>
+          <dt>Excluded</dt><dd>A candidate the producer dropped, with one of four codes: <code>expired</code>, <code>revoked</code>, <code>superseded</code>, <code>duplicate_content</code>.</dd>
+          <dt>Suppressed</dt><dd>Content the mapper never made a candidate: user-only blocks, images without a describer, errors. Reported beside the batch, not in it.</dd>
+          <dt>Proposal</dt><dd>A tool definition from <code>tools/list</code>, canonical and hashed, offered to the capability policy. Never an item of this producer.</dd>
+          <dt>Capability policy</dt><dd>The application's decision about which tools the model may call. The repository ships a stub that admits an allow-list and pins hashes.</dd>
+          <dt>Snapshot</dt><dd>Every producer's batch for one model call plus the route policy, budget, grant and renderer, frozen before assembly.</dd>
+          <dt>Assembler</dt><dd>What turns a snapshot into the request body and a trace. <code>assembler-go</code>, a separate repository.</dd>
+          <dt>Route policy</dt><dd>The application's rules for one kind of request: which producers may fill which slots, with what limits, and whether a producer's output is <code>verified</code>.</dd>
+          <dt>Trace</dt><dd>The assembler's record of what it included, excluded, compressed and refused, with the token counts and a hash of the result.</dd>
+        </dl>
+      </section>
+    </div>
+  </article>
+
+  <!-- ============================ PART 2 ============================ -->
+  <article class="part" id="part-2">
+    <div class="wrap">
+      <div class="part-head">
+        <span class="lbl">Part 2</span>
+        <h2>How the producer fits within MCP</h2>
+        <p>The library attaches to an MCP client as middleware and sees every exchange. It never calls a server itself. Each <code>tools/call</code> and <code>resources/read</code> result becomes one item; each tool definition from <code>tools/list</code> becomes a proposal for the capability policy. The items of one model call are returned as one batch.</p>
+      </div>
+
+      <section id="s2-1">
+        <h3><span class="no">2.1</span>What the wire carries, and what an item carries</h3>
+        <div class="grid2">
+          <div class="frame" style="display:grid;gap:12px">
+            <span class="lbl">The MCP wire</span>
+            <div class="card r-user"><h4>CallToolResult</h4><p class="s"><code>content</code> blocks (text, image, audio, resource, resource_link), <code>structuredContent</code>, <code>isError</code>, <code>_meta</code>.</p></div>
+            <div class="card r-user"><h4>tools/list</h4><p class="s">One definition per tool: <code>name</code>, <code>description</code>, <code>inputSchema</code>, and annotations such as <code>readOnlyHint</code>.</p></div>
+          </div>
+          <div class="frame" style="display:grid;gap:12px">
+            <span class="lbl">A CWA item</span>
+            <div class="card r-core"><h4><span class="badge">1</span>evidence.tool_results item</h4><p class="s">The result supplies the body. Every other field is supplied by the mapper from the host's context and the specification's rules: <code>id</code>, <code>source</code>, <code>source_version</code>, <code>freshness</code>, <code>scope</code>, <code>authority</code>, <code>trust</code>, <code>lineage</code>, <code>injection_risk</code>, <code>eligibility</code>.</p></div>
+            <div class="card r-user"><h4>suppressed</h4><p class="s">Blocks that yield no item, each with a <code>why</code>: <code>audience_user</code>, <code>non_text</code>, <code>rpc_error</code>, <code>incomplete</code>, <code>empty_result</code>.</p></div>
+            <div class="card r-gate"><h4><span class="badge">2</span>governance.capabilities item</h4><p class="s">Written by the capability policy from a proposal: the canonical definition as body, its hash pinned in <code>source_version</code>. The policy's identity, never this producer's.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="s2-2">
+        <h3><span class="no">2.2</span>One result's path, step by step</h3>
+        <p class="lead">The diagram is <code>how-it-works.mmd</code> at the repository root. Step through the nine stages of one tool call; the highlighted nodes are the ones at work in that step.</p>
+        <div class="stepper" id="path-stepper">
+          <div class="frame">
+            <svg class="diagram stepped" id="path" viewBox="0 0 1180 420" role="img" aria-labelledby="path-t path-d">
+              <title id="path-t">The path from a JSON-RPC result to the model request</title>
+              <desc id="path-d">The MCP server's tools/call and tools/list results reach the gosdk binding, sending middleware on the client. The binding passes wire.CallToolResult to producer.Mapper MapCall, which emits items and suppressed entries into producer.Batch. The binding passes wire.Tool to capability.Propose, which produces proposals for the capability policy, the allowlist stub. The policy's admitted items and grant, the batch under producer id and kind mcp, and the host's own batches for instructions, state, history and query go into the snapshot the host freezes. assembler-go reads snapshot.json and writes payload.json, the model request, and trace.json.</desc>
+              <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+              <g class="node n-user" data-n="S"><rect x="10" y="150" width="120" height="60" rx="30"/><text class="h2" x="28" y="185">MCP server</text></g>
+              <g class="node n-core" data-n="B"><rect x="200" y="150" width="150" height="60" rx="10"/><text class="h2" x="214" y="173">gosdk binding</text><text class="s m" x="214" y="193">sending middleware</text></g>
+              <g class="node n-core" data-n="M"><rect x="390" y="70" width="170" height="60" rx="10"/><text class="h2" x="404" y="93">producer.Mapper</text><text class="s mono" x="404" y="113">MapCall</text></g>
+              <g class="node n-core" data-n="BA"><rect x="600" y="70" width="170" height="60" rx="10"/><text class="h2" x="614" y="93">producer.Batch</text><text class="s mono" x="614" y="113">{ items, excluded }</text></g>
+              <g class="node n-gate" data-n="C"><rect x="390" y="220" width="170" height="60" rx="10"/><text class="h2" x="404" y="243">capability.Propose</text><text class="s m" x="404" y="263">id, canonical body, hash</text></g>
+              <g class="node n-gate" data-n="P"><rect x="600" y="220" width="170" height="60" rx="10"/><text class="h2" x="614" y="243">capability policy</text><text class="s m" x="614" y="263">allowlist stub</text></g>
+              <g class="node n-user" data-n="H"><rect x="600" y="340" width="170" height="52" rx="26"/><text class="h2" x="628" y="371">host batches</text></g>
+              <g class="node n-store" data-n="SN"><rect x="820" y="150" width="150" height="70" rx="10"/><text class="h2" x="834" y="178">snapshot</text><text class="s m" x="834" y="198">frozen by the host</text></g>
+              <g class="node n-store" data-n="A"><rect x="1010" y="150" width="150" height="70" rx="10"/><text class="h2" x="1024" y="178">assembler-go</text><text class="s mono" x="1024" y="198">Assemble</text></g>
+              <g class="node n-user" data-n="MO"><rect x="1010" y="30" width="150" height="50" rx="10"/><text class="h2" x="1024" y="60">model request</text></g>
+              <g class="node n-store" data-n="T"><rect x="1010" y="290" width="150" height="50" rx="10"/><text class="h2" x="1024" y="320">trace</text></g>
+              <path class="flow edge" data-e="S-B1" d="M130 170 H198" marker-end="url(#ah2)"/><text class="edge-lbl" data-e="S-B1" x="138" y="164">tools/call</text>
+              <path class="flow edge" data-e="S-B2" d="M130 196 H198" marker-end="url(#ah2)"/><text class="edge-lbl" data-e="S-B2" x="138" y="212">tools/list</text>
+              <path class="flow edge" data-e="B-M" d="M350 170 H370 V100 H388" marker-end="url(#ah2)"/><text class="edge-lbl" data-e="B-M" x="376" y="64">wire.CallToolResult</text>
+              <path class="flow edge" data-e="B-C" d="M350 190 H370 V250 H388" marker-end="url(#ah2)"/><text class="edge-lbl" data-e="B-C" x="376" y="296">wire.Tool</text>
+              <path class="flow edge" data-e="M-BA" d="M560 100 H598" marker-end="url(#ah2)"/><text class="edge-lbl" data-e="M-BA" x="540" y="62">items, suppressed</text>
+              <path class="flow edge" data-e="C-P" d="M560 250 H598" marker-end="url(#ah2)"/><text class="edge-lbl" data-e="C-P" x="552" y="298">proposals</text>
+              <path class="flow edge" data-e="BA-SN" d="M770 100 H795 V185 H818" marker-end="url(#ah2)"/><text class="edge-lbl" data-e="BA-SN" x="776" y="62">producer: { id, kind: mcp }</text>
+              <path class="flow edge" data-e="P-SN" d="M770 250 H795 V185" /><text class="edge-lbl" data-e="P-SN" x="776" y="296">admitted items, grant</text>
+              <path class="flow edge" data-e="H-SN" d="M770 366 H895 V222" marker-end="url(#ah2)"/><text class="edge-lbl" data-e="H-SN" x="776" y="412">instructions, state, history, query</text>
+              <path class="flow edge" data-e="SN-A" d="M970 185 H1008" marker-end="url(#ah2)"/><text class="edge-lbl" data-e="SN-A" x="952" y="240">snapshot.json</text>
+              <path class="flow edge" data-e="A-MO" d="M1085 150 V82" marker-end="url(#ah2)"/><text class="edge-lbl" data-e="A-MO" x="1094" y="120">payload.json</text>
+              <path class="flow edge" data-e="A-T" d="M1085 220 V288" marker-end="url(#ah2)"/><text class="edge-lbl" data-e="A-T" x="1094" y="258">trace.json</text>
+            </svg>
+          </div>
+          <div class="ctl">
+            <button type="button" class="btn" data-step="-1">Previous</button>
+            <button type="button" class="btn primary" data-step="1">Next</button>
+            <div class="steps-list" id="path-steps" role="list"></div>
+            <span class="where" id="path-where"></span>
+          </div>
+          <div class="text" id="path-text" aria-live="polite"></div>
+        </div>
+        <p class="src-note">Source: <code>docs/how-it-works.md</code>, section 3, and <code>svg/how-it-works.svg</code>.</p>
+      </section>
+
+      <section id="s2-3">
+        <h3><span class="no">2.3</span>The item, field by field</h3>
+        <p class="lead">This item is the worked example of the specification's MCP guide, as the fixture <code>call-structured-content</code> records it. Select a field to see what wrote it and which hook, if any, a host may replace.</p>
+        <div class="two">
+          <div class="fields" id="fields"></div>
+          <aside class="panel" id="field-panel" aria-live="polite">
+            <span class="lbl">Field</span>
+            <h4>Select a field</h4>
+            <p class="hint">Four fields are fixed by the specification and no hook changes them: the body rule, <code>authority</code>, <code>trust</code> and <code>injection_risk</code>. A host that could change them could make an observation look like an instruction.</p>
+          </aside>
+        </div>
+        <p class="src-note">Source: <code>conformance/cases/call-structured-content/expected.batch.json</code>; the rules from <code>docs/decisions.md</code>, section 2.</p>
+      </section>
+
+      <section id="s2-4">
+        <h3><span class="no">2.4</span>The mapping, shown by its fixtures</h3>
+        <p class="lead">Each conformance case is a recorded MCP response and the batch this implementation must produce from it, compared byte for byte by <code>go test ./conformance</code>. These are the five cases <code>start-here.md</code> names, one per shape. Hover a note to find the fields it talks about.</p>
+        <div class="seg mono" id="case-picker" role="tablist" aria-label="Conformance case"></div>
+        <div class="frame" style="display:grid;gap:12px">
+          <div id="case-head" style="display:grid;gap:6px"></div>
+          <div class="io">
+            <div><span class="lbl">input.json</span><div class="json" id="case-in"></div></div>
+            <div><span class="lbl" id="case-out-lbl">expected.batch.json</span><div class="json" id="case-out"></div></div>
+          </div>
+          <div class="notes" id="case-notes"></div>
+        </div>
+        <p class="src-note">Source: <code>conformance/cases/&lt;id&gt;/</code>. The file layout is defined in <code>docs/fixtures.md</code>; 31 cases in all, listed in <code>conformance-report.json</code>.</p>
+      </section>
+
+      <section id="s2-5">
+        <h3><span class="no">2.5</span>What the library does and does not do</h3>
+        <div class="does">
+          <div class="frame">
+            <span class="lbl">It does</span>
+            <ul style="margin-top:8px">
+              <li>Map a <code>tools/call</code> result, a <code>resources/read</code> result and the embedded resources of a <code>prompts/get</code> result into items, reading MCP wire JSON.</li>
+              <li>Turn each tool definition of <code>tools/list</code> into a proposal, the canonical definition with its hash, for a capability policy.</li>
+              <li>Collect the items of one model call into a batch and validate it against the published <code>producer_batch.schema.json</code>.</li>
+              <li>Attach to the official Go SDK's <code>mcp.Client</code> as middleware so the two steps above happen as results arrive.</li>
+              <li>Report what it did not emit and why.</li>
+            </ul>
+          </div>
+          <div class="frame">
+            <span class="lbl">It does not</span>
+            <ul style="margin-top:8px">
+              <li>Call a server. The host makes every request; the library sees the exchange.</li>
+              <li>Decide which tools the model may use. It proposes; the host's capability policy decides.</li>
+              <li>Build the snapshot or the request. The host freezes the snapshot; the assembler renders it.</li>
+              <li>Call a model. The example agent does, to show a complete loop; the library has no model client.</li>
+              <li>Render, count tokens or shorten text. The assembler does; the library passes variants the host computed.</li>
+              <li>Hold a session or a conversation. Every batch is for one model call.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="s2-6">
+        <h3><span class="no">2.6</span>The hooks, and why each is one</h3>
+        <p class="lead">The specification's MCP guide leaves some fields to the host because only the host knows them. Each is a function in <code>producer.Hooks</code>; a hook that returns the zero value leaves the default.</p>
+        <div class="grid3" id="hooks"></div>
+      </section>
+
+      <section id="s2-7">
+        <h3><span class="no">2.7</span>What the binding returns at the freeze</h3>
+        <div class="grid4">
+          <div class="card r-core"><h4><span class="badge">1</span>Batch()</h4><p class="s">The items of the calls since the last <code>Batch()</code>, plus <code>excluded</code> rows the binding itself wrote: cached reads that have expired, stage <code>producer</code>.</p></div>
+          <div class="card r-core"><h4><span class="badge">2</span>producer.Validate</h4><p class="s">Checks the batch against <code>producer_batch.schema.json</code> and refuses any item outside the two evidence slots, or any <code>governance.capabilities</code> item (R-15).</p></div>
+          <div class="card r-core"><h4><span class="badge">3</span>Report</h4><p class="s"><code>Suppressed</code> entries with an id and a <code>why</code>, for content that never became a candidate.</p></div>
+          <div class="card r-gate"><h4><span class="badge">4</span>Proposals()</h4><p class="s">One per tool of the last <code>tools/list</code>: id <code>tool:&lt;producer&gt;/&lt;name&gt;</code>, canonical body, SHA-256. <code>fresh</code> is false after <code>tools/list_changed</code> or once <code>ttlMs</code> has elapsed.</p></div>
+        </div>
+        <div class="frame">
+          <h4>The SDK's cache and <code>expired</code></h4>
+          <p class="s" style="margin-top:6px">go-sdk serves a repeat <code>resources/read</code> with a positive <code>ttlMs</code> from its own cache, so the request never reaches the middleware. The binding therefore keeps the items of such a read and puts them in every <code>Batch()</code> until they expire, the server sends <code>resources/updated</code> for the URI, or the host reads the URI again. The first <code>Batch()</code> after expiry lists them in <code>excluded</code> with reason <code>expired</code>. A host that wants each read's items once sets <code>Options.DropCachedReads</code>.</p>
+        </div>
+      </section>
+
+      <section id="s2-8">
+        <h3><span class="no">2.8</span>The host loop, and one recorded run</h3>
+        <p class="lead">The example agent runs the loop with a model: per model call it proposes, freezes, assembles, sends, guards each tool call the model asks for and runs it through the binding. The run shown is <code>runs/2026-12-11/anthropic-2</code>, replayed byte for byte in CI without a model, a server or a network.</p>
+        <div class="frame">
+          <svg class="diagram" id="loop" viewBox="0 0 1100 230" role="img" aria-labelledby="loop-t loop-d">
+            <title id="loop-t">One model call of the example agent</title>
+            <desc id="loop-d">Propose, batches, snapshot, assemble, model request, model, history turn, guard, tools/call, and back to propose. Each model call is a new single-turn request: system, the tools as text, one user message. The guard admits a call only when tool:server/name is in the grant's allowed ids.</desc>
+            <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+            <g class="node n-gate"><rect x="20" y="30" width="180" height="64" rx="10"/><text class="h2" x="34" y="53">propose</text><text class="s m" x="34" y="71">Proposals() from each server,</text><text class="s m" x="34" y="85">sorted by id, to the policy</text></g>
+            <g class="node n-user"><rect x="240" y="30" width="180" height="64" rx="10"/><text class="h2" x="254" y="53">batches</text><text class="s m" x="254" y="71">instructions, capability policy,</text><text class="s m" x="254" y="85">fs, git, state, conversation</text></g>
+            <g class="node n-store"><rect x="460" y="30" width="180" height="64" rx="10"/><text class="h2" x="474" y="53">snapshot</text><text class="s m" x="474" y="71">frozen with the clock reading</text></g>
+            <g class="node n-store"><rect x="680" y="30" width="180" height="64" rx="10"/><text class="h2" x="694" y="53">assembler.Assemble</text><text class="s m" x="694" y="71">payload and trace</text></g>
+            <g class="node n-user"><rect x="900" y="30" width="180" height="64" rx="10"/><text class="h2" x="914" y="53">model request</text><text class="s m" x="914" y="71">system, tools, one user</text><text class="s m" x="914" y="85">message</text></g>
+            <g class="node n-user"><rect x="900" y="140" width="180" height="64" rx="32"/><text class="h2" x="960" y="177">model</text></g>
+            <g class="node n-out"><rect x="680" y="140" width="180" height="64" rx="10"/><text class="h2" x="694" y="163">history turn</text><text class="s m" x="694" y="181">the model's text and tool</text><text class="s m" x="694" y="195">calls, as text</text></g>
+            <g class="node n-gate"><rect x="460" y="140" width="180" height="64" rx="10"/><text class="h2" x="474" y="163">guard</text><text class="s mono" x="474" y="181">tool:&lt;server&gt;/&lt;name&gt;</text><text class="s m" x="474" y="195">in allowed_ids</text></g>
+            <g class="node n-core"><rect x="240" y="140" width="180" height="64" rx="10"/><text class="h2" x="254" y="163">tools/call</text><text class="s m" x="254" y="181">through the binding</text></g>
+            <path class="flow" d="M200 62 H238" marker-end="url(#ah3)"/>
+            <path class="flow" d="M420 62 H458" marker-end="url(#ah3)"/>
+            <path class="flow" d="M640 62 H678" marker-end="url(#ah3)"/>
+            <path class="flow" d="M860 62 H898" marker-end="url(#ah3)"/>
+            <path class="flow" d="M990 94 V138" marker-end="url(#ah3)"/>
+            <path class="flow" d="M900 172 H862" marker-end="url(#ah3)"/>
+            <path class="flow" d="M680 172 H642" marker-end="url(#ah3)"/>
+            <path class="flow" d="M460 172 H422" marker-end="url(#ah3)"/>
+            <path class="flow" d="M240 172 H110 V96" marker-end="url(#ah3)"/>
+          </svg>
+        </div>
+        <div class="grid2">
+          <div class="frame" style="display:grid;gap:10px">
+            <span class="lbl">Call 2 of the run: the twelve items the assembler included, by tokens counted</span>
+            <div class="chart" id="trace-chart"></div>
+          </div>
+          <div class="frame" style="display:grid;gap:10px">
+            <span class="lbl">The four model calls</span>
+            <div class="tbl"><table>
+              <thead><tr><th>Call</th><th class="num">Items</th><th class="num">Uncached in</th><th class="num">Cache read</th><th class="num">Out</th><th>Tool calls</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td class="num">10</td><td class="num">227</td><td class="num">0</td><td class="num">54</td><td><code>list_allowed_directories</code></td></tr>
+                <tr><td>2</td><td class="num">12</td><td class="num">376</td><td class="num">2,855</td><td class="num">215</td><td><code>directory_tree</code>, <code>git_log</code> with 50 commits</td></tr>
+                <tr><td>3</td><td class="num">15</td><td class="num">16,388</td><td class="num">2,855</td><td class="num">3,272</td><td>31 <code>read_text_file</code>, one per case</td></tr>
+                <tr><td>4</td><td class="num">47</td><td class="num">24,577</td><td class="num">2,855</td><td class="num">605</td><td>none: the answer</td></tr>
+              </tbody>
+            </table></div>
+            <p class="s m">The task: find the conformance cases that list rule R-15 and the commit that added per-tool token budgets, through the reference filesystem server and the git server on this checkout. Four calls in 31 seconds; the check passed. The cache write on call 1 was 2,855 tokens, the prefix of tools and system, read on each later call. The uncached input is the re-sent user message, which grows with every observation (R-7, R-12).</p>
+          </div>
+        </div>
+        <p class="src-note">Source: <code>docs/hosting.md</code>, The live runs; <code>svg/slides/05-loop.svg</code> and <code>06-run.svg</code>.</p>
+      </section>
+    </div>
+  </article>
+
+  <!-- ============================ PART 3 ============================ -->
+  <article class="part" id="part-3">
+    <div class="wrap">
+      <div class="part-head">
+        <span class="lbl">Part 3</span>
+        <h2>Running it on OpenShift AI</h2>
+        <p>Nothing in Part 2 names a platform. On OpenShift AI and Open Data Hub the same library is placed differently: the server is found instead of configured, the identity is the caller's, and the server is <code>openshift-mcp-server</code>, deployed by the MCP lifecycle operator from an <code>MCPServer</code> object. The facts here come from an OpenShift AI 3.5.6 cluster on 2026-12-12 and from <code>kubernetes-mcp-server</code> v0.2.0 running on it.</p>
+      </div>
+
+      <section id="s3-1">
+        <h3><span class="no">3.1</span>What changes, and what does not</h3>
+        <div class="grid4">
+          <div class="card r-src"><h4><span class="badge">1</span>Found, not configured</h4><p class="s"><code>discovery/mcpserver</code> reads the endpoint from the operator's <code>MCPServer</code> status and the host connects over Streamable HTTP.</p></div>
+          <div class="card r-src"><h4><span class="badge">2</span>The caller's identity</h4><p class="s">Under <code>passthrough</code> the host forwards the user's token on every request. <code>scope.user</code> is that caller; <code>scope.tenant</code> is the namespace, since the snapshot schema requires one and the platform has none.</p></div>
+          <div class="card r-src"><h4><span class="badge">3</span>A stateless server</h4><p class="s"><code>openshift-mcp-server</code> with <code>stateless = true</code> sends no notifications, so the host lists tools once per session.</p></div>
+          <div class="card r-src"><h4><span class="badge">4</span>Errors with structure</h4><p class="s">Its error results carry <code>isError</code> with <code>structuredContent</code>. The body rule keeps the text and the structure (decision 8, fixture <code>call-is-error-structured</code> in 2.4).</p></div>
+        </div>
+        <p class="s m">The mapping, the batch, the proposals and the snapshot are the same code as on a laptop. <code>docs/how-it-works.md</code>, section 9.</p>
+      </section>
+
+      <section id="s3-2">
+        <h3><span class="no">3.2</span>The operator path</h3>
+        <p class="lead">Five steps from a manifest to a frozen batch. The operator stores <code>mcp.x-k8s.io/v1</code>; OpenShift AI 3.5 serves <code>v1alpha1</code> only, and the discovery package reads both.</p>
+        <div class="stepper" id="odh-stepper">
+          <div class="frame">
+            <svg class="diagram stepped" id="odh" viewBox="0 0 1100 400" role="img" aria-labelledby="odh-t odh-d">
+              <title id="odh-t">The Open Data Hub path</title>
+              <desc id="odh-d">An MCPServer object with the opt-in label is reconciled by the MCP lifecycle operator into a Deployment, a Service and a NetworkPolicy; the operator runs an initialize handshake and writes the status. discovery/mcpserver admits the object by its label, conditions and endpoint and gives the host a Server with producer id and endpoint. The host connects with mcp.Client and gosdk.Attach, sending the caller's bearer token on every tools/list and tools/call to openshift-mcp-server, which forwards the token to the API server, which authorizes each call as the caller.</desc>
+              <defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+              <g class="node n-core" data-n="M"><rect x="20" y="40" width="300" height="96" rx="10"/><text class="h2" x="34" y="64">MCPServer object</text><text class="s mono" x="34" y="84">cwa-poc/openshift-mcp-server</text><text class="s mono" x="34" y="100">label mcp.opendatahub.io/cwa-producer</text><text class="s m" x="34" y="120">image pinned by digest · stateless true</text></g>
+              <g class="node n-src" data-n="O"><rect x="400" y="40" width="320" height="96" rx="10"/><text class="h2" x="414" y="64">mcp-lifecycle-operator</text><text class="s m" x="414" y="84">Deployment · Service · NetworkPolicy</text><text class="s m" x="414" y="104">initialize handshake;</text><text class="s m" x="414" y="120">a 401 counts as reachable</text></g>
+              <g class="node n-core" data-n="K"><rect x="800" y="40" width="280" height="96" rx="10"/><text class="h2" x="814" y="64">API server</text><text class="s m" x="814" y="84">authorizes each tool call</text><text class="s m" x="814" y="100">as the caller</text></g>
+              <g class="node n-src" data-n="D"><rect x="20" y="230" width="300" height="110" rx="10"/><text class="h2" x="34" y="254">discovery/mcpserver</text><text class="s mono" x="34" y="274">List · Reconciler · FromV1alpha1</text><text class="s mono" x="34" y="294">Server{ProducerID, Endpoint,</text><text class="s mono" x="34" y="310">Stateless, APIVersion}</text></g>
+              <g class="node n-user" data-n="H"><rect x="400" y="230" width="280" height="110" rx="10"/><text class="h2" x="414" y="254">host</text><text class="s mono" x="414" y="274">mcp.Client + gosdk.Attach</text><text class="s m" x="414" y="294">the caller's token on every request</text><text class="s m" x="414" y="312">port-forward, or a pod in the cluster</text></g>
+              <g class="node n-store" data-n="S"><rect x="800" y="230" width="280" height="110" rx="10"/><text class="h2" x="814" y="254">openshift-mcp-server</text><text class="s mono" x="814" y="274">require_oauth · passthrough</text><text class="s m" x="814" y="294">read_only · 14 tools · stateless</text></g>
+              <path class="flow edge" data-e="M-O" d="M320 72 H398" marker-end="url(#ah4)"/><text class="edge-lbl" data-e="M-O" x="340" y="66">spec</text>
+              <path class="flow edge" data-e="O-M" d="M400 110 H322" marker-end="url(#ah4)"/><text class="edge-lbl" data-e="O-M" x="326" y="154">status: Accepted, Ready,</text><text class="edge-lbl" data-e="O-M" x="326" y="168">address.url</text>
+              <path class="flow edge" data-e="M-D" d="M170 136 V228" marker-end="url(#ah4)"/><text class="edge-lbl" data-e="M-D" x="180" y="186">opt-in label</text>
+              <path class="flow edge" data-e="D-H" d="M320 285 H398" marker-end="url(#ah4)"/><text class="edge-lbl" data-e="D-H" x="326" y="277">Server:</text><text class="edge-lbl" data-e="D-H" x="326" y="302">endpoint, id</text>
+              <path class="flow edge" data-e="H-S" d="M680 285 H798" marker-end="url(#ah4)"/><text class="edge-lbl" data-e="H-S" x="686" y="270">tools/list · tools/call</text><text class="edge-lbl" data-e="H-S" x="686" y="304">the caller's token</text>
+              <path class="flow edge" data-e="S-K" d="M940 230 V138" marker-end="url(#ah4)"/><text class="edge-lbl" data-e="S-K" x="950" y="186">the caller's token</text>
+            </svg>
+          </div>
+          <div class="ctl">
+            <button type="button" class="btn" data-step="-1">Previous</button>
+            <button type="button" class="btn primary" data-step="1">Next</button>
+            <div class="steps-list" id="odh-steps" role="list"></div>
+            <span class="where" id="odh-where"></span>
+          </div>
+          <div class="text" id="odh-text" aria-live="polite"></div>
+        </div>
+        <p class="src-note">Source: <code>docs/odh.md</code>, The operator path; <code>svg/slides/08-odh-path.svg</code>.</p>
+      </section>
+
+      <section id="s3-3">
+        <h3><span class="no">3.3</span>The server manifest</h3>
+        <p class="lead"><code>deploy/odh/openshift-mcp-server.yaml</code> deploys the server with the opt-in label. Select a line of its <code>config.toml</code>, or a field of the <code>MCPServer</code> spec, for the reason it is set that way.</p>
+        <div class="two">
+          <div class="frame" style="display:grid;gap:14px">
+            <div><span class="lbl">ConfigMap · config.toml</span><div class="cfg" id="cfg-toml" style="margin-top:6px"></div></div>
+            <div><span class="lbl">MCPServer · spec</span><div class="cfg" id="cfg-spec" style="margin-top:6px"></div></div>
+          </div>
+          <aside class="panel" id="cfg-panel" aria-live="polite">
+            <span class="lbl">Setting</span>
+            <h4>Select a setting</h4>
+            <p class="hint">The manifest follows the operator's <code>examples/kubernetes-mcp-server/mcpserver-with-rbac.yaml</code>. The image is the upstream <code>quay.io/containers/kubernetes_mcp_server</code> v0.2.0 by digest, public, with the same toolsets and config keys as the downstream build.</p>
+          </aside>
+        </div>
+        <p class="src-note">A cluster that serves only <code>v1alpha1</code> rejects the file's <code>apiVersion</code> with <code>no matches for kind</code>; a copy with <code>mcp.x-k8s.io/v1alpha1</code> applies, since the fields used exist in both versions. <code>TestManifest</code> in <code>discovery/mcpserver</code> holds the file to the API types.</p>
+      </section>
+
+      <section id="s3-4">
+        <h3><span class="no">3.4</span>Discovery: the gates an MCPServer must pass</h3>
+        <p class="lead"><code>discovery/mcpserver</code> admits an object only when every gate holds, and names the first that fails. Change the object below and watch the verdict. Under <code>v1alpha1</code> the single <code>Ready</code> condition is converted to <code>Available</code> and <code>Verified</code> first.</p>
+        <div class="gate">
+          <div class="ctrls" id="gate-ctrls"></div>
+          <div style="display:grid;gap:12px">
+            <div class="verdict" id="gate-verdict"></div>
+            <div class="frame">
+              <span class="lbl">What a Server carries</span>
+              <dl class="kv" style="margin:8px 0 0">
+                <dt>ProducerID</dt><dd>&lt;namespace&gt;/&lt;name&gt;; never <code>status.serverInfo.name</code></dd>
+                <dt>Endpoint</dt><dd><code>status.verifiedEndpointURL</code>, or <code>status.address.url</code> under v1alpha1</dd>
+                <dt>TLS</dt><dd><code>spec.transport.tls</code></dd>
+                <dt>Stateless</dt><dd><code>spec.mcp.stateless</code>: the host relists tools per session</dd>
+                <dt>ServerInfo</dt><dd>display and logging only; self-reported</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+        <p class="src-note">The operator's <code>Verified</code> records that its own pod completed an MCP <code>initialize</code> against the Service. It is a discovery gate. CWA's <code>verified: true</code> on a route's producer entry is the application's decision that the server's output may go unmarked (R-10, R-15); the package does not write route policies and the host must not copy the condition into one. Source: <code>docs/odh.md</code>, The discovery package.</p>
+      </section>
+
+      <section id="s3-5">
+        <h3><span class="no">3.5</span>Identity on the passthrough path</h3>
+        <p class="lead">With <code>cluster_auth_mode = "passthrough"</code> the server forwards the caller's bearer token to the API server, so the cluster authorizes each tool call as the caller. The host sends the token on every request and writes the same identity into <code>scope.user</code>. Two callers were recorded.</p>
+        <div class="seg" id="who-picker" role="tablist" aria-label="Caller">
+          <button type="button" role="tab" aria-pressed="true" data-who="laptop">A laptop, through a port-forward</button>
+          <button type="button" role="tab" aria-pressed="false" data-who="pod">A pod in the namespace</button>
+        </div>
+        <div class="flowrow" id="who-flow"></div>
+        <div class="frame"><dl class="kv" id="who-kv" style="margin:0"></dl></div>
+        <p class="src-note">Under a pod service account with <code>require_oauth = false</code>, every call runs as that account: drop <code>required_scope: ["user"]</code> from the route and leave <code>scope.user</code> unset. Source: <code>docs/odh.md</code>, Identity on the passthrough path; <code>deploy/odh/cwa-run</code>.</p>
+      </section>
+
+      <section id="s3-6">
+        <h3><span class="no">3.6</span>The agent as a pod</h3>
+        <p class="lead"><code>deploy/odh/agent.yaml</code> runs the example agent in the server's namespace, so no port-forward is needed and the caller is the pod's service account. The image is built on the cluster from the checkout. The entrypoint, <code>deploy/odh/cwa-run</code>, runs three steps and then keeps the pod up.</p>
+        <div class="grid3">
+          <div class="card r-out"><h4><span class="badge">1</span>Build</h4><p class="s">A binary <code>BuildConfig</code> builds the <code>Dockerfile</code> at the repository root into the ImageStream <code>cwa-agent</code>: ubi-minimal with <code>agent</code>, <code>mcp-producer</code> and <code>list</code>.</p><pre><code>oc apply -f deploy/odh/agent.yaml
+oc -n cwa-poc start-build cwa-agent --from-dir=. --follow</code></pre></div>
+          <div class="card r-out"><h4><span class="badge">2</span>Run</h4><p class="s">A Deployment with one pod, an <code>emptyDir</code> at <code>/runs</code>, and a Role that grants exactly what discovery and the five allowed tools read: <code>mcpservers</code>; <code>pods</code>, <code>services</code>, <code>events</code>, <code>deployments</code>, <code>replicasets</code>.</p><pre><code>oc -n cwa-poc logs deploy/cwa-agent</code></pre></div>
+          <div class="card r-out"><h4><span class="badge">3</span>Retrieve, repeat, remove</h4><p class="s">The recording is copied out of the pod and replayed in CI like every other run. <code>cleanup.sh</code> deletes by kind and name, so it works under either API version.</p><pre><code>oc -n cwa-poc cp &lt;pod&gt;:/runs ./runs-from-pod
+oc -n cwa-poc exec deploy/cwa-agent -- cwa-run once
+deploy/odh/cleanup.sh</code></pre></div>
+        </div>
+        <div class="flowrow">
+          <div class="card r-src"><h4>cwa-run 1 · discovery</h4><p><code>list -namespace $ns -producer $producer</code> prints the endpoint from the <code>MCPServer</code> status. The full listing is kept as <code>discovery.json</code>.</p></div>
+          <div class="card r-core"><h4>cwa-run 2 · tool list</h4><p><code>mcp-producer probe tools</code> with the service account token, through the producer. Kept as <code>tools.json</code>: 14 tools.</p></div>
+          <div class="card r-user"><h4>cwa-run 3 · the agent</h4><p><code>-profile cluster</code>, <code>-user system:serviceaccount:cwa-poc:cwa-agent</code>, the model the environment names, recorded under <code>/runs/&lt;stamp&gt;/run</code>. Then <code>sleep infinity</code>.</p></div>
+        </div>
+        <div class="tbl"><table>
+          <thead><tr><th>Variable</th><th>Default in agent.yaml</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>CWA_PRODUCER</code></td><td><code>cwa-poc/openshift-mcp-server</code></td><td>The <code>MCPServer</code> to discover and call</td></tr>
+            <tr><td><code>CWA_PROVIDER</code>, <code>CWA_MODEL</code></td><td><code>openai</code>, <code>qwen3-8b</code></td><td>The model client and model id; a vLLM server on the same cluster needs no key</td></tr>
+            <tr><td><code>CWA_BASE_URL</code></td><td>the vLLM predictor's pod port in <code>mortgage-cwa</code></td><td>The chat-completions root; a headless Service resolves to the pod, so the port is the container's</td></tr>
+            <tr><td><code>CWA_EFFORT</code>, <code>CWA_MAX_TOKENS</code>, <code>CWA_BUDGET</code></td><td>empty, <code>4000</code>, <code>10000</code></td><td>Passed through to the agent</td></tr>
+            <tr><td><code>ANTHROPIC_API_KEY</code></td><td>from the optional Secret <code>cwa-agent-anthropic</code></td><td>Needed only with <code>CWA_PROVIDER=anthropic</code></td></tr>
+            <tr><td><code>POD_NAMESPACE</code>, <code>POD_SERVICE_ACCOUNT</code></td><td>from the downward API</td><td>Name the caller: <code>system:serviceaccount:&lt;namespace&gt;:&lt;account&gt;</code></td></tr>
+          </tbody>
+        </table></div>
+        <p class="src-note">Source: <code>deploy/odh/agent.yaml</code>, <code>deploy/odh/cwa-run</code>, <code>svg/slides/10-pod-path.svg</code>. The first pod run failed at discovery because <code>List</code> asked the cluster scope, which a Role does not grant; <code>List</code> now lists each named namespace on its own (finding 16 in <code>docs/hosting.md</code>).</p>
+      </section>
+
+      <section id="s3-7">
+        <h3><span class="no">3.7</span>Three runs against the cluster</h3>
+        <p class="lead">Same server, same five allowed tools, same question: the pods in <code>cwa-poc</code> and their status, the server pod's image, service account and port, and the Services. Bars are the provider's input tokens per model call; the lighter segment is what the provider read from its prompt cache.</p>
+        <div class="legend"><span><i></i>input, uncached</span><span><i class="cached"></i>cache read</span></div>
+        <div class="runs" id="runs"></div>
+        <div class="frame" style="display:grid;gap:8px">
+          <span class="lbl">The pod run's answer, as recorded</span>
+          <pre id="pod-answer" style="white-space:pre-wrap"></pre>
+        </div>
+        <p class="src-note">Source: <code>docs/hosting.md</code>, The cluster runs; <code>examples/agent/runs/2026-12-12/pod-openai/run.json</code>. Across providers the producer and the loop did not differ: the same three tool calls with near-identical arguments returned the same items (finding 15). Whether an 8B model keeps an observed fact in its answer varied between runs (finding 17).</p>
+      </section>
+
+      <section id="s3-8">
+        <h3><span class="no">3.8</span>Status and open points</h3>
+        <div class="grid3">
+          <div class="card r-store"><h4><span class="badge">✓</span>In place</h4><ul class="s"><li>The mapper, the proposals, the allow-list stub, the go-sdk binding</li><li>31 conformance cases with their runner and report</li><li>Five recorded runs, replayed in CI; three against a cluster, one from a pod</li><li><code>discovery/mcpserver</code> for both API versions</li><li>The server and agent manifests, the entrypoint, the cleanup script</li></ul></div>
+          <div class="card r-gate"><h4><span class="badge">↑</span>Filed upstream</h4><ul class="s"><li>Discussion 17 in the specification repository, awaiting a reply</li><li>Issues 18 to 25: one per open question of <code>guides/mcp.md</code>, and <code>isError</code> with <code>structuredContent</code></li><li>The operator note on the opt-in label: drafted, not filed</li><li>The listing pull request: blocked on issue 18</li></ul></div>
+          <div class="card r-deny"><h4>Open on the cluster path</h4><ul class="s"><li>The label name <code>mcp.opendatahub.io/cwa-producer</code> awaits Open Data Hub's maintainers</li><li><code>scope.tenant</code> is required by the schema and the platform has none; the namespace stands in</li><li><code>Verified</code> is <code>True</code> after a 401 with an empty <code>serverInfo</code>: it proves reachability, not a handshake</li><li>The restricted network posture, where <code>ingressFrom</code> must list the agent and the operator pods, is not exercised</li></ul></div>
+        </div>
+        <p class="src-note">Source: <code>upstream/README.md</code>, <code>docs/odh.md</code> Open points, <code>svg/slides/07-status.svg</code>.</p>
+      </section>
+    </div>
+  </article>
+
+  <footer>
+    <div class="wrap" style="display:grid;gap:18px">
+      <h2>Read next</h2>
+      <p>The reading order in <a href="https://github.com/contextwindowarchitecture/mcp-producer-go/blob/main/docs/start-here.md">docs/start-here.md</a> gives each step a time and says what it settles. Steps 1 to 3 are enough to review the design; 4 to 6 to change the code; 7 and 8 for a contribution to the specification or to the cluster path.</p>
+      <ol>
+        <li><code>guides/mcp.md</code> in the <a href="https://github.com/contextwindowarchitecture/contextwindowarchitecture">specification repository</a>, then its item and producer batch schemas.</li>
+        <li><a href="https://github.com/contextwindowarchitecture/mcp-producer-go/blob/main/docs/how-it-works.md">docs/how-it-works.md</a> with <code>svg/how-it-works.svg</code> beside it.</li>
+        <li>The <a href="https://github.com/contextwindowarchitecture/mcp-producer-go/blob/main/svg/slides/README.md">ten slides</a>, in order.</li>
+        <li>The code: <code>producer/</code>, <code>capability/</code>, <code>gosdk/</code>, then <code>examples/host/main_test.go</code>.</li>
+        <li>Five cases under <code>conformance/cases/</code>, then <a href="https://github.com/contextwindowarchitecture/mcp-producer-go/blob/main/docs/fixtures.md">docs/fixtures.md</a>.</li>
+        <li>One recorded run under <code>examples/agent/runs/</code>, then the findings table in <a href="https://github.com/contextwindowarchitecture/mcp-producer-go/blob/main/docs/hosting.md">docs/hosting.md</a>.</li>
+        <li><a href="https://github.com/contextwindowarchitecture/mcp-producer-go/blob/main/docs/decisions.md">docs/decisions.md</a>, then <code>upstream/</code>.</li>
+        <li><a href="https://github.com/contextwindowarchitecture/mcp-producer-go/blob/main/docs/odh.md">docs/odh.md</a> and <code>deploy/odh/</code>.</li>
+      </ol>
+      <div>
+        <span class="lbl">Checks</span>
+        <pre style="margin-top:6px"><code>gofmt -l .
+go vet ./...
+go test ./...
+(cd examples/agent &amp;&amp; go test ./...)
+(cd discovery/mcpserver &amp;&amp; go test ./...)</code></pre>
+      </div>
+      <p class="s m">Apache-2.0. This page is <code>docs/index.html</code> in the repository, one file with no dependencies; its figures are tied to the files it names and change with them.</p>
+    </div>
+  </footer>
+</main>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var fmt = function (n) { return Number(n).toLocaleString('en-US'); };
+
+  /* ---------- Theme ---------- */
+  var root = document.documentElement;
+  function setTheme(v) {
+    if (v === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', v);
+    $$('[data-theme-set]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-set') === v)); });
+    try { localStorage.setItem('cwa-theme', v); } catch (e) {}
+  }
+  $$('[data-theme-set]').forEach(function (b) { b.addEventListener('click', function () { setTheme(b.getAttribute('data-theme-set')); }); });
+  try { var saved = localStorage.getItem('cwa-theme'); if (saved) setTheme(saved); } catch (e) {}
+
+  /* ---------- Part nav: current part ---------- */
+  var partLinks = $$('.parts a');
+  var parts = ['part-1', 'part-2', 'part-3'].map(function (id) { return document.getElementById(id); });
+  function markCurrent() {
+    var y = window.scrollY + 120, cur = null;
+    parts.forEach(function (p) { if (p.offsetTop <= y) cur = p.id; });
+    partLinks.forEach(function (a) { a.setAttribute('aria-current', String(a.getAttribute('data-part') === cur)); });
+  }
+  window.addEventListener('scroll', markCurrent, { passive: true });
+  markCurrent();
+
+  /* ---------- Tooltip ---------- */
+  var tip = $('#tip');
+  function showTip(e, text) { tip.textContent = text; tip.style.display = 'block'; moveTip(e); }
+  function moveTip(e) { var x = e.clientX + 12, y = e.clientY + 14; if (x + tip.offsetWidth > window.innerWidth - 8) x = e.clientX - tip.offsetWidth - 8; tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
+  function hideTip() { tip.style.display = 'none'; }
+
+  /* ---------- Shared slot data ---------- */
+  var ROLE = { 'governance.instructions': 'gate', 'governance.capabilities': 'gate', 'evidence.tool_results': 'core', 'evidence.knowledge': 'core', 'state.task': 'src', 'interaction.history': 'out', 'interaction.query': 'out' };
+
+  /* ===================== 1.1 Payload anatomy =====================
+     calls/02 of runs/2026-12-11/anthropic-2: payload.json and the trace's included rows. */
+  var QUERY = 'In the checkout you have tools for, each directory under conformance/cases holds a case.json with an id, a rules list and a description. Which cases list rule R-15? For each, give the case id and its description word for word. Then, from the commit history, give the hash of the commit whose subject says it added per-tool token budgets. Answer in plain text once you have what you need.';
+  var TOOLS = [
+    { id: 'tool:fs/directory_tree', tokens: 370, hash: '2e1fa3753690c15a5a28646d3e970b424e71ce57f16f7ed5c73b194a7f499b27' },
+    { id: 'tool:fs/list_allowed_directories', tokens: 102, hash: '6f355ffa54b847d0f6ec5792b46054380b4a9999b18c308aef37958208198e9a' },
+    { id: 'tool:fs/list_directory', tokens: 168, hash: '8c952dd590a7dead0f8643e1779f6b7d2dda23d9bee6beeb1568e4516dbfa3bd' },
+    { id: 'tool:fs/read_text_file', tokens: 265, hash: 'a006296943ea72d6cebb906bff4a7abe88bcd424571d7c0294e58a4a7eda8610' },
+    { id: 'tool:fs/search_files', tokens: 354, hash: 'f577ee3682172251bb58a76ad351c5ccedd0718f6e5adb28e83005c58fecb2d9' },
+    { id: 'tool:git/git_log', tokens: 344, hash: '27f0ce46cc95fbd470452ae443716b1763bc443146eb8de3c4c9180b0bf19508' },
+    { id: 'tool:git/git_show', tokens: 138, hash: 'd762b824d40b4991637d9a08679b7fb0394f08b7ac9255305fa043d91cbf91c7' }
+  ];
+  var BLOCKS = [
+    { key: 'system', where: 'system', id: 'policy:checkout-qa', slot: 'governance.instructions', producer: 'policy-registry', kind: 'policy', authority: 'governing', trust: 'verified', tokens: 96,
+      text: 'You answer questions about one Git checkout. The user message holds what earlier tool calls observed, under observation, each with the id of the call that made it; your own earlier turns, under history; the state of the loop, under task; and the question, under query. Call a tool when the observations do not answer the question. When they do, answer in plain text and call no tool.',
+      note: 'The route policy’s instructions. The example agent’s route is checkout-qa, version poc/v1.' },
+    { key: 'tools', where: 'tools', id: 'tool:fs/directory_tree … tool:git/git_show', slot: 'governance.capabilities', producer: 'capability-policy', kind: 'capability_policy', authority: 'governing', trust: 'verified', tokens: 1741,
+      text: TOOLS.map(function (t) { return t.id; }).join('\n'),
+      note: 'Seven definitions the allow-list admitted, each the canonical JSON of name, description and inputSchema, with source_version poc/v1+sha256:<hash>. The agent parses them back into definitions and sends them natively. They are never items of the mcp producer (R-15).' },
+    { key: 'history', where: 'user message', id: 'turn:2', slot: 'interaction.history', producer: 'conversation', kind: 'interaction', authority: 'untrusted', trust: 'unverified', tokens: 17,
+      text: '<history id="turn:2" speaker="assistant">\ntool_use toolu_019UinJnnygCgWtTMkE7gSxs list_allowed_directories {}\n</history>',
+      note: 'The model’s first turn as text, lineage generated. The host writes the tool name and arguments here so the model can pair the observation below with the call that made it (finding 2).' },
+    { key: 'task', where: 'user message', id: 'task:state', slot: 'state.task', producer: 'state-svc', kind: 'state', authority: 'state', trust: 'verified', tokens: 7,
+      text: '<task id="task:state">\nModel call 2 of at most 12.\n</task>',
+      note: 'The loop’s state. A first draft wrote authority governing and the assembler excluded it as authority_not_allowed: the authority a slot takes is the slot’s (finding 5).' },
+    { key: 'observation', where: 'user message', id: 'toolu_019UinJnnygCgWtTMkE7gSxs', slot: 'evidence.tool_results', producer: 'fs', kind: 'mcp', authority: 'observation', trust: 'unverified', tokens: 26,
+      text: '<observation id="toolu_019UinJnnygCgWtTMkE7gSxs">\n{"content":"Allowed directories:\\n/Users/mhillsma/Development/misc/cwa/openshift-ai/mcp-producer-go"}\n</observation>',
+      note: 'The one block this library wrote: the result of list_allowed_directories on the filesystem server, mapped by MapCall and handed out by Batch(). Its id is the model’s tool_use id; injection_risk untrusted_content; lineage verbatim.' },
+    { key: 'query', where: 'user message', id: 'turn:1', slot: 'interaction.query', producer: 'conversation', kind: 'interaction', authority: 'untrusted', trust: 'unverified', tokens: 97,
+      text: '<query id="turn:1">\n' + QUERY + '\n</query>',
+      note: 'The user’s question, last in the message.' }
+  ];
+  (function buildPayload() {
+    var host = $('#payload'), panel = $('#payload-panel');
+    function blk(b) {
+      var r = ROLE[b.slot];
+      return '<button type="button" class="blk stripe r-' + r + '" data-key="' + b.key + '" aria-pressed="false">' +
+        '<span class="tag"><span class="chip r-' + r + '">' + esc(b.slot) + '</span><b>' + esc(b.id) + '</b><span>' + fmt(b.tokens) + ' tokens</span></span>' +
+        '<pre>' + esc(b.text) + '</pre></button>';
+    }
+    var sys = BLOCKS.filter(function (b) { return b.where === 'system'; });
+    var tools = BLOCKS.filter(function (b) { return b.where === 'tools'; });
+    var msg = BLOCKS.filter(function (b) { return b.where === 'user message'; });
+    host.innerHTML = '<div class="msg"><span class="lbl">system</span>' + sys.map(blk).join('') + '</div>' +
+      '<div class="msg"><span class="lbl">tools</span>' + tools.map(blk).join('') + '</div>' +
+      '<div class="msg"><span class="lbl">messages[0] · role user</span>' + msg.map(blk).join('') + '</div>';
+    $$('.blk', host).forEach(function (el) {
+      el.addEventListener('click', function () {
+        $$('.blk', host).forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
+        el.setAttribute('aria-pressed', 'true');
+        var b = BLOCKS.filter(function (x) { return x.key === el.getAttribute('data-key'); })[0];
+        panel.innerHTML = '<span class="lbl">Selected block</span><h4>' + esc(b.id) + '</h4>' +
+          '<dl><dt>slot</dt><dd><span class="chip r-' + ROLE[b.slot] + '">' + esc(b.slot) + '</span></dd>' +
+          '<dt>producer</dt><dd><code>' + esc(b.producer) + '</code>, kind <code>' + esc(b.kind) + '</code></dd>' +
+          '<dt>authority</dt><dd><code>' + b.authority + '</code></dd><dt>trust</dt><dd><code>' + b.trust + '</code></dd>' +
+          '<dt>tokens</dt><dd>' + fmt(b.tokens) + (b.key === 'tools' ? ' (seven items, 102 to 370 each)' : '') + '</dd></dl>' +
+          '<p class="hint">' + esc(b.note) + '</p>';
+      });
+    });
+  })();
+
+  /* ===================== 1.2 Where a producer sits ===================== */
+  var PRODUCERS = {
+    'policy-registry': { title: 'instructions', kind: 'policy', slots: ['governance.instructions'], call2: 'One item, policy:checkout-qa, 96 tokens: the route’s instructions.', who: 'The application’s policy registry.' },
+    'capability-policy': { title: 'capability policy', kind: 'capability_policy', slots: ['governance.capabilities'], call2: 'Seven items, tool:fs/directory_tree to tool:git/git_show, each authority governing with the canonical definition as its body and source_version poc/v1+sha256:<hash>.', who: 'The allow-list stub in capability/allowlist. It decides on the proposals this library made from tools/list; this library never writes the slot.' },
+    'fs': { title: 'mcp-producer-go, kind mcp', kind: 'mcp', slots: ['evidence.tool_results', 'evidence.knowledge'], call2: 'Producer fs: one evidence.tool_results item, the observation of list_allowed_directories, 26 tokens. Producer git, the second instance of this library: no items yet in call 2.', who: 'This library, attached to the filesystem server’s client as producer fs and to the git server’s client as producer git. One binding per client, one client per server.' },
+    'state-svc': { title: 'state', kind: 'state', slots: ['state.task'], call2: 'One item, task:state: "Model call 2 of at most 12."', who: 'The example agent’s loop state, authority state.' },
+    'conversation': { title: 'interaction', kind: 'interaction', slots: ['interaction.history', 'interaction.query'], call2: 'turn:2 in interaction.history, the model’s first turn as text, authority untrusted, lineage generated; turn:1 in interaction.query, the question.', who: 'The application’s interaction producer.' }
+  };
+  (function buildWhere() {
+    var svg = $('#where'), panel = $('#where-panel');
+    $$('.node.pick', svg).forEach(function (n) {
+      n.setAttribute('tabindex', '0'); n.setAttribute('role', 'button');
+      function pick() {
+        $$('.node.pick', svg).forEach(function (o) { o.classList.remove('sel'); });
+        n.classList.add('sel'); svg.classList.add('picking');
+        var p = PRODUCERS[n.getAttribute('data-prod')];
+        panel.innerHTML = '<span class="lbl">Selected producer</span><h4>' + esc(p.title) + '</h4>' +
+          '<dl><dt>kind</dt><dd><code>' + p.kind + '</code></dd><dt>slots</dt><dd>' + p.slots.map(function (s) { return '<span class="chip r-' + ROLE[s] + '">' + s + '</span>'; }).join(' ') + '</dd>' +
+          '<dt>in call 2</dt><dd>' + esc(p.call2) + '</dd></dl><p class="hint">' + esc(p.who) + '</p>';
+      }
+      n.addEventListener('click', pick);
+      n.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+    });
+  })();
+
+  /* ===================== Stepper (2.2 and 3.2) ===================== */
+  function stepper(opts) {
+    var svg = $(opts.svg), list = $(opts.list), text = $(opts.text), where = $(opts.where), wrap = $(opts.wrap);
+    var i = 0, steps = opts.steps;
+    list.innerHTML = steps.map(function (s, k) { return '<button type="button" data-k="' + k + '" aria-label="Step ' + (k + 1) + '">' + (k + 1) + '</button>'; }).join('');
+    function show(k) {
+      i = Math.max(0, Math.min(steps.length - 1, k)); var s = steps[i];
+      $$('.node', svg).forEach(function (n) { n.classList.toggle('on', s.nodes.indexOf(n.getAttribute('data-n')) >= 0); });
+      $$('[data-e]', svg).forEach(function (e) { e.classList.toggle('on', s.edges.indexOf(e.getAttribute('data-e')) >= 0); });
+      $$('button', list).forEach(function (b, k) { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+      text.innerHTML = '<b>' + esc(s.title) + '</b><span>' + s.body + '</span>';
+      where.textContent = 'Step ' + (i + 1) + ' of ' + steps.length;
+      $$('[data-step]', wrap).forEach(function (b) { var d = +b.getAttribute('data-step'); b.disabled = (d < 0 && i === 0) || (d > 0 && i === steps.length - 1); });
+    }
+    $$('[data-step]', wrap).forEach(function (b) { b.addEventListener('click', function () { show(i + (+b.getAttribute('data-step'))); }); });
+    list.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(+b.getAttribute('data-k')); });
+    wrap.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { show(i + 1); } else if (e.key === 'ArrowLeft') { show(i - 1); } });
+    show(0);
+  }
+  stepper({ svg: '#path', list: '#path-steps', text: '#path-text', where: '#path-where', wrap: '#path-stepper', steps: [
+    { title: 'The host calls the tool.', nodes: ['S', 'B'], edges: ['S-B1'], body: '<code>session.CallTool</code> on the SDK client, as in any MCP host. The call carries the model’s <code>tool_use</code> id, which the host gives the binding through <code>Options.ID</code> or lets the binding number as <code>call_&lt;n&gt;</code>.' },
+    { title: 'The binding sees the result.', nodes: ['B', 'M'], edges: ['S-B1', 'B-M'], body: 'The sending middleware runs after the SDK receives the JSON-RPC response. It converts the SDK’s <code>CallToolResult</code> to the library’s <code>wire.CallToolResult</code> through its JSON form, so the mapping equals the mapping of the same bytes from any other client.' },
+    { title: 'The mapper builds the item.', nodes: ['M'], edges: ['B-M'], body: '<code>MapCall</code> applies the rules of the specification’s MCP guide. The body is <code>structuredContent</code> in canonical JSON when present, else the text blocks joined by a blank line. <code>source</code> is the host’s domain source from <code>Hooks.Source</code>, else <code>mcp:&lt;tool&gt;?&lt;sha256 of canonical arguments&gt;</code>. <code>freshness</code> is <code>Call.ReceivedAt</code>; <code>scope</code> is copied from the context; <code>authority</code> observation, <code>trust</code> unverified, <code>lineage</code> verbatim, <code>injection_risk</code> untrusted_content.' },
+    { title: 'What is not emitted is reported.', nodes: ['M', 'BA'], edges: ['M-BA'], body: 'A block marked <code>audience: ["user"]</code>, an image or audio block without a <code>Describer</code>, a JSON-RPC error, an <code>input_required</code> result and a result with no text yield no item and one <code>Suppressed</code> entry with a <code>why</code>. No exclusion code of the specification fits content that was never a candidate.' },
+    { title: 'The batch collects the items.', nodes: ['BA'], edges: ['M-BA'], body: '<code>binding.Batch()</code> returns the items of the calls since the last <code>Batch()</code>, with any <code>excluded</code> rows the binding itself wrote for expired cached reads. <code>producer.Validate</code> checks the batch against the embedded <code>producer_batch.schema.json</code>.' },
+    { title: 'Tool definitions become proposals.', nodes: ['S', 'B', 'C', 'P'], edges: ['S-B2', 'B-C', 'C-P'], body: '<code>binding.Proposals()</code> returns one <code>capability.Proposal</code> per tool of the last <code>tools/list</code>: id <code>tool:&lt;producer&gt;/&lt;name&gt;</code>, body the canonical JSON of <code>name</code>, <code>description</code> and <code>inputSchema</code>, and its SHA-256. The host’s capability policy returns the admitted ones as <code>governance.capabilities</code> items under its own identity, the declined ones with <code>not_listed</code>, <code>hash_changed</code> or <code>unknown_route</code>, and the snapshot’s grant.' },
+    { title: 'The host freezes the snapshot.', nodes: ['BA', 'P', 'H', 'SN'], edges: ['BA-SN', 'P-SN', 'H-SN'], body: 'One batch per producer, each with <code>producer: { id, kind }</code> added by the host, plus the route policy, profile, budget, tokenizer, renderer, scope and the grant. The example agent’s snapshot has six batches: the instructions, the capability policy, one per MCP server, the loop state and the conversation.' },
+    { title: 'The assembler renders.', nodes: ['SN', 'A', 'T'], edges: ['SN-A', 'A-T'], body: '<code>assembler.Assemble(snapshot, Options{})</code> returns the payload and the trace, or a refusal and the trace, or <code>SnapshotRejectedError</code>. The trace names every item included, excluded, compressed or refused, the tokens each took, the defaults it filled and the hash of the payload.' },
+    { title: 'The host sends the payload.', nodes: ['A', 'MO'], edges: ['A-MO'], body: 'With <code>cwa-messages/v1</code>, <code>system</code> holds the instructions, <code>tools</code> holds the admitted definitions as text, and the one user message holds the history, the state, the observations and the query as tagged blocks, as section 1.1 shows. The next model call starts at step 1 with a new snapshot.' }
+  ] });
+  stepper({ svg: '#odh', list: '#odh-steps', text: '#odh-text', where: '#odh-where', wrap: '#odh-stepper', steps: [
+    { title: 'Deploy. The cluster admin applies the manifest.', nodes: ['M', 'O'], edges: ['M-O'], body: '<code>deploy/odh/openshift-mcp-server.yaml</code>: a ConfigMap with <code>config.toml</code>, a ServiceAccount, and an <code>MCPServer</code> with the opt-in label, the image pinned by digest and <code>stateless: true</code>. The file is <code>mcp.x-k8s.io/v1</code>; a cluster that serves only <code>v1alpha1</code> takes a copy with that <code>apiVersion</code>.' },
+    { title: 'Verify. The operator reconciles and shakes hands.', nodes: ['O', 'M'], edges: ['O-M'], body: 'The operator creates the Deployment, the Service and a NetworkPolicy, runs an MCP <code>initialize</code> against the Service and writes the status: <code>Accepted</code>, <code>Available</code>, <code>Verified</code> and <code>verifiedEndpointURL</code>; the <code>v1alpha1</code> build writes <code>Accepted</code>, <code>Ready</code> and <code>address.url</code>. A 401 from a <code>require_oauth</code> server counts as reachable, so the condition is <code>True</code> and <code>serverInfo</code> stays empty. On the cluster this took 4 seconds.' },
+    { title: 'Discover. The package admits the object.', nodes: ['M', 'D'], edges: ['M-D'], body: '<code>discovery/mcpserver</code> admits an <code>MCPServer</code> with the label whose three conditions are <code>True</code> for the current generation and whose endpoint is set. Under <code>v1alpha1</code> the object is converted first. Section 3.4 has every gate.' },
+    { title: 'Connect. The host attaches the producer.', nodes: ['D', 'H', 'S', 'K'], edges: ['D-H', 'H-S', 'S-K'], body: 'One <code>mcp.Client</code> per <code>Server</code>, <code>gosdk.Attach</code> with <code>ProducerID</code> from the <code>Server</code>, the caller’s token on every request. The server forwards the token unchanged and the API server authorizes each tool call as the caller.' },
+    { title: 'Freeze. The same batch as anywhere else.', nodes: ['H'], edges: ['D-H'], body: '<code>binding.Batch()</code> under <code>producer: { id: &lt;ProducerID&gt;, kind: "mcp" }</code>. The producer id is <code>cwa-poc/openshift-mcp-server</code>, the <code>MCPServer</code>’s namespace and name; <code>status.serverInfo</code> is never identity.' }
+  ] });
+
+  /* ===================== 2.3 Item inspector ===================== */
+  var ITEM = { id: 'obs:call_01', slot: 'evidence.tool_results', body: '{"days_since_purchase":12,"order_id":"8821","total":240}', source: 'crm:orders/8821', source_version: 'sha256:59027491febeb808ec68b74b062341be06cb5ee271438f72b2ab758a6b547251', freshness: '2026-09-22T11:59:30Z', scope: '{ "tenant": "northwind", "user": "u_91" }', authority: 'observation', trust: 'unverified', lineage: 'verbatim', injection_risk: 'untrusted_content', eligibility: 'crm-mcp lookup_order result for the order the user named' };
+  var FIELDS = {
+    id: { rule: 'The host’s id for the model’s tool call, <code>Call.ID</code>, required. In the example agent it is the model’s <code>tool_use</code> id, so the observation and the call that made it share one id. A read’s or prompt’s items take the host’s id plus <code>#</code> and the entry index.', hook: 'none; <code>Call.ID</code> or <code>gosdk.Options.ID</code>' },
+    slot: { rule: '<code>evidence.tool_results</code> for a call or a read with purpose <code>tool_results</code>; <code>evidence.knowledge</code> for a read with purpose <code>knowledge</code>. <code>producer.Validate</code> refuses any other slot (R-15).', hook: '<code>Read.Purpose</code>, or <code>gosdk.ForKnowledge(ctx, query)</code>' },
+    body: { rule: '<code>structuredContent</code> in RFC 8785 canonical JSON when present (keys sorted, no whitespace), else the text blocks joined by a blank line; both when <code>isError</code> is true. Here the text block repeats the structure and is dropped in its favour. Fixed by the specification.', hook: 'none' },
+    source: { rule: 'The host’s domain source when <code>Hooks.Source</code> returns one; here the fixture’s template <code>crm:orders/{order_id}</code>. Otherwise <code>mcp:&lt;tool&gt;?&lt;sha256 of the canonical arguments&gt;</code>. Two reads of one source supersede each other under the route’s <code>supersede: source</code>; <code>Options.KeyByCall</code> appends the call id so two side-effecting calls never do.', hook: '<code>Hooks.Source</code>; <code>Options.KeyByCall</code>' },
+    source_version: { rule: '<code>sha256:</code> of the body unless the result names a version of its own, such as a <code>resourceVersion</code>.', hook: '<code>Hooks.Version</code>' },
+    freshness: { rule: '<code>Call.ReceivedAt</code>, the host’s clock, required. A fixed clock makes a recording replayable and the fixtures deterministic.', hook: 'none; <code>gosdk.Options.Now</code>' },
+    scope: { rule: 'Copied from <code>Context.Scope</code>: tenant, user, session, task, locale, step. Keys the host did not set are not set. A <code>cacheScope: private</code> read without tenant or user is an error.', hook: 'none; <code>Options.PublicScope</code> for <code>cacheScope: public</code> reads' },
+    authority: { rule: '<code>observation</code>, always. Fixed by the specification: the slot’s authority is the slot’s.', hook: 'none' },
+    trust: { rule: '<code>unverified</code>, always. Fixed by the specification (R-10).', hook: 'none' },
+    lineage: { rule: '<code>verbatim</code>; <code>extracted</code> after any conversion (an <code>isError</code> body, a resource link rendered as text, a <code>Describer</code>’s text); <code>redacted</code> after <code>Hooks.Redactor</code> changed the body, so the change is visible.', hook: '<code>Hooks.Redactor</code>, <code>Hooks.Describer</code>' },
+    injection_risk: { rule: '<code>untrusted_content</code>; omitted when <code>Context.Verified</code> is true, and the assembler then fills the slot default, which is the same value. The library never writes <code>none</code>, the one value that claims otherwise (R-10).', hook: 'none; <code>Context.Verified</code> from the route policy' },
+    eligibility: { rule: '<code>"&lt;producer id&gt; &lt;tool&gt; result"</code>, never blank; the text that says when the item applies is the application’s language. Here the fixture’s template added "for the order the user named".', hook: '<code>Hooks.Eligibility</code>' }
+  };
+  (function buildFields() {
+    var host = $('#fields'), panel = $('#field-panel');
+    host.innerHTML = Object.keys(ITEM).map(function (k) { return '<button type="button" class="field" data-f="' + k + '" aria-pressed="false"><span class="fk">' + k + '</span><span class="fv">' + esc(ITEM[k]) + '</span></button>'; }).join('');
+    $$('.field', host).forEach(function (el) {
+      el.addEventListener('click', function () {
+        $$('.field', host).forEach(function (o) { o.setAttribute('aria-pressed', 'false'); }); el.setAttribute('aria-pressed', 'true');
+        var k = el.getAttribute('data-f'), f = FIELDS[k];
+        panel.innerHTML = '<span class="lbl">Field</span><h4>' + k + '</h4><dl><dt>value</dt><dd><code style="word-break:break-all">' + esc(ITEM[k]) + '</code></dd><dt>rule</dt><dd>' + f.rule + '</dd><dt>hook</dt><dd>' + f.hook + '</dd></dl>';
+      });
+    });
+  })();
+
+  /* ===================== 2.4 Mapping explorer ===================== */
+  function renderJSON(v, path, out, indent) {
+    var pad = '  '.repeat(indent);
+    if (v && typeof v === 'object' && v.__elided) { out.push('<span class="el">' + esc(v.__elided) + '</span>'); return; }
+    if (Array.isArray(v)) {
+      if (!v.length) { out.push('[]'); return; }
+      out.push('[\n');
+      v.forEach(function (x, i) { out.push(pad + '  '); renderJSON(x, path + '[' + i + ']', out, indent + 1); out.push(i < v.length - 1 ? ',\n' : '\n'); });
+      out.push(pad + ']'); return;
+    }
+    if (v && typeof v === 'object') {
+      var keys = Object.keys(v);
+      if (!keys.length) { out.push('{}'); return; }
+      out.push('{\n');
+      keys.forEach(function (k, i) {
+        out.push(pad + '  <span class="k" data-k="' + esc(k) + '">"' + esc(k) + '"</span>: ');
+        renderJSON(v[k], path + '.' + k, out, indent + 1);
+        out.push(i < keys.length - 1 ? ',\n' : '\n');
+      });
+      out.push(pad + '}'); return;
+    }
+    if (typeof v === 'string') { out.push('<span class="str">' + esc(JSON.stringify(v)) + '</span>'); return; }
+    out.push('<span class="v">' + esc(JSON.stringify(v)) + '</span>');
+  }
+  function jsonHTML(v) { var out = []; renderJSON(v, '', out, 0); return out.join(''); }
+
+  var META_K8S = { 'io.modelcontextprotocol/serverInfo': { name: 'kubernetes-mcp-server', title: 'kubernetes-mcp-server', version: '', websiteUrl: 'https://github.com/containers/kubernetes-mcp-server' } };
+  var CTX_OCP = { producer_id: 'ocp-mcp', received_at: '2026-09-22T12:00:00Z', scope: { tenant: 'acme', user: 'u_91' }, verified: false };
+  var CASES = [
+    { id: 'call-text-blocks', rules: ['R-10', 'R-13'], description: 'A result of several text blocks and no structuredContent becomes one item whose body is the blocks joined by a blank line, lineage verbatim.',
+      input: { calls: [{ arguments: {}, id: 'c1', received_at: '2026-12-11T06:57:07Z', result: { _meta: { 'io.modelcontextprotocol/serverInfo': { name: 'mcp-producer-testserver', version: '0.1.0' } }, content: [{ text: 'Namespace cwa-poc has 3 pods.', type: 'text' }, { text: '2 are Running.', type: 'text' }, { text: '1 is Pending: worker-5d, unschedulable, insufficient cpu.', type: 'text' }], resultType: 'complete' }, tool: 'text_blocks' }], context: CTX_OCP, options: {}, prompts: [], reads: [], recorded_from: { server: 'mcp-producer-testserver', version: '0.1.0' } },
+      output: { excluded: [], items: [{ authority: 'observation', body: 'Namespace cwa-poc has 3 pods.\n\n2 are Running.\n\n1 is Pending: worker-5d, unschedulable, insufficient cpu.', eligibility: 'ocp-mcp text_blocks result', freshness: '2026-12-11T06:57:07Z', id: 'c1', injection_risk: 'untrusted_content', lineage: 'verbatim', scope: { tenant: 'acme', user: 'u_91' }, slot: 'evidence.tool_results', source: 'mcp:text_blocks?44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a', source_version: 'sha256:56412549a2e2c3492f2b2f06c935f7493061ea1149ea8bd19718b3f8da7f0be6', trust: 'unverified' }] },
+      notes: [
+        { k: ['content', 'body'], t: 'Three text blocks, no structuredContent: the body is the blocks joined by a blank line, lineage verbatim.' },
+        { k: ['arguments', 'source'], t: 'No Source hook, so source is mcp:<tool>?<sha256 of the canonical arguments>. The hash is that of {}, the empty arguments.' },
+        { k: ['id'], t: 'The item id is the host’s id for the call, c1.' },
+        { k: ['received_at', 'freshness'], t: 'freshness is the call’s received_at, the host’s clock.' },
+        { k: ['scope', 'verified', 'injection_risk', 'trust'], t: 'scope is copied from the context. verified false gives injection_risk untrusted_content; trust is always unverified.' },
+        { k: ['_meta'], t: '_meta hints are ignored (decision 6).' }
+      ] },
+    { id: 'call-structured-content', rules: ['R-10', 'R-13', 'R-15'], description: 'The worked example of guides/mcp.md: a complete result with structuredContent becomes one evidence.tool_results item whose body is the canonical structuredContent, with a domain source from the host.',
+      input: { recorded_from: { server: 'guides/mcp.md', revision: '2026-07-28', section: 'A worked example' }, context: { producer_id: 'crm-mcp', scope: { tenant: 'northwind', user: 'u_91' }, verified: false, received_at: '2026-09-22T11:59:30Z' }, options: { source_template: 'crm:orders/{order_id}', eligibility_template: '{producer} {tool} result for the order the user named' }, calls: [{ id: 'obs:call_01', tool: 'lookup_order', arguments: { order_id: '8821' }, result: { resultType: 'complete', content: [{ type: 'text', text: '{"order_id": "8821", "total": 240, "days_since_purchase": 12}' }], structuredContent: { order_id: '8821', total: 240, days_since_purchase: 12 }, isError: false } }], reads: [], prompts: [] },
+      output: { excluded: [], items: [{ authority: 'observation', body: '{"days_since_purchase":12,"order_id":"8821","total":240}', eligibility: 'crm-mcp lookup_order result for the order the user named', freshness: '2026-09-22T11:59:30Z', id: 'obs:call_01', injection_risk: 'untrusted_content', lineage: 'verbatim', scope: { tenant: 'northwind', user: 'u_91' }, slot: 'evidence.tool_results', source: 'crm:orders/8821', source_version: 'sha256:59027491febeb808ec68b74b062341be06cb5ee271438f72b2ab758a6b547251', trust: 'unverified' }] },
+      notes: [
+        { k: ['structuredContent', 'body'], t: 'structuredContent is present, so the body is its RFC 8785 canonical form: keys sorted, no whitespace. The text block is not used.' },
+        { k: ['source_template', 'source'], t: 'The fixture names the built-in source hook: a template over the arguments. A host supplies the same through Hooks.Source.' },
+        { k: ['eligibility_template', 'eligibility'], t: 'The eligibility hook, likewise, from a template.' },
+        { k: ['body', 'source_version'], t: 'source_version is the SHA-256 of the body.' },
+        { k: ['recorded_from'], t: 'This is the worked example of the specification’s MCP guide, as a fixture.' }
+      ] },
+    { id: 'call-is-error-structured', rules: ['R-10', 'R-13'], description: 'An isError result that also carries structuredContent, as a Kubernetes Status error does, keeps both: the text, a blank line, then the canonical structuredContent, lineage extracted.',
+      input: { calls: [{ arguments: { apiVersion: 'apps/v1', kind: 'Deployment', name: 'api-7f9c', namespace: 'cwa-poc' }, id: 'c1', received_at: '2026-12-12T01:33:07Z', result: { _meta: META_K8S, content: [{ text: 'failed to get resource: deployments.apps "api-7f9c" not found', type: 'text' }], isError: true, resultType: 'complete', structuredContent: { code: 404, reason: 'NotFound' } }, tool: 'resources_get' }, { arguments: { apiVersion: 'v1', kind: 'Pod', name: 'api-missing', namespace: 'cwa-poc' }, id: 'c2', received_at: '2026-12-12T01:32:41Z', result: { _meta: META_K8S, content: [{ text: 'failed to get resource: pods "api-missing" not found', type: 'text' }], isError: true, resultType: 'complete', structuredContent: { code: 404, reason: 'NotFound' } }, tool: 'resources_get' }], context: CTX_OCP, options: {}, prompts: [], reads: [], recorded_from: { server: 'kubernetes-mcp-server', version: '' } },
+      output: { excluded: [], items: [{ authority: 'observation', body: 'failed to get resource: deployments.apps "api-7f9c" not found\n\n{"code":404,"reason":"NotFound"}', eligibility: 'ocp-mcp resources_get result', freshness: '2026-12-12T01:33:07Z', id: 'c1', injection_risk: 'untrusted_content', lineage: 'extracted', scope: { tenant: 'acme', user: 'u_91' }, slot: 'evidence.tool_results', source: 'mcp:resources_get?6d893f7db3b0ebbe44affa55e2a8591ba9cfbb90f70b6d92b913d45b4a50793a', source_version: 'sha256:5abf547a22a91230e97ea7960caf491f48df903e4d89013519a7493f3cf7bbf3', trust: 'unverified' }, { authority: 'observation', body: 'failed to get resource: pods "api-missing" not found\n\n{"code":404,"reason":"NotFound"}', eligibility: 'ocp-mcp resources_get result', freshness: '2026-12-12T01:32:41Z', id: 'c2', injection_risk: 'untrusted_content', lineage: 'extracted', scope: { tenant: 'acme', user: 'u_91' }, slot: 'evidence.tool_results', source: 'mcp:resources_get?39b09ffcf41fce1fece9d476c6b1f172b58564bd47cc5b89190de6ebd0261fe1', source_version: 'sha256:ec533cfc32b7f2de148a60dd3c468c927ce4468a55d854fcb21a3d09080b0c9b', trust: 'unverified' }] },
+      notes: [
+        { k: ['isError', 'structuredContent', 'body', 'lineage'], t: 'isError with structuredContent: the body is the text, a blank line, then the canonical structuredContent, and lineage is extracted. The guide’s plain body rule would drop the text the model needs (decision 8, upstream issue 25).' },
+        { k: ['recorded_from', '_meta'], t: 'Recorded from kubernetes-mcp-server v0.2.0 running on the cluster, through the probe. _meta is ignored.' },
+        { k: ['arguments', 'source'], t: 'Different arguments give different source hashes, so the two items are two sources and neither supersedes the other.' },
+        { k: ['id'], t: 'An isError result is emitted like any result: the model sees what the server said.' }
+      ] },
+    { id: 'read-ttl-expires', rules: ['R-10', 'R-13'], description: 'A read with a positive ttlMs gets expires = received_at + ttlMs on every item; the item is evidence until then.',
+      input: { calls: [], context: CTX_OCP, options: {}, prompts: [], reads: [{ id: 'r1', received_at: '2026-12-11T06:57:08Z', result: { _meta: { 'io.modelcontextprotocol/serverInfo': { name: 'mcp-producer-testserver', version: '0.1.0' } }, cacheScope: 'public', contents: [{ mimeType: 'text/markdown', text: '# Refund policy\n\nPro plans refund in full within 30 days of purchase.\n', uri: 'test://static/doc.md' }], resultType: 'complete', ttlMs: 3600000 }, uri: 'test://static/doc.md' }, { id: 'r2', received_at: '2026-12-11T06:57:29Z', result: { _meta: { 'io.modelcontextprotocol/serverInfo': { __elided: '{ … the server-everything 2.4.1 serverInfo, with two icons … }' } }, cacheScope: 'public', contents: [{ mimeType: 'text/markdown', text: { __elided: '"# Everything Server - Project Structure …" (17,896 characters; shown shortened on this page)' }, uri: 'demo://resource/static/document/structure.md' }], resultType: 'complete', ttlMs: 3600000 }, uri: 'demo://resource/static/document/structure.md' }], recorded_from: { server: 'mcp-servers/everything', version: '2.4.1' } },
+      output: { excluded: [], items: [{ authority: 'observation', body: '# Refund policy\n\nPro plans refund in full within 30 days of purchase.\n', eligibility: 'ocp-mcp resource test://static/doc.md', expires: '2026-12-11T07:57:08Z', freshness: '2026-12-11T06:57:08Z', id: 'r1#0', injection_risk: 'untrusted_content', lineage: 'verbatim', scope: { tenant: 'acme', user: 'u_91' }, slot: 'evidence.tool_results', source: 'test://static/doc.md', source_version: 'sha256:cc125a3b64f70105f9af4bd01f41c2fd1f9eccc6fd3da87bcba42bf17f138d03', trust: 'unverified' }, { authority: 'observation', body: { __elided: '"# Everything Server - Project Structure …" (17,896 characters; shown shortened on this page)' }, eligibility: 'ocp-mcp resource demo://resource/static/document/structure.md', expires: '2026-12-11T07:57:29Z', freshness: '2026-12-11T06:57:29Z', id: 'r2#0', injection_risk: 'untrusted_content', lineage: 'verbatim', scope: { tenant: 'acme', user: 'u_91' }, slot: 'evidence.tool_results', source: 'demo://resource/static/document/structure.md', source_version: 'sha256:19296d72ba3efab2012a779c882c88db12e3486c8747b856371aa6639c85e30a', trust: 'unverified' }] },
+      notes: [
+        { k: ['ttlMs', 'received_at', 'expires'], t: 'ttlMs 3600000 gives expires = received_at + one hour on every item of the read. The item is evidence until then; the binding lists it as excluded, reason expired, in the first batch after.' },
+        { k: ['reads', 'id'], t: 'One item per contents entry, id <read id>#<index>: r1#0 and r2#0.' },
+        { k: ['uri', 'source', 'eligibility'], t: 'A resource’s source is its uri unless Hooks.ReadSource replaces it; eligibility is "<producer> resource <uri>".' },
+        { k: ['slot'], t: 'Read.Purpose was not set, so the purpose is tool_results and the slot evidence.tool_results. A knowledge read would need a Rerank score.' },
+        { k: ['cacheScope', 'scope'], t: 'cacheScope public with no Options.PublicScope: the items carry Context.Scope.' },
+        { k: ['recorded_from'], t: 'The second read is recorded from the reference server, @modelcontextprotocol/server-everything 2.4.1. Its 17,896-character body is shortened on this page only; the fixture holds it whole.' }
+      ] },
+    { id: 'tool-proposal-hash-changed', rules: ['R-15'], description: 'A listed tool whose definition hash differs from the reviewed one is declined as hash_changed and not admitted; the other listed tools are unaffected.', outLabel: 'expected.report.json',
+      input: { calls: [], context: CTX_OCP, options: {}, prompts: [], reads: [], recorded_from: { server: 'mcp-producer-testserver', version: '0.1.0' }, tools: { allowlist: { producer: 'capability-policy', routes: { 'ops-chat': { tools: { 'tool:ocp-mcp/echo_structured': {}, 'tool:ocp-mcp/pods_table': { hash: 'sha256:0000000000000000000000000000000000000000000000000000000000000000' }, 'tool:ocp-mcp/resources_get': {} }, users: ['u_91'] } }, source: 'allowlist.json', version: 'v2' }, list: [{ annotations: { idempotentHint: false, readOnlyHint: true }, description: 'Echoes text as structured content.', inputSchema: { properties: { text: { type: 'string' } }, required: ['text'], type: 'object' }, name: 'echo_structured' }, { annotations: { idempotentHint: false, readOnlyHint: true }, description: "Lists pods as a table, in pages of two, like the reference server's pods_list.", inputSchema: { properties: { continue: { type: 'string' } }, type: 'object' }, name: 'pods_table' }, { annotations: { idempotentHint: false, readOnlyHint: true }, description: "Gets one object as YAML, like the reference server's resources_get.", inputSchema: { properties: { apiVersion: { type: 'string' }, kind: { type: 'string' }, name: { type: 'string' }, namespace: { type: 'string' } }, required: ['apiVersion', 'kind', 'name'], type: 'object' }, name: 'resources_get' }, { __elided: '… 13 more definitions: add_to_basket, annotated, audio, embedded_resource, empty, image, image_only, is_error_structured, is_error_text, long_log, resource_links, secret, text_blocks' }] } },
+      output: { proposals: { admitted: [{ authority: 'governing', body: '{"description":"Echoes text as structured content.","inputSchema":{"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"name":"echo_structured"}', eligibility: 'allow-list v2 route ops-chat admits tool:ocp-mcp/echo_structured', freshness: '2026-09-22T12:00:00Z', id: 'tool:ocp-mcp/echo_structured', injection_risk: 'none', lineage: 'verbatim', slot: 'governance.capabilities', source: 'allowlist.json', source_version: 'v2+sha256:0a2aea5ce410735ab943a0588237e648c639bbf3140f311242c3bc184f5d7e3e', trust: 'verified' }, { authority: 'governing', body: '{"description":"Gets one object as YAML, like the reference server\'s resources_get.","inputSchema":{"properties":{"apiVersion":{"type":"string"},"kind":{"type":"string"},"name":{"type":"string"},"namespace":{"type":"string"}},"required":["apiVersion","kind","name"],"type":"object"},"name":"resources_get"}', eligibility: 'allow-list v2 route ops-chat admits tool:ocp-mcp/resources_get', freshness: '2026-09-22T12:00:00Z', id: 'tool:ocp-mcp/resources_get', injection_risk: 'none', lineage: 'verbatim', slot: 'governance.capabilities', source: 'allowlist.json', source_version: 'v2+sha256:75a35e02489de8808b803dc581bcee003392c9a0774c522c42d003284f79c2ce', trust: 'verified' }], declined: [{ id: 'tool:ocp-mcp/add_to_basket', reason: 'not_listed' }, { __elided: '… 9 more not_listed …' }, { detail: 'approved sha256:0000000000000000000000000000000000000000000000000000000000000000', id: 'tool:ocp-mcp/pods_table', reason: 'hash_changed' }, { id: 'tool:ocp-mcp/resource_links', reason: 'not_listed' }, { id: 'tool:ocp-mcp/secret', reason: 'not_listed' }, { id: 'tool:ocp-mcp/text_blocks', reason: 'not_listed' }], grant: { allow_list_version: 'v2', allowed_ids: ['tool:ocp-mcp/echo_structured', 'tool:ocp-mcp/resources_get'], policy_producer: 'capability-policy' } }, suppressed: [] },
+      notes: [
+        { k: ['hash', 'detail', 'reason'], t: 'pods_table is listed with a reviewed hash that no longer matches its definition: declined as hash_changed, with the approved hash in detail. The other listed tools are unaffected.' },
+        { k: ['admitted', 'slot', 'source_version'], t: 'The admitted definitions become governance.capabilities items under the policy’s own producer, capability-policy, with source_version <allow-list version>+sha256:<hash> (decision 5).' },
+        { k: ['annotations'], t: 'Annotations such as readOnlyHint ride beside the proposal for a policy that trusts the server; they are not in the body or the hash.' },
+        { k: ['allowed_ids', 'grant'], t: 'The grant names only the admitted ids. The example agent’s guard admits a tool call only when tool:<server>/<name> is in allowed_ids.' },
+        { k: ['allowlist', 'users'], t: 'The stub policy is a file of routes, tool ids, reviewed hashes and users. A real policy owes the same decisions.' }
+      ],
+      batchNote: 'expected.batch.json for this case is { "excluded": [], "items": [] }: tool definitions never become items of the mcp producer (R-15). The report is the output.' }
+  ];
+  (function buildCases() {
+    var picker = $('#case-picker'), head = $('#case-head'), inEl = $('#case-in'), outEl = $('#case-out'), notes = $('#case-notes'), outLbl = $('#case-out-lbl');
+    picker.innerHTML = CASES.map(function (c, i) { return '<button type="button" role="tab" data-i="' + i + '" aria-pressed="' + (i === 0) + '">' + c.id + '</button>'; }).join('');
+    function show(i) {
+      var c = CASES[i];
+      $$('button', picker).forEach(function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
+      head.innerHTML = '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><code>conformance/cases/' + c.id + '/</code>' + c.rules.map(function (r) { return '<span class="chip r-gate">' + r + '</span>'; }).join('') + '</div><p>' + esc(c.description) + '</p>' + (c.batchNote ? '<p class="s m">' + esc(c.batchNote) + '</p>' : '');
+      outLbl.textContent = c.outLabel || 'expected.batch.json';
+      inEl.innerHTML = jsonHTML(c.input); outEl.innerHTML = jsonHTML(c.output);
+      notes.innerHTML = c.notes.map(function (n, k) { return '<div class="note" data-n="' + k + '" tabindex="0"><b>' + n.k.join(' · ') + '</b><span>' + esc(n.t) + '</span></div>'; }).join('');
+      $$('.note', notes).forEach(function (el) {
+        var keys = c.notes[+el.getAttribute('data-n')].k;
+        function on() { el.classList.add('on'); $$('.k', head.parentNode).forEach(function (k) { k.classList.toggle('hl', keys.indexOf(k.getAttribute('data-k')) >= 0); }); }
+        function off() { el.classList.remove('on'); $$('.k.hl', head.parentNode).forEach(function (k) { k.classList.remove('hl'); }); }
+        el.addEventListener('mouseenter', on); el.addEventListener('mouseleave', off); el.addEventListener('focus', on); el.addEventListener('blur', off);
+      });
+    }
+    picker.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(+b.getAttribute('data-i')); });
+    show(0);
+  })();
+
+  /* ===================== 2.6 Hooks ===================== */
+  var HOOKS = [
+    { n: 'Source', why: 'A domain source such as k8s:<cluster>/<kind>/<namespace>/<name> lets two reads of one object supersede each other under the route’s supersede: source. The library sees a tool name and arguments; only the host knows which arguments name the same object.', d: 'mcp:<tool>?<sha256 of arguments>: two identical calls supersede, two different ones do not.' },
+    { n: 'Version', why: 'Some results name a version of their own, such as a resourceVersion. The library cannot find it in an arbitrary result.', d: 'sha256: of the body.' },
+    { n: 'Eligibility', why: 'The text that says when the item applies is the application’s language.', d: '"<producer> <tool> result".' },
+    { n: 'Redactor', why: 'What is sensitive depends on the deployment. The hook marks the item lineage: redacted so the change is visible.', d: 'none.' },
+    { n: 'Describer, DescribeResource', why: 'Text for an image, audio or blob needs a model or a service the library does not have. The hook names the lineage it produced, extracted or generated.', d: 'the block is suppressed as non_text.' },
+    { n: 'Rerank', why: 'A knowledge item needs a relevance score against the query (R-13, R-18); ranking is the application’s, before the freeze.', d: 'the read falls back to evidence.tool_results and is reported as no_rerank.' },
+    { n: 'ResourceSource, ReadSource', why: 'A domain source for a resource, as Source is for a call.', d: 'the resource URI.' },
+    { n: 'Variants', why: 'Shorter forms of a body let the assembler shorten before it omits (R-16, R-18). The host computes and caches them by content hash; the library passes them.', d: 'none.' },
+    { n: 'Options: KeyByCall, TokenBudgets, NoVariants', why: 'Only the host knows which tools have effects, which results are unbounded such as a log, and which output must stay whole, such as a result that carries a token the next call must present. KeyByCallFromAnnotations reads the server’s readOnlyHint when the route marks the server verified.', d: 'off; no budget; variants allowed.' }
+  ];
+  $('#hooks').innerHTML = HOOKS.map(function (h, i) { return '<div class="card r-core"><h4><span class="badge">' + (i + 1) + '</span><span class="mono" style="font-size:13px">' + esc(h.n) + '</span></h4><p class="s">' + esc(h.why) + '</p><p class="s m"><b>Default:</b> ' + esc(h.d) + '</p></div>'; }).join('');
+
+  /* ===================== 2.8 Trace chart (call 02) ===================== */
+  var TRACE = [
+    { id: 'policy:checkout-qa', slot: 'governance.instructions', t: 96 },
+    { id: 'tool:fs/directory_tree', slot: 'governance.capabilities', t: 370 },
+    { id: 'tool:fs/list_allowed_directories', slot: 'governance.capabilities', t: 102 },
+    { id: 'tool:fs/list_directory', slot: 'governance.capabilities', t: 168 },
+    { id: 'tool:fs/read_text_file', slot: 'governance.capabilities', t: 265 },
+    { id: 'tool:fs/search_files', slot: 'governance.capabilities', t: 354 },
+    { id: 'tool:git/git_log', slot: 'governance.capabilities', t: 344 },
+    { id: 'tool:git/git_show', slot: 'governance.capabilities', t: 138 },
+    { id: 'turn:2', slot: 'interaction.history', t: 17 },
+    { id: 'task:state', slot: 'state.task', t: 7 },
+    { id: 'toolu_019UinJnnygCgWtTMkE7gSxs', slot: 'evidence.tool_results', t: 26 },
+    { id: 'turn:1', slot: 'interaction.query', t: 97 }
+  ];
+  (function buildTrace() {
+    var host = $('#trace-chart'), max = 400, html = '', last = null;
+    TRACE.forEach(function (r) {
+      if (r.slot !== last) { html += '<div class="grp"><span class="chip r-' + ROLE[r.slot] + '">' + r.slot + '</span></div>'; last = r.slot; }
+      html += '<div class="row" data-tip="' + esc(r.id + ': ' + r.t + ' tokens, slot ' + r.slot) + '"><span class="id">' + esc(r.id) + '</span><span class="bar"><i style="width:' + (r.t / max * 100) + '%"></i></span><span class="val">' + fmt(r.t) + '</span></div>';
+    });
+    html += '<div class="axis"><span></span><span class="ticks"><span>0</span><span>100</span><span>200</span><span>300</span><span>400 tokens</span></span><span></span></div>';
+    host.innerHTML = html;
+  })();
+
+  /* ===================== 3.3 Annotated manifest ===================== */
+  var TOML = [
+    { l: 'port = "8080"', r: 'The container port the Service fronts; the operator’s Service URL ends in :8080/mcp.' },
+    { l: 'read_only = true', r: 'OpenShift’s default. The server registers read-only tools only; tools/list already reflects it. The capability policy decides on top of it, per route and user.' },
+    { l: 'toolsets = ["core", "config"]', r: 'OpenShift’s default toolsets. The upstream image has the same toolsets and config keys as the downstream build.' },
+    { l: 'stateless = true', r: 'No sessions and no list_changed notifications. The host relists tools per session. spec.mcp.stateless says the same to the operator.' },
+    { l: 'require_oauth = true', r: 'Every request must carry a bearer token. The operator’s unauthenticated handshake gets a 401, which it counts as reachable.' },
+    { l: 'skip_jwt_verification = true', r: 'OpenShift OAuth tokens are opaque (sha256~...), so there is nothing to verify locally; the API server authorizes them. With an OIDC provider, authorization_url replaces this and the server validates each token first.' },
+    { l: 'cluster_auth_mode = "passthrough"', r: 'The server forwards the caller’s token to the API server unchanged, so each tool call is authorized as the caller. Section 3.5.' }
+  ];
+  var SPEC = [
+    { l: 'labels:\n  mcp.opendatahub.io/cwa-producer: "true"', r: 'The opt-in label discovery/mcpserver watches (Options.Label). The name awaits agreement with Open Data Hub’s maintainers; the operator note in upstream/ is drafted.' },
+    { l: 'containerImage:\n  ref: quay.io/containers/kubernetes_mcp_server@sha256:2435ffc7…', r: 'The upstream release v0.2.0 the server repository merges from: public, pinned by digest. The downstream openshift-mcp-server image is not readable anonymously and would need a pull secret and a digest taken after skopeo login.' },
+    { l: 'storage:\n  - path: /etc/kubernetes-mcp-server\n    source: { type: ConfigMap, configMap: { name: openshift-mcp-server-config } }', r: 'The ConfigMap above, mounted; arguments pass --config /etc/kubernetes-mcp-server/config.toml.' },
+    { l: 'mcp:\n  stateless: true', r: 'Tells the operator what config.toml tells the server. Server.Stateless carries it to the host.' },
+    { l: 'runtime:\n  security:\n    serviceAccountName: openshift-mcp-server', r: 'A ServiceAccount without a cluster role. With require_oauth no call reaches the API server under the pod identity.' },
+    { l: '# no network.ingressFrom', r: 'The operator writes a NetworkPolicy either way. Without ingressFrom, the open posture (the operator’s default, and what OpenShift AI 3.5.6 deploys) admits any source on the server port. A restricted-posture cluster adds the agent pod here and must list the operator pod too, or Verified never becomes True. v1alpha1 has no network section.' }
+  ];
+  (function buildCfg() {
+    var panel = $('#cfg-panel');
+    function build(host, rows, label) {
+      host.innerHTML = rows.map(function (r, i) { return '<button type="button" data-i="' + i + '" aria-pressed="false">' + (r.l.charAt(0) === '#' ? '<span class="c">' + esc(r.l) + '</span>' : esc(r.l)) + '</button>'; }).join('');
+      host.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        $$('.cfg button').forEach(function (o) { o.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', 'true');
+        var r = rows[+b.getAttribute('data-i')];
+        panel.innerHTML = '<span class="lbl">' + label + '</span><h4>' + esc(r.l.split('\n')[0]) + '</h4><p class="s">' + esc(r.r) + '</p>';
+      });
+    }
+    build($('#cfg-toml'), TOML, 'config.toml'); build($('#cfg-spec'), SPEC, 'MCPServer spec');
+  })();
+
+  /* ===================== 3.4 Gate simulator ===================== */
+  var G = { version: 'v1alpha1', label: true, ns: true, current: true, accepted: 'True', available: 'True', verified: 'True', ready: 'available', endpoint: true };
+  var READY = { available: 'Ready=True, reason Available', handshake: 'Ready: handshake failure', other: 'Ready=False, another reason' };
+  function gateCtrls() {
+    var h = '';
+    h += '<div class="ctrl"><label for="g-version">API version the cluster serves</label><select id="g-version"><option value="v1alpha1"' + (G.version === 'v1alpha1' ? ' selected' : '') + '>mcp.x-k8s.io/v1alpha1 (OpenShift AI 3.5)</option><option value="v1"' + (G.version === 'v1' ? ' selected' : '') + '>mcp.x-k8s.io/v1 (the operator’s stored version)</option></select></div>';
+    h += sw('label', 'Label <code>mcp.opendatahub.io/cwa-producer: "true"</code>', G.label);
+    h += sw('ns', 'Namespace <code>cwa-poc</code> is in <code>Options.Namespaces</code>', G.ns);
+    h += sw('current', '<code>status.observedGeneration == metadata.generation</code>', G.current);
+    h += '<div class="ctrl"><label for="g-accepted">Condition <code>Accepted</code></label>' + sel('accepted', ['True', 'False', 'Unknown'], G.accepted) + '</div>';
+    if (G.version === 'v1') {
+      h += '<div class="ctrl"><label for="g-available">Condition <code>Available</code></label>' + sel('available', ['True', 'False', 'Unknown'], G.available) + '</div>';
+      h += '<div class="ctrl"><label for="g-verified">Condition <code>Verified</code></label>' + sel('verified', ['True', 'False', 'Unknown'], G.verified) + '</div>';
+    } else {
+      h += '<div class="ctrl"><label for="g-ready">Condition <code>Ready</code> (converted by <code>FromV1alpha1</code>)</label><select id="g-ready">' + Object.keys(READY).map(function (k) { return '<option value="' + k + '"' + (G.ready === k ? ' selected' : '') + '>' + READY[k] + '</option>'; }).join('') + '</select></div>';
+    }
+    h += sw('endpoint', (G.version === 'v1' ? '<code>status.verifiedEndpointURL</code>' : '<code>status.address.url</code>') + ' is set', G.endpoint);
+    return h;
+  }
+  function sw(k, label, on) { return '<div class="ctrl"><label for="g-' + k + '">' + label + '</label><button type="button" class="switch" role="switch" id="g-' + k + '" data-k="' + k + '" aria-checked="' + on + '"><span class="sr" hidden>' + k + '</span></button></div>'; }
+  function sel(k, opts, v) { return '<select id="g-' + k + '" data-k="' + k + '">' + opts.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>'; }
+  function evalGates() {
+    var av = G.available, ve = G.verified, conv = null;
+    if (G.version === 'v1alpha1') {
+      if (G.ready === 'available') { av = 'True'; ve = 'True'; conv = 'Ready=True/Available gives Available=True and Verified=True.'; }
+      else if (G.ready === 'handshake') { av = 'True'; ve = 'False'; conv = 'A handshake failure gives Available=True and Verified=False.'; }
+      else { av = 'False'; ve = 'Unknown'; conv = 'Any other Ready gives Available that status and Verified=Unknown.'; }
+    }
+    var gates = [
+      { n: 'Opt-in label', ok: G.label, code: 'not_labelled' },
+      { n: 'Namespace in Options.Namespaces', ok: G.ns, code: 'namespace' },
+      { n: 'Status current', ok: G.current, code: 'stale_status' },
+      { n: 'Accepted', ok: G.accepted === 'True', code: 'Accepted_' + G.accepted },
+      { n: 'Available', ok: av === 'True', code: 'Available_' + av },
+      { n: 'Verified', ok: ve === 'True', code: 'Verified_' + ve },
+      { n: 'Endpoint set', ok: G.endpoint, code: 'no_verified_endpoint' }
+    ];
+    var failed = null, rows = gates.map(function (g) {
+      var cls = failed ? 'skip' : (g.ok ? 'ok' : 'no'); if (!failed && !g.ok) failed = g;
+      return '<div class="' + cls + '"><span>' + g.n + '</span>' + (cls === 'no' ? '<code>' + g.code + '</code>' : '<span></span>') + '</div>';
+    }).join('');
+    var v = $('#gate-verdict');
+    v.className = 'verdict ' + (failed ? 'no' : 'ok');
+    v.innerHTML = '<span class="lbl">' + (failed ? 'Not admitted · reason ' : 'Admitted') + '</span>' + (failed ? '<h4 class="mono">' + failed.code + '</h4>' : '<h4 class="mono">Server{ ProducerID: "cwa-poc/openshift-mcp-server", Endpoint: "http://openshift-mcp-server.cwa-poc.svc.cluster.local:8080/mcp", Stateless: true, APIVersion: "' + G.version + '" }</h4>') +
+      (conv ? '<p class="s">' + conv + '</p>' : '') + '<div class="gates">' + rows + '</div>' +
+      (failed ? '<p class="s">A Reconciler reports Removed with this reason when an admitted server stops passing.</p>' : '<p class="s">A Reconciler reports Added, and Updated only when the endpoint, producer id, TLS, statelessness or generation changes. A change to status.serverInfo alone produces no event.</p>');
+  }
+  (function buildGate() {
+    var ctrls = $('#gate-ctrls');
+    function render() { ctrls.innerHTML = gateCtrls(); evalGates(); }
+    ctrls.addEventListener('click', function (e) { var b = e.target.closest('.switch'); if (!b) return; var k = b.getAttribute('data-k'); G[k] = !G[k]; render(); $('#g-' + k).focus(); });
+    ctrls.addEventListener('change', function (e) { var s = e.target; if (s.tagName !== 'SELECT') return; var id = s.id.slice(2); G[id] = s.value; render(); $('#g-' + id).focus(); });
+    render();
+  })();
+
+  /* ===================== 3.5 Identity ===================== */
+  var WHO = {
+    laptop: { cards: [
+        { r: 'user', h: 'Caller', p: 'A person logged in with <code>oc</code>. <code>oc whoami -t &gt; &lt;file&gt;</code> saves their token; <code>oc port-forward</code> reaches the Service.' },
+        { r: 'core', h: 'Host', p: 'The agent on the laptop, <code>-profile cluster -mcp-token-file &lt;file&gt;</code>. The token goes on every request through the transport’s <code>HTTPClient</code>.' },
+        { r: 'store', h: 'openshift-mcp-server', p: '<code>require_oauth</code> rejects a request without a token. <code>passthrough</code> forwards it unchanged.' },
+        { r: 'core', h: 'API server', p: 'Authorizes each tool call as the person. Their RBAC bounds what the tools read.' }
+      ], kv: [['token', 'oc whoami -t, in a file'], ['scope.user', 'caller (the -user flag)'], ['scope.tenant', 'cwa-poc (the MCPServer’s namespace, unless -tenant names another)'], ['producer id', 'cwa-poc/openshift-mcp-server'], ['recorded as', 'runs/2026-12-12/cluster-anthropic, cluster-openai']] },
+    pod: { cards: [
+        { r: 'user', h: 'Caller', p: 'The pod’s service account <code>cwa-agent</code>. Its token is mounted at <code>/var/run/secrets/kubernetes.io/serviceaccount/token</code>.' },
+        { r: 'core', h: 'Host', p: '<code>cwa-run</code> in the pod, in the server’s namespace; no port-forward. It passes the mounted token with <code>-mcp-token-file</code>.' },
+        { r: 'store', h: 'openshift-mcp-server', p: 'The same server, reached by its Service name. The operator’s open-posture NetworkPolicy admitted the pod.' },
+        { r: 'core', h: 'API server', p: 'Authorizes each tool call as the service account. Its Role is the whole of what the tools may read: pods, services, events, deployments, replicasets, and mcpservers for discovery.' }
+      ], kv: [['token', 'the mounted service account token'], ['scope.user', 'system:serviceaccount:cwa-poc:cwa-agent'], ['scope.tenant', 'cwa-poc'], ['producer id', 'cwa-poc/openshift-mcp-server'], ['recorded as', 'runs/2026-12-12/pod-openai']] }
+  };
+  (function buildWho() {
+    var flow = $('#who-flow'), kv = $('#who-kv'), picker = $('#who-picker');
+    function show(k) {
+      $$('button', picker).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-who') === k)); });
+      flow.innerHTML = WHO[k].cards.map(function (c) { return '<div class="card r-' + c.r + '"><h4>' + c.h + '</h4><p>' + c.p + '</p></div>'; }).join('');
+      kv.innerHTML = WHO[k].kv.map(function (p) { return '<dt>' + esc(p[0]) + '</dt><dd>' + esc(p[1]) + '</dd>'; }).join('');
+    }
+    picker.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(b.getAttribute('data-who')); });
+    show('laptop');
+  })();
+
+  /* ===================== 3.7 Cluster runs ===================== */
+  var RUNS = [
+    { name: 'cluster-anthropic', model: 'claude-opus-5-5, Messages API', path: 'port-forward · caller’s token', secs: 7, pass: true, note: 'Pod Running, image by digest, service account, port 8080, one Service with its selector.',
+      calls: [{ items: 8, inp: 202, cache: 0, write: 3075, out: 176, tools: 'pods_list_in_namespace, resources_list Service' }, { items: 11, inp: 840, cache: 3075, out: 113, tools: 'pods_get' }, { items: 13, inp: 4288, cache: 3075, out: 297, tools: 'the answer' }] },
+    { name: 'cluster-openai', model: 'qwen3-8b, vLLM on the cluster', path: 'port-forward · caller’s token', secs: 20, pass: false, note: 'Image, service account, port and Service given; the pod status omitted, so the check failed on Running.',
+      calls: [{ items: 8, inp: 2019, cache: 0, out: 33, tools: 'pods_list_in_namespace, limit 50' }, { items: 10, inp: 2252, cache: 0, out: 48, tools: 'pods_get' }, { items: 12, inp: 4576, cache: 0, out: 37, tools: 'resources_list Service' }, { items: 14, inp: 4767, cache: 0, out: 157, tools: 'the answer' }] },
+    { name: 'pod-openai', model: 'qwen3-8b, vLLM on the cluster', path: 'from the pod · service account token', secs: 23, pass: true, note: 'Pod Running, image by digest, service account, port 8080, the Service. Caller: the service account.',
+      calls: [{ items: 8, inp: 2019, cache: 0, out: 34, tools: 'pods_list_in_namespace' }, { items: 10, inp: 2692, cache: 0, out: 85, tools: 'pods_get, resources_list Service' }, { items: 13, inp: 5186, cache: 0, out: 274, tools: 'the answer' }] }
+  ];
+  (function buildRuns() {
+    var max = 8000;
+    $('#runs').innerHTML = RUNS.map(function (r) {
+      var total = r.calls.reduce(function (a, c) { return a + c.inp; }, 0), cached = r.calls.reduce(function (a, c) { return a + c.cache; }, 0);
+      return '<div class="run frame"><div><span class="lbl">' + r.name + '</span><div class="s" style="margin-top:4px"><b>' + esc(r.model) + '</b><br><span class="m">' + esc(r.path) + '</span></div></div>' +
+        '<div class="chart">' + r.calls.map(function (c, i) {
+          return '<div class="row" data-tip="' + esc('call ' + (i + 1) + ': ' + c.items + ' items; ' + fmt(c.inp) + ' uncached in' + (c.cache ? ', ' + fmt(c.cache) + ' cache read' : '') + (c.write ? ', ' + fmt(c.write) + ' cache write' : '') + '; ' + c.out + ' out; ' + c.tools) + '"><span class="id">call ' + (i + 1) + '</span><span class="bar"><i style="width:' + (c.inp / max * 100) + '%"></i>' + (c.cache ? '<i class="cached" style="left:' + (c.inp / max * 100) + '%;width:' + (c.cache / max * 100) + '%"></i>' : '') + '</span><span class="val">' + fmt(c.inp + c.cache) + '</span></div>';
+        }).join('') + '<div class="axis"><span></span><span class="ticks"><span>0</span><span>4,000</span><span>8,000</span></span><span></span></div></div>' +
+        '<div class="outcome"><span class="' + (r.pass ? 'pass' : 'fail') + '">' + (r.pass ? 'check passed' : 'check failed') + ' · ' + r.calls.length + ' calls in ' + r.secs + ' s</span><span class="m">' + fmt(total) + ' uncached input' + (cached ? ', ' + fmt(cached) + ' cached' : '') + '; ' + fmt(r.calls.reduce(function (a, c) { return a + c.out; }, 0)) + ' output tokens</span><span>' + esc(r.note) + '</span></div></div>';
+    }).join('');
+    $('#pod-answer').textContent = 'The pods in the namespace `cwa-poc` are as follows:\n\n1. **cwa-agent-1-build** - Status: Completed\n2. **cwa-agent-2-build** - Status: Completed\n3. **cwa-agent-3-build** - Status: Completed\n4. **cwa-agent-7549cf59cb-9qddk** - Status: Running\n5. **openshift-mcp-server-5f6bbf9b85-shfz4** - Status: Running\n\nFor the pod **openshift-mcp-server-5f6bbf9b85-shfz4**:\n- Full image reference: `quay.io/containers/kubernetes_mcp_server@sha256:2435ffc744a763df4df29369b222ff4dac98a23ac10493ecf464b7ececd483e0`\n- Service account: `openshift-mcp-server`\n- Container port: `8080/TCP`\n\nThe Service in the namespace `cwa-poc` is:\n- **openshift-mcp-server** (Type: ClusterIP, Port: 8080/TCP)';
+  })();
+
+  /* Tooltips on chart rows */
+  document.addEventListener('mouseover', function (e) { var r = e.target.closest('[data-tip]'); if (r) showTip(e, r.getAttribute('data-tip')); });
+  document.addEventListener('mousemove', function (e) { if (tip.style.display === 'block') { var r = e.target.closest('[data-tip]'); if (r) moveTip(e); else hideTip(); } });
+  document.addEventListener('mouseout', function (e) { if (e.target.closest && e.target.closest('[data-tip]') && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('[data-tip]'))) hideTip(); });
+})();
+</script>
+</body>
+</html>

@@ -11,6 +11,7 @@ mcp-producer-go is a Go library that turns the results a Model Context Protocol 
 | If you want to | Go to |
 | :-- | :-- |
 | Understand CWA and this producer from nothing | [`docs/start-here.md`](docs/start-here.md), a reading order with times |
+| Read the same material as one interactive page | [`docs/index.html`](docs/index.html): open it in a browser, or serve `docs/` with GitHub Pages |
 | Put the producer in an application | [How an application uses it](#how-an-application-uses-it) |
 | Run the tests and the fixtures | [Checks](#checks), [Fixtures](#fixtures) |
 | See it work with a model in the loop | [The example agent](#the-example-agent) |
@@ -258,6 +259,7 @@ Commit the refreshed files and the lock together.
 | Document | What it covers |
 | :-- | :-- |
 | [`docs/start-here.md`](docs/start-here.md) | A reading order for a new visitor, the terms, where each open question meets its decision, and how to contribute |
+| [`docs/index.html`](docs/index.html) | One self-contained page in three parts: CWA, the producer within MCP, and the path on OpenShift AI. Its interactive parts use five conformance cases, call 2 of `runs/2026-12-11/anthropic-2`, the server manifest and the three cluster runs. No build and no dependencies; a browser opens it from disk |
 | [`docs/how-it-works.md`](docs/how-it-works.md) | The path from a JSON-RPC result to the model request, each package's part, every hook and why it is one, the SDK's cache, what a host supplies, and the recorded run as the worked example; for a reader who knows MCP and has not read the specification. Its diagram is `svg/how-it-works.svg`, drawn from `how-it-works.mmd` |
 | [`svg/slides/`](svg/slides/README.md) | Ten SVG slides that present the producer in reading order, each standing alone; they supplement `docs/how-it-works.md` |
 | [`docs/SVG-STYLE.md`](docs/SVG-STYLE.md) | How the diagram and the slides are drawn: `svg/sno.svg` is the template whose `<style>` and `<defs>` every file carries, `svg/example.svg` the visual reference, and `svg/tools/svgcheck.cjs` the checker CI runs (`npm install --prefix svg/tools` once, then `node svg/tools/svgcheck.cjs svg/how-it-works.svg svg/slides/*.svg`) |

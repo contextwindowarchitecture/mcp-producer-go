@@ -4,6 +4,8 @@ A reading order through this repository for someone new to Context Window Archit
 
 Sections: 1 what you need, 2 the reading order, 3 the terms, 4 where each question meets its decision, 5 what the repository does not do, 6 contributing.
 
+[`index.html`](index.html) in this directory holds steps 2, 3 and 8 below as one interactive page: the request taken apart, the path of one result, the fixtures, the operator path and the cluster runs. Open it in a browser from a checkout, or serve this directory with GitHub Pages.
+
 ## 1. What you need
 
 | For | Needed |
