@@ -1,14 +1,17 @@
 # openshift-mcp-server under the MCP lifecycle operator, as the CWA producer's
-# reference server on Open Data Hub. Derived from the operator's
-# examples/kubernetes-mcp-server/mcpserver-with-rbac.yaml.
+# reference server on Open Data Hub and OpenShift AI. Derived from the
+# operator's examples/kubernetes-mcp-server/mcpserver-with-rbac.yaml.
 #
-# Before applying, replace <digest> with the digest of the image you reviewed:
+# The image is the upstream release the server repository merges from,
+# quay.io/containers/kubernetes_mcp_server v0.2.0, pinned by digest. The
+# repository is public, so no pull secret is needed. To record a newer digest:
 #
-#   skopeo inspect --format '{{.Digest}}' \
-#     docker://quay.io/redhat-user-workloads/crt-nshift-lightspeed-tenant/openshift-mcp-server:latest
+#   skopeo inspect --override-os linux --override-arch amd64 \
+#     --format '{{.Digest}}' docker://quay.io/containers/kubernetes_mcp_server:v0.2.0
 #
-# The repository is not readable anonymously, so no digest is recorded here.
-# The tag is latest and moves; the digest does not.
+# The downstream image, quay.io/redhat-user-workloads/crt-nshift-lightspeed-tenant/
+# openshift-mcp-server, is not readable anonymously: using it needs a pull
+# secret in this namespace and a digest taken after skopeo login quay.io.
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -55,7 +58,7 @@ spec:
   source:
     type: ContainerImage
     containerImage:
-      ref: quay.io/redhat-user-workloads/crt-nshift-lightspeed-tenant/openshift-mcp-server@sha256:<digest>
+      ref: quay.io/containers/kubernetes_mcp_server@sha256:2435ffc744a763df4df29369b222ff4dac98a23ac10493ecf464b7ececd483e0
   config:
     port: 8080
     arguments:
@@ -72,22 +75,12 @@ spec:
   runtime:
     security:
       serviceAccountName: openshift-mcp-server
-  network:
-    # Under the module operator's restricted posture, setting ingressFrom
-    # replaces the automatic peers: the operator must stay listed or the
-    # server never becomes Verified, and the agent pod that hosts the
-    # producer must be added.
-    ingressFrom:
-      - namespaceSelector:
-          matchLabels:
-            kubernetes.io/metadata.name: opendatahub
-        podSelector:
-          matchLabels:
-            app.kubernetes.io/name: mcp-lifecycle-operator
-            control-plane: controller-manager
-      - namespaceSelector:
-          matchLabels:
-            kubernetes.io/metadata.name: cwa-poc
-        podSelector:
-          matchLabels:
-            app.kubernetes.io/name: cwa-agent
+  # No network.ingressFrom. The operator writes a NetworkPolicy for the
+  # server either way: with ingressFrom set, only the listed peers may reach
+  # the port, whatever the operator's posture; without it, the open posture
+  # (the operator's default, and what the OpenShift AI 3.5 module operator
+  # deploys) admits any source on the server port, and the restricted
+  # posture admits the operator's own pod. A cluster running the restricted
+  # posture adds the agent pod here and must also list the operator pod
+  # (namespace redhat-ods-applications on OpenShift AI, opendatahub on ODH),
+  # or Verified never becomes True.

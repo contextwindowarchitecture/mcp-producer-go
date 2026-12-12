@@ -52,14 +52,16 @@ func TestManifest(t *testing.T) {
 		t.Fatal("no MCPServer")
 	}
 	ref := server.Spec.Source.ContainerImage.Ref
-	if !strings.HasPrefix(ref, "quay.io/redhat-user-workloads/crt-nshift-lightspeed-tenant/openshift-mcp-server@sha256:") {
+	if !strings.HasPrefix(ref, "quay.io/containers/kubernetes_mcp_server@sha256:") || len(ref) != len("quay.io/containers/kubernetes_mcp_server@sha256:")+64 {
 		t.Errorf("image is not pinned by digest: %s", ref)
 	}
 	if server.Spec.MCP.Stateless == nil || !*server.Spec.MCP.Stateless {
 		t.Error("spec.mcp.stateless is not true")
 	}
-	if server.Spec.Network == nil || len(server.Spec.Network.IngressFrom) != 2 {
-		t.Error("ingressFrom must list the operator and the agent")
+	// No ingressFrom: declaring it restricts ingress to the listed peers under
+	// either posture, and the open posture admits any source without it.
+	if server.Spec.Network != nil && len(server.Spec.Network.IngressFrom) > 0 {
+		t.Errorf("ingressFrom is set: %v", server.Spec.Network.IngressFrom)
 	}
 	if len(server.Spec.Config.Arguments) != 2 || server.Spec.Config.Arguments[0] != "--config" {
 		t.Errorf("arguments: %v", server.Spec.Config.Arguments)
