@@ -1,0 +1,161 @@
+# The example agent as a pod in the namespace of the server it calls: the
+# in-cluster path of docs/odh.md with no port-forward. The pod's service
+# account is the caller. Its token goes on every request to the server, which
+# forwards it to the API server under cluster_auth_mode = "passthrough", so
+# the Role below is the whole of what the agent's tools may read. The same
+# role lets discovery/mcpserver list the MCPServer objects.
+#
+# The image is built on the cluster from this checkout by the binary
+# BuildConfig below (README, Use on a cluster) into the ImageStream the
+# Deployment names. The model is the one
+# the environment names; the defaults below are a vLLM server on the same
+# cluster, which needs no key. For the Messages API set CWA_PROVIDER to
+# anthropic, CWA_MODEL to the model id, and add ANTHROPIC_API_KEY from a
+# Secret you create in your own shell:
+#
+#   oc -n cwa-poc create secret generic cwa-agent-anthropic --from-literal=ANTHROPIC_API_KEY=...
+#
+# Recordings land under /runs in the pod (deploy/odh/cwa-run).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cwa-agent
+  namespace: cwa-poc
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: cwa-agent
+  namespace: cwa-poc
+rules:
+  # Discovery: the MCPServer objects with the opt-in label.
+  - apiGroups: ["mcp.x-k8s.io"]
+    resources: ["mcpservers"]
+    verbs: ["get", "list", "watch"]
+  # What the five allowed tools read (examples/agent/profiles.go): pods,
+  # services and events in this namespace, and the workload objects
+  # resources_get may name.
+  - apiGroups: [""]
+    resources: ["pods", "services", "events"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["events.k8s.io"]
+    resources: ["events"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: cwa-agent
+  namespace: cwa-poc
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: cwa-agent
+subjects:
+  - kind: ServiceAccount
+    name: cwa-agent
+    namespace: cwa-poc
+---
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: cwa-agent
+  namespace: cwa-poc
+---
+# oc -n cwa-poc start-build cwa-agent --from-dir=. --follow
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: cwa-agent
+  namespace: cwa-poc
+spec:
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: Dockerfile
+  output:
+    to:
+      kind: ImageStreamTag
+      name: cwa-agent:latest
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cwa-agent
+  namespace: cwa-poc
+  labels:
+    app.kubernetes.io/name: cwa-agent
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cwa-agent
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: cwa-agent
+    spec:
+      serviceAccountName: cwa-agent
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agent
+          image: image-registry.openshift-image-registry.svc:5000/cwa-poc/cwa-agent:latest
+          imagePullPolicy: Always
+          env:
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: POD_SERVICE_ACCOUNT
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.serviceAccountName
+            - name: CWA_PRODUCER
+              value: cwa-poc/openshift-mcp-server
+            - name: CWA_PROVIDER
+              value: openai
+            - name: CWA_MODEL
+              value: qwen3-8b
+            # A headless Service: the name resolves to the pod, so the port
+            # is the container's, not the Service's.
+            - name: CWA_BASE_URL
+              value: http://qwen3-8b-predictor.mortgage-cwa.svc.cluster.local:8080/v1
+            - name: CWA_EFFORT
+              value: ""
+            - name: CWA_MAX_TOKENS
+              value: "4000"
+            - name: CWA_BUDGET
+              value: "10000"
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: cwa-agent-anthropic
+                  key: ANTHROPIC_API_KEY
+                  optional: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: runs
+              mountPath: /runs
+      volumes:
+        - name: runs
+          emptyDir: {}

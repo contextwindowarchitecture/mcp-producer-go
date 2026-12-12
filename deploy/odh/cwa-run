@@ -1,0 +1,44 @@
+#!/bin/bash
+# Entrypoint of the agent pod (deploy/odh/agent.yaml). One run of the
+# in-cluster path, then the pod stays up so that the recording can be copied
+# out and the run repeated:
+#
+#   oc -n cwa-poc logs deploy/cwa-agent
+#   oc -n cwa-poc cp cwa-agent-<pod>:/runs ./runs-from-pod
+#   oc -n cwa-poc exec deploy/cwa-agent -- cwa-run once
+#
+# Settings come from the environment the Deployment sets: CWA_PRODUCER (the
+# MCPServer's <namespace>/<name>), CWA_PROVIDER, CWA_MODEL, CWA_BASE_URL,
+# CWA_EFFORT, CWA_MAX_TOKENS, CWA_BUDGET. The caller is the pod's service
+# account: its token is sent on every request to the server, which forwards it
+# to the API server, and scope.user names it.
+set -u
+ns=${POD_NAMESPACE:?}
+sa=${POD_SERVICE_ACCOUNT:?}
+producer=${CWA_PRODUCER:-$ns/openshift-mcp-server}
+token=/var/run/secrets/kubernetes.io/serviceaccount/token
+dir=/runs/$(date -u +%Y-%m-%dT%H%M%SZ)
+mkdir -p "$dir"
+
+run() {
+  # 1. Discovery: the MCPServer objects the service account may list, and the
+  #    endpoint of the one the route names.
+  list -namespace "$ns" >"$dir/discovery.json" || return 1
+  url=$(list -namespace "$ns" -producer "$producer") || return 1
+  echo "discovered $producer at $url"
+  # 2. The server's tool list, through the producer, as the service account.
+  mcp-producer probe -url "$url" -token-file "$token" tools >"$dir/tools.json" || return 1
+  echo "tools listed into $dir/tools.json"
+  # 3. The agent: one task, recorded, with the model the environment names.
+  agent -profile cluster -mcp-url "$url" -mcp-token-file "$token" -mcp-producer "$producer" \
+    -user "system:serviceaccount:$ns:$sa" \
+    -provider "${CWA_PROVIDER:-openai}" -model "${CWA_MODEL:?}" -base-url "${CWA_BASE_URL:-}" \
+    -effort "${CWA_EFFORT:-}" -max-tokens "${CWA_MAX_TOKENS:-4000}" -budget "${CWA_BUDGET:-10000}" \
+    -record "$dir/run"
+}
+
+if run; then echo "run recorded under $dir"; else echo "run failed; partial recording under $dir"; fi
+case ${1:-} in
+  once) exit 0 ;;
+  *) exec sleep infinity ;;
+esac
