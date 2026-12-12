@@ -158,9 +158,9 @@ title: 09-cluster-run.svg
 ---
 flowchart LR
   %% Cluster: OpenShift 4.22.22 · OpenShift AI 3.5.6 · MCP lifecycle operator serving v1alpha1 · kubernetes-mcp-server v0.2.0 in cwa-poc.
-  %% Path: oc port-forward to the Service · oc whoami -t as the token · producer cwa-poc/openshift-mcp-server · five allowed tools.
+  %% Path: runs 1 and 2: oc port-forward to the Service, oc whoami -t as the token · run 3: a pod in the namespace, its service account token · producer cwa-poc/openshift-mcp-server · five allowed tools.
   %% Task: the pods and their status; the server pod's image, service account and port; the Services.
-  %% Outcome: claude-opus-5-5: three calls in 7 s, the check passed · qwen3-8b: four calls in 20 s, the pod status omitted.
+  %% Outcome: claude-opus-5-5: three calls in 7 s, passed · qwen3-8b: four calls in 20 s, the pod status omitted · qwen3-8b from the pod: three calls in 23 s, passed.
   subgraph A["MESSAGES API, claude-opus-5-5"]
     A1["call 1<br/>8 items · 202 uncached in · 176 out<br/>cache write 3,075<br/>pods_list_in_namespace · resources_list"]
     A2["call 2<br/>11 items · 840 uncached in · 113 out<br/>cache read 3,075<br/>pods_get"]
@@ -176,3 +176,38 @@ flowchart LR
     BA[("answer<br/>image by digest · service account · port 8080 · the Service<br/>pod status omitted: check failed on Running")]
     B1 --> B2 --> B3 --> B4 --> BA
   end
+  subgraph C["FROM THE POD, qwen3-8b"]
+    C1["call 1<br/>8 items · 2,019 in · 34 out<br/>pods_list_in_namespace"]
+    C2["call 2<br/>10 items · 2,692 in · 85 out<br/>pods_get · resources_list Service"]
+    C3["call 3<br/>13 items · 5,186 in · 274 out<br/>the answer, no tool call"]
+    CA[("answer<br/>Running · image by digest · service account · port 8080 · the Service<br/>check passed · caller: the service account")]
+    C1 --> C2 --> C3 --> CA
+  end
+
+---
+title: 10-pod-path.svg
+---
+flowchart TB
+  %% Caller: the pod's service account: its token on every request to the server; scope.user system:serviceaccount:cwa-poc:cwa-agent; the Role is the whole of what the tools may read.
+  %% Image: built on the cluster from the checkout by a binary BuildConfig into an ImageStream; ubi-minimal with agent, mcp-producer and list.
+  %% Network: the operator's open-posture NetworkPolicy admits the pod; a restricted posture needs ingressFrom with the agent and the operator pods.
+  %% Retrieval: oc logs for the run · oc cp /runs for the recording · oc exec cwa-run once to repeat · cleanup.sh removes everything by kind and name.
+  BC["BuildConfig · ImageStream<br/>cwa-agent: start-build --from-dir<br/>Dockerfile at the repository root"]
+  DEP["Deployment cwa-agent<br/>one pod · emptyDir at /runs<br/>entrypoint cwa-run"]
+  SA["ServiceAccount · Role<br/>mcpservers: list<br/>pods, services, events, deployments: get, list"]
+  S1["cwa-run 1: discovery<br/>list -namespace $ns -producer $producer<br/>the endpoint from the MCPServer status<br/>discovery.json kept beside the run"]
+  S2["cwa-run 2: tool list<br/>mcp-producer probe tools<br/>with the service account token<br/>tools.json kept beside the run"]
+  S3["cwa-run 3: the agent<br/>-profile cluster · -user the account<br/>recorded under /runs/<stamp>/run<br/>then sleep: the pod stays up"]
+  K[("API server<br/>authorizes each call as the service account")]
+  SRV[("openshift-mcp-server<br/>Service :8080/mcp<br/>NetworkPolicy: open posture")]
+  M[("model<br/>qwen3-8b on vLLM in mortgage-cwa, or the Messages API with a Secret")]
+  BC -->|"image"| DEP
+  SA -->|"token"| DEP
+  DEP -->|"starts"| S1
+  S1 -->|"endpoint"| S2
+  S2 -->|"tools"| S3
+  S1 -->|"list mcpservers"| K
+  S2 -->|"tools/list"| SRV
+  S3 -->|"tools/call"| SRV
+  S3 -->|"request, response"| M
+  SRV -->|"the caller's token"| K

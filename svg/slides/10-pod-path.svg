@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1262 760" width="1262" height="760" role="img" aria-labelledby="title desc">
+  <title id="title">The agent as a pod</title>
+  <desc id="desc">Slide 10 of 10. A CONSTRAINTS band holds four rows: caller, the pod's service account, its token on every request to the server, scope.user system:serviceaccount:cwa-poc:cwa-agent, and a Role that is the whole of what the tools may read; image, built on the cluster from the checkout by a binary BuildConfig into an ImageStream, ubi-minimal with agent, mcp-producer and list; network, the operator's open-posture NetworkPolicy admits the pod, and a restricted posture would need ingressFrom with the agent and operator pods; retrieval, oc logs for the run, oc cp /runs for the recording, oc exec cwa-run once to repeat, cleanup.sh to remove everything by kind and name. Cards in three rows. Row one: 1 BuildConfig and ImageStream cwa-agent, start-build --from-dir, the Dockerfile at the root; 2 Deployment cwa-agent, one pod, emptyDir at /runs, entrypoint cwa-run; 3 ServiceAccount and Role cwa-agent, mcpservers list, pods, services, events, deployments get and list. Row two, the entrypoint: 4 discovery, list -namespace -producer, the endpoint from the MCPServer status; 5 tool list, mcp-producer probe tools with the token; 6 the agent, -profile cluster, -user the service account, recorded under /runs/&lt;stamp&gt;/run, then sleep. Row three: 7 API server, authorizes as the service account; 8 openshift-mcp-server, Service port 8080 path /mcp, NetworkPolicy open posture; 9 model, qwen3-8b on vLLM in mortgage-cwa, or the Messages API with a Secret. Arrows: BuildConfig to Deployment labelled image; ServiceAccount to Deployment labelled token; Deployment to discovery, discovery to tool list to agent; discovery to the API server labelled list mcpservers; tool list to the server labelled tools/list; agent to the server labelled tools/call; agent to the model labelled request, response; the server to the API server labelled the caller's token. The legend names the data path arrow and the roles cluster objects, the entrypoint, and what it calls.</desc>
+
+  <style>
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .frame { fill: #f6f8fa; stroke: #d0d7de; }
+    .t { fill: #1f2328; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .m { fill: #59636e; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .c { fill: #1f2328; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .h1 { font-size: 24px; font-weight: 700; }
+    .h2 { font-size: 14px; font-weight: 650; }
+    .lbl { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; }
+    .b { font-size: 12px; }
+    .s { font-size: 11px; }
+    .k { font-weight: 650; }
+
+    .src  { fill: #e6f6f4; stroke: #1f8f84; }
+    .gate { fill: #fff4e0; stroke: #c27c0e; }
+    .core { fill: #ecf2ff; stroke: #3b6fd8; }
+    .out  { fill: #f3ecff; stroke: #7a4fd6; }
+    .store{ fill: #eaf7ec; stroke: #2e8b46; }
+    .deny { fill: #fdecec; stroke: #d1242f; }
+    .user { fill: #f6f8fa; stroke: #6e7781; }
+
+    /* badge fills are darker than card strokes so the white digit reaches 4.5:1 */
+    .badge-src  { fill: #1c8278; }
+    .badge-gate { fill: #a3680c; }
+    .badge-core { fill: #3b6fd8; }
+    .badge-out  { fill: #7a4fd6; }
+    .badge-store{ fill: #2c8543; }
+    .badge-t    { fill: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; }
+
+    .flow  { stroke: #57606a; stroke-width: 1.8; fill: none; }
+    .ctl   { stroke: #6e7781; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+    .link  { stroke: #6e7781; stroke-width: 1.6; fill: none; }
+    .rule  { stroke: #d0d7de; stroke-width: 1; }
+    .ah-flow { fill: #57606a; }
+    .ah-ctl  { fill: #6e7781; }
+    .x { stroke: #d1242f; stroke-width: 2; }
+
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; stroke: #30363d; }
+      .frame { fill: #151b23; stroke: #30363d; }
+      .t, .c { fill: #e6edf3; }
+      .m { fill: #9198a1; }
+      .src  { fill: #0f2a28; stroke: #3fb8a9; }
+      .gate { fill: #2e2310; stroke: #e3a33b; }
+      .core { fill: #14213d; stroke: #6d9bff; }
+      .out  { fill: #251a40; stroke: #a888ff; }
+      .store{ fill: #112a19; stroke: #4cc06a; }
+      .deny { fill: #3a1417; stroke: #ff6b6b; }
+      .user { fill: #161b22; stroke: #6e7681; }
+      .badge-src  { fill: #3fb8a9; }
+      .badge-gate { fill: #e3a33b; }
+      .badge-core { fill: #6d9bff; }
+      .badge-out  { fill: #a888ff; }
+      .badge-store{ fill: #4cc06a; }
+      .badge-t    { fill: #0d1117; }
+      .flow  { stroke: #8b949e; }
+      .ctl   { stroke: #768390; }
+      .link  { stroke: #768390; }
+      .rule  { stroke: #30363d; }
+      .ah-flow { fill: #8b949e; }
+      .ah-ctl  { fill: #768390; }
+      .x { stroke: #ff6b6b; }
+    }
+  </style>
+
+  <defs>
+    <marker id="a-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-flow" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="a-ctl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah-ctl" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <!-- Content source: slides.mmd, the block titled 10-pod-path.svg. Edit both together. -->
+  <!-- Canvas -->
+  <rect class="bg" x="0.5" y="0.5" width="1261" height="759" rx="16"/>
+  <!-- Title -->
+  <text class="t h1" x="40" y="46">The agent as a pod</text>
+  <text class="m b" x="40" y="68">deploy/odh/agent.yaml: the host runs in the server's namespace, as its own service account, with no port-forward.</text>
+  <!-- ===== Constraints band ===== -->
+  <text class="m lbl" x="40" y="90">CONSTRAINTS</text>
+  <rect class="frame" x="40" y="98" width="1182" height="156" rx="12"/>
+  <text class="t b k" x="56" y="128">Caller</text>
+  <text class="m b" x="150" y="128">the pod's service account: its token on every request to the server; scope.user system:serviceaccount:cwa-poc:cwa-agent; the Role is the whole of what the tools may read</text>
+  <line class="rule" x1="56" y1="142" x2="1206" y2="142"/>
+  <text class="t b k" x="56" y="160">Image</text>
+  <text class="m b" x="150" y="160">built on the cluster from the checkout by a binary BuildConfig into an ImageStream; ubi-minimal with agent, mcp-producer and list</text>
+  <line class="rule" x1="56" y1="174" x2="1206" y2="174"/>
+  <text class="t b k" x="56" y="192">Network</text>
+  <text class="m b" x="150" y="192">the operator's open-posture NetworkPolicy admits the pod; a restricted posture needs ingressFrom with the agent and the operator pods</text>
+  <line class="rule" x1="56" y1="206" x2="1206" y2="206"/>
+  <text class="t b k" x="56" y="224">Retrieval</text>
+  <text class="m b" x="150" y="224">oc logs for the run · oc cp /runs for the recording · oc exec cwa-run once to repeat · cleanup.sh removes everything by kind and name</text>
+  <!-- 1 BuildConfig · ImageStream -->
+  <rect class="src" x="40" y="290" width="340" height="94" rx="12"/>
+  <circle class="badge-src" cx="58" cy="310" r="10"/><text class="badge-t" x="58" y="314" text-anchor="middle">1</text>
+  <text class="t h2" x="74" y="315">BuildConfig · ImageStream</text>
+  <line class="rule" x1="52" y1="330" x2="368" y2="330"/>
+  <text class="t b" x="52" y="352">cwa-agent: start-build --from-dir</text>
+  <text class="t b" x="52" y="370">Dockerfile at the repository root</text>
+  <!-- 2 Deployment cwa-agent -->
+  <rect class="src" x="470" y="290" width="330" height="94" rx="12"/>
+  <circle class="badge-src" cx="488" cy="310" r="10"/><text class="badge-t" x="488" y="314" text-anchor="middle">2</text>
+  <text class="t h2" x="504" y="315">Deployment cwa-agent</text>
+  <line class="rule" x1="482" y1="330" x2="788" y2="330"/>
+  <text class="t b" x="482" y="352">one pod · emptyDir at /runs</text>
+  <text class="t b" x="482" y="370">entrypoint cwa-run</text>
+  <!-- 3 ServiceAccount · Role -->
+  <rect class="src" x="890" y="290" width="332" height="94" rx="12"/>
+  <circle class="badge-src" cx="908" cy="310" r="10"/><text class="badge-t" x="908" y="314" text-anchor="middle">3</text>
+  <text class="t h2" x="924" y="315">ServiceAccount · Role</text>
+  <line class="rule" x1="902" y1="330" x2="1210" y2="330"/>
+  <text class="t b" x="902" y="352">mcpservers: list</text>
+  <text class="t b" x="902" y="370">pods, services, events, deployments: get, list</text>
+  <!-- 4 cwa-run 1: discovery -->
+  <rect class="core" x="40" y="430" width="340" height="112" rx="12"/>
+  <circle class="badge-core" cx="58" cy="450" r="10"/><text class="badge-t" x="58" y="454" text-anchor="middle">4</text>
+  <text class="t h2" x="74" y="455">cwa-run 1: discovery</text>
+  <line class="rule" x1="52" y1="470" x2="368" y2="470"/>
+  <text class="t b" x="52" y="492">list -namespace $ns -producer $producer</text>
+  <text class="t b" x="52" y="510">the endpoint from the MCPServer status</text>
+  <text class="t b" x="52" y="528">discovery.json kept beside the run</text>
+  <!-- 5 cwa-run 2: tool list -->
+  <rect class="core" x="470" y="430" width="330" height="112" rx="12"/>
+  <circle class="badge-core" cx="488" cy="450" r="10"/><text class="badge-t" x="488" y="454" text-anchor="middle">5</text>
+  <text class="t h2" x="504" y="455">cwa-run 2: tool list</text>
+  <line class="rule" x1="482" y1="470" x2="788" y2="470"/>
+  <text class="t b" x="482" y="492">mcp-producer probe tools</text>
+  <text class="t b" x="482" y="510">with the service account token</text>
+  <text class="t b" x="482" y="528">tools.json kept beside the run</text>
+  <!-- 6 cwa-run 3: the agent -->
+  <rect class="core" x="890" y="430" width="332" height="112" rx="12"/>
+  <circle class="badge-core" cx="908" cy="450" r="10"/><text class="badge-t" x="908" y="454" text-anchor="middle">6</text>
+  <text class="t h2" x="924" y="455">cwa-run 3: the agent</text>
+  <line class="rule" x1="902" y1="470" x2="1210" y2="470"/>
+  <text class="t b" x="902" y="492">-profile cluster · -user the account</text>
+  <text class="t b" x="902" y="510">recorded under /runs/&lt;stamp&gt;/run</text>
+  <text class="t b" x="902" y="528">then sleep: the pod stays up</text>
+  <!-- 7 API server -->
+  <rect class="store" x="40" y="590" width="340" height="94" rx="12"/>
+  <circle class="badge-store" cx="58" cy="610" r="10"/><text class="badge-t" x="58" y="614" text-anchor="middle">7</text>
+  <text class="t h2" x="74" y="615">API server</text>
+  <line class="rule" x1="52" y1="630" x2="368" y2="630"/>
+  <text class="t b" x="52" y="652">authorizes each call</text>
+  <text class="t b" x="52" y="670">as the service account</text>
+  <!-- 8 openshift-mcp-server -->
+  <rect class="store" x="470" y="590" width="330" height="94" rx="12"/>
+  <circle class="badge-store" cx="488" cy="610" r="10"/><text class="badge-t" x="488" y="614" text-anchor="middle">8</text>
+  <text class="t h2" x="504" y="615">openshift-mcp-server</text>
+  <line class="rule" x1="482" y1="630" x2="788" y2="630"/>
+  <text class="t b" x="482" y="652">Service :8080/mcp</text>
+  <text class="t b" x="482" y="670">NetworkPolicy: open posture</text>
+  <!-- 9 model -->
+  <rect class="store" x="890" y="590" width="332" height="94" rx="12"/>
+  <circle class="badge-store" cx="908" cy="610" r="10"/><text class="badge-t" x="908" y="614" text-anchor="middle">9</text>
+  <text class="t h2" x="924" y="615">model</text>
+  <line class="rule" x1="902" y1="630" x2="1210" y2="630"/>
+  <text class="t b" x="902" y="652">qwen3-8b on vLLM in mortgage-cwa, or</text>
+  <text class="t b" x="902" y="670">the Messages API with a Secret</text>
+  <!-- Edges -->
+  <path class="flow" d="M380 337 H468" marker-end="url(#a-flow)"/>
+  <text class="m s" x="392" y="329">image</text>
+  <path class="flow" d="M890 337 H802" marker-end="url(#a-flow)"/>
+  <text class="m s" x="826" y="329">token</text>
+  <path class="flow" d="M635 384 V406 H210 V428" marker-end="url(#a-flow)"/>
+  <text class="m s" x="220" y="420">starts</text>
+  <path class="flow" d="M380 486 H468" marker-end="url(#a-flow)"/>
+  <text class="m s" x="388" y="478">endpoint</text>
+  <path class="flow" d="M800 486 H888" marker-end="url(#a-flow)"/>
+  <text class="m s" x="814" y="478">tools</text>
+  <path class="flow" d="M210 542 V588" marker-end="url(#a-flow)"/>
+  <text class="m s" x="218" y="570">list mcpservers</text>
+  <path class="flow" d="M560 542 V588" marker-end="url(#a-flow)"/>
+  <text class="m s" x="568" y="570">tools/list</text>
+  <path class="flow" d="M1000 542 V566 H700 V588" marker-end="url(#a-flow)"/>
+  <text class="m s" x="708" y="582">tools/call</text>
+  <path class="flow" d="M1100 542 V588" marker-end="url(#a-flow)"/>
+  <text class="m s" x="1108" y="560">request,</text>
+  <text class="m s" x="1108" y="574">response</text>
+  <path class="flow" d="M470 637 H382" marker-end="url(#a-flow)"/>
+  <text class="m s" x="392" y="629">the caller's token</text>
+  <!-- ===== Legend ===== -->
+  <line class="rule" x1="40" y1="694" x2="1222" y2="694"/>
+  <path class="flow" d="M40 722 H76" marker-end="url(#a-flow)"/>
+  <text class="m s" x="86" y="726">data path</text>
+  <rect class="src" x="178" y="714" width="22" height="16" rx="4"/>
+  <text class="m s" x="208" y="726">cluster objects</text>
+  <rect class="core" x="335" y="714" width="22" height="16" rx="4"/>
+  <text class="m s" x="365" y="726">the entrypoint</text>
+  <rect class="store" x="486" y="714" width="22" height="16" rx="4"/>
+  <text class="m s" x="516" y="726">what it calls</text>
+</svg>

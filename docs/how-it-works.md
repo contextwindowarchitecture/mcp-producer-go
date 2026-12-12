@@ -2,7 +2,7 @@
 
 This document explains what the library does with a Model Context Protocol result, for a reader who knows MCP and has not read the Context Window Architecture specification. `README.md` has the install and the two calls; `docs/decisions.md` has every default; `docs/hosting.md` has the findings from running it.
 
-The slides under `svg/slides/` present the same material in nine diagrams, the last two on the Open Data Hub path and the cluster runs. Sections: 1 the terms, 2 what the library does and does not do, 3 the path from a result to a payload, 4 the packages, 5 the hooks and why each is one, 6 the SDK's cache and `expired`, 7 what a host supplies, 8 the worked example, 9 outside and inside OpenShift AI.
+The slides under `svg/slides/` present the same material in ten diagrams, the last three on the Open Data Hub path, the cluster runs and the agent as a pod. Sections: 1 the terms, 2 what the library does and does not do, 3 the path from a result to a payload, 4 the packages, 5 the hooks and why each is one, 6 the SDK's cache and `expired`, 7 what a host supplies, 8 the worked example, 9 outside and inside OpenShift AI.
 
 ## 1. The terms
 
@@ -223,4 +223,4 @@ Inside OpenShift AI the same library is placed differently and changes nothing i
 - `openshift-mcp-server` with `stateless = true` sends no notifications, so the host lists tools per session (section 6).
 - Its error results carry `isError` with `structuredContent`; the body rule keeps the text and the structure (decision 8).
 
-`docs/odh.md` has the manifest, the operator path and what the run on a cluster found. The two runs against an OpenShift AI 3.5.6 cluster, one with the Messages API and one with a model the cluster serves, are under `examples/agent/runs/2026-12-12/` and in `docs/hosting.md`, The cluster runs.
+`docs/odh.md` has the manifest, the operator path and what the run on a cluster found. The three runs against an OpenShift AI 3.5.6 cluster, two through a port-forward with the Messages API and with a model the cluster serves, and one from a pod in the server's namespace, are `examples/agent/runs/2026-12-12/cluster-anthropic`, `cluster-openai` and `pod-openai`.md`, The cluster runs.

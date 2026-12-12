@@ -2,7 +2,7 @@
 
 mcp-producer-go is a Go library that turns the results a Model Context Protocol (MCP) client receives into Context Window Architecture (CWA) producer batches, for applications that assemble model context with a CWA assembler.
 
-Status: candidate reference implementation. The mapper, tool-definition proposals, the allow-list stub policy, a fixture corpus of 31 cases with its runner, the go-sdk binding, an example host that freezes a snapshot and runs `assembler-go` on it, and the `MCPServer` discovery package for Open Data Hub are in place with their tests. Nothing has run against a cluster yet.
+Status: candidate reference implementation. The mapper, tool-definition proposals, the allow-list stub policy, a fixture corpus of 31 cases with its runner, the go-sdk binding, an example host that freezes a snapshot and runs `assembler-go` on it, and the `MCPServer` discovery package for Open Data Hub are in place with their tests. Three runs against an OpenShift AI 3.5.6 cluster are recorded under `examples/agent/runs/2026-12-12/`, one of them from a pod the repository's manifest deploys (`docs/odh.md`).
 
 ## How an application uses it
 
@@ -97,6 +97,19 @@ go run . -root ../.. -provider openai -base-url http://localhost:8000/v1 -model 
 go run . -profile cluster -mcp-url http://localhost:18080/mcp -mcp-token-file <file> -record runs/$(date -u +%F)/cluster-anthropic   # oc port-forward to the server; oc whoami -t > <file>
 ```
 
+The cluster profile's flags:
+
+| Flag | Default | Meaning |
+| :-- | :-- | :-- |
+| `-mcp-url` | `http://localhost:18080/mcp` | The server's Streamable HTTP endpoint, or a port-forward to it |
+| `-mcp-token-file` | none | A file holding the caller's bearer token, sent on every request; `oc whoami -t > <file>` on a laptop, the mounted service account token in a pod |
+| `-mcp-ca-file` | none | A PEM file with the CA that signed the server's certificate, when `spec.transport.tls` is enabled |
+| `-mcp-producer` | `cwa-poc/openshift-mcp-server` | The producer id, the `MCPServer`'s `<namespace>/<name>`; the route's key for the server |
+| `-user` | `caller` | `scope.user`: the caller whose token is forwarded |
+| `-tenant` | the producer's namespace | `scope.tenant`; the snapshot schema requires one |
+
+The model flags (`-provider`, `-model`, `-effort`, `-max-tokens`, `-budget`, `-base-url`, `-token-env`) are the same in both profiles; `go run . -h` lists them all.
+
 A run writes every snapshot, payload, trace, request and response, each server's exchanges and the clock under its directory; `-replay` runs the loop again from those files alone and reports any file that differs. The runs under `examples/agent/runs/` are the worked examples of `docs/how-it-works.md`, and `runs/2026-12-12/` holds the three runs against a cluster; `docs/hosting.md` lists what the agent needed that the library did not give.
 
 ### On the cluster
@@ -113,11 +126,22 @@ oc -n cwa-poc exec deploy/cwa-agent -- cwa-run once                   # run agai
 
 `runs/2026-12-12/pod-openai` is one such run, copied out and replayed in CI like the others.
 
+The Deployment sets the entrypoint's environment:
+
+| Variable | Default in `agent.yaml` | Meaning |
+| :-- | :-- | :-- |
+| `CWA_PRODUCER` | `cwa-poc/openshift-mcp-server` | The `MCPServer` to discover and call |
+| `CWA_PROVIDER`, `CWA_MODEL` | `openai`, `qwen3-8b` | The model client and model id |
+| `CWA_BASE_URL` | the vLLM predictor's pod port in `mortgage-cwa` | The chat-completions root; a headless Service resolves to the pod, so the port is the container's |
+| `CWA_EFFORT`, `CWA_MAX_TOKENS`, `CWA_BUDGET` | empty, `4000`, `10000` | Passed through to the agent |
+| `ANTHROPIC_API_KEY` | from the optional Secret `cwa-agent-anthropic` | Needed only with `CWA_PROVIDER=anthropic` |
+| `POD_NAMESPACE`, `POD_SERVICE_ACCOUNT` | from the downward API | Name the caller: `system:serviceaccount:<namespace>:<account>` |
+
 `deploy/odh/cleanup.sh` removes everything the two manifests and the build created, by kind and name so that it works under either API version; `--namespace` removes the namespace instead.
 
 ## Discovery on Open Data Hub
 
-`discovery/mcpserver` is a separate module (own `go.mod`, Go 1.27) that finds the servers the MCP lifecycle operator manages: `MCPServer` objects with the opt-in label whose `Accepted`, `Available` and `Verified` conditions are `True` and whose `status.verifiedEndpointURL` is set. `List` reads them once; `Reconciler` watches them under a controller-runtime manager. The producer id is `<namespace>/<name>`; `status.serverInfo` is never identity. `deploy/odh/openshift-mcp-server.yaml` deploys `openshift-mcp-server` with the label, `read_only`, `stateless` and per-caller `passthrough` authentication; `docs/odh.md` describes the path.
+`discovery/mcpserver` is a separate module (own `go.mod`, Go 1.27) that finds the servers the MCP lifecycle operator manages: `MCPServer` objects with the opt-in label whose `Accepted`, `Available` and `Verified` conditions are `True` and whose `status.verifiedEndpointURL` is set. `List` reads them once, each named namespace on its own so that a Role suffices; `Reconciler` watches them under a controller-runtime manager. Where the cluster serves only `mcp.x-k8s.io/v1alpha1`, as OpenShift AI 3.5 does, both read that version and convert it. `cmd/list` prints what `List` returns, or with `-producer <namespace>/<name>` only that server's endpoint, from a kubeconfig or from a pod's service account. The producer id is `<namespace>/<name>`; `status.serverInfo` is never identity. `deploy/odh/openshift-mcp-server.yaml` deploys `openshift-mcp-server` with the label, `read_only`, `stateless` and per-caller `passthrough` authentication; `docs/odh.md` describes the path.
 
 ```sh
 cd discovery/mcpserver && go test ./...
@@ -140,7 +164,7 @@ Commit the refreshed files and the lock together.
 ## Documents
 
 - `docs/how-it-works.md`: the path from a JSON-RPC result to the model request, each package's part, every hook and why it is one, the SDK's cache, what a host supplies, and the recorded run as the worked example; written for a reader who knows MCP and has not read the specification. Its diagram is `svg/how-it-works.svg`, drawn from `how-it-works.mmd`.
-- `svg/slides/`: nine SVG slides that present the producer in reading order, each standing alone; `svg/slides/README.md` lists them. They supplement `docs/how-it-works.md`.
+- `svg/slides/`: ten SVG slides that present the producer in reading order, each standing alone; `svg/slides/README.md` lists them. They supplement `docs/how-it-works.md`.
 - `docs/SVG-STYLE.md`: how the diagram and the slides are drawn: `svg/sno.svg` is the template whose `<style>` and `<defs>` every file carries, `svg/example.svg` the visual reference, and `svg/tools/svgcheck.cjs` the checker CI runs (`npm install --prefix svg/tools` once, then `node svg/tools/svgcheck.cjs svg/how-it-works.svg svg/slides/*.svg`).
 - `docs/decisions.md`: the defaults this library takes where `guides/mcp.md` leaves a choice open, and the item-field defaults it carries from the guide.
 - `docs/fixtures.md`: the fixture file layout, the built-in hooks a case may name, and how to regenerate expectations.
