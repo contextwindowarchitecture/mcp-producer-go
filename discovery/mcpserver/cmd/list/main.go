@@ -1,8 +1,10 @@
 // Command list prints the MCPServers discovery/mcpserver would hand a host,
-// read once from the cluster the kubeconfig points at. It is the M10 check
-// of the package against a real API server.
+// read once from the cluster the kubeconfig points at, or from the pod's own
+// service account when there is none. With -producer it prints only that
+// producer's endpoint, for a shell that starts the host with it.
 //
 //	go run ./cmd/list -namespace cwa-poc
+//	go run ./cmd/list -namespace cwa-poc -producer cwa-poc/openshift-mcp-server
 package main
 
 import (
@@ -26,10 +28,11 @@ func main() {
 	var (
 		namespaces = flag.String("namespace", "", "comma-separated namespaces; empty means all")
 		label      = flag.String("label", "", "opt-in label; the package default when empty")
+		producer   = flag.String("producer", "", "print only the endpoint of this producer id; exit 1 when it is not listed")
 	)
 	flag.Parse()
 
-	cfg, err := config.GetConfig() // --kubeconfig, KUBECONFIG, then ~/.kube/config
+	cfg, err := config.GetConfig() // --kubeconfig, KUBECONFIG, in-cluster, then ~/.kube/config
 	if err != nil {
 		fail(err)
 	}
@@ -51,6 +54,15 @@ func main() {
 	servers, err := mcpdiscovery.List(context.Background(), c, opts)
 	if err != nil {
 		fail(err)
+	}
+	if *producer != "" {
+		for _, s := range servers {
+			if s.ProducerID == *producer {
+				fmt.Println(s.Endpoint)
+				return
+			}
+		}
+		fail(fmt.Errorf("%s is not among the %d ready servers", *producer, len(servers)))
 	}
 	enc := json.NewEncoder(os.Stdout)
 	enc.SetIndent("", "  ")

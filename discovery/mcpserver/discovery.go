@@ -41,8 +41,8 @@ type Options struct {
 	// Label is the opt-in label; DefaultLabel when empty. Its value must be
 	// "true".
 	Label string
-	// Namespaces restricts discovery to these namespaces; empty means all
-	// the client can list.
+	// Namespaces restricts discovery to these namespaces, each listed on
+	// its own, so a namespaced Role suffices; empty lists the cluster.
 	Namespaces []string
 	// ProducerID names the producer for an MCPServer: "<namespace>/<name>"
 	// when nil. The id is the application's key in its route policy, never
@@ -148,14 +148,38 @@ func Ready(s *mcpv1.MCPServer, opts Options) (Server, bool, string) {
 	return out, true, ""
 }
 
-// List returns the ready servers the client can see, sorted by key. It
-// lists v1 and, when the cluster does not serve it, v1alpha1 converted
-// through FromV1alpha1. The client's scheme must register the version the
-// cluster serves.
+// List returns the ready servers the client can see, sorted by key. With
+// Namespaces set it lists each namespace on its own, so a Role in those
+// namespaces is enough; otherwise it lists at cluster scope. It lists v1
+// and, when the cluster does not serve it, v1alpha1 converted through
+// FromV1alpha1. The client's scheme must register the version the cluster
+// serves.
 func List(ctx context.Context, c client.Reader, opts Options) ([]Server, error) {
+	scopes := []string{""}
+	if len(opts.Namespaces) > 0 {
+		scopes = opts.Namespaces
+	}
+	out := []Server{}
+	for _, ns := range scopes {
+		servers, err := listIn(ctx, c, opts, ns)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, servers...)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Key.String() < out[j].Key.String() })
+	return out, nil
+}
+
+// listIn lists one namespace, or the cluster when ns is empty.
+func listIn(ctx context.Context, c client.Reader, opts Options, ns string) ([]Server, error) {
+	listOpts := []client.ListOption{client.MatchingLabels{opts.label(): "true"}}
+	if ns != "" {
+		listOpts = append(listOpts, client.InNamespace(ns))
+	}
 	var list mcpv1.MCPServerList
 	var out []Server
-	err := c.List(ctx, &list, client.MatchingLabels{opts.label(): "true"})
+	err := c.List(ctx, &list, listOpts...)
 	switch {
 	case err == nil:
 		for i := range list.Items {
@@ -166,7 +190,7 @@ func List(ctx context.Context, c client.Reader, opts Options) ([]Server, error) 
 		}
 	case unserved(err):
 		var alpha mcpv1alpha1.MCPServerList
-		if err := c.List(ctx, &alpha, client.MatchingLabels{opts.label(): "true"}); err != nil {
+		if err := c.List(ctx, &alpha, listOpts...); err != nil {
 			return nil, fmt.Errorf("mcpserver: list v1alpha1: %w", err)
 		}
 		for i := range alpha.Items {
@@ -182,10 +206,6 @@ func List(ctx context.Context, c client.Reader, opts Options) ([]Server, error) 
 	default:
 		return nil, fmt.Errorf("mcpserver: list: %w", err)
 	}
-	if out == nil {
-		out = []Server{}
-	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Key.String() < out[j].Key.String() })
 	return out, nil
 }
 
