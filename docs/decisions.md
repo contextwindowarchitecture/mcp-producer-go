@@ -76,3 +76,20 @@ The library validates every batch it returns against the embedded `producer_batc
 | `list_changed` subscription | The SDK subscribes only when `ClientOptions` carries a handler; `gosdk.ClientOptions(base)` adds no-op handlers for tools and resources | host passes it to `mcp.NewClient` |
 | Errors without a JSON-RPC code | Reported as suppressed with `why: rpc_error` and code 0 | none |
 | Conversion | SDK results are converted to the wire types through their JSON form, so the mapping equals the fixtures' | none |
+
+## 5. On the cluster
+
+Choices the run on OpenShift AI 3.5.6 settled (2026-12-12). Each is where a deployer or a host would choose otherwise.
+
+| Decision | Choice | Where |
+| :-- | :-- | :-- |
+| Server image | The upstream `quay.io/containers/kubernetes_mcp_server` v0.2.0 by digest: public, the same toolsets and config keys. The downstream `openshift-mcp-server` image needs a pull secret and a digest taken after `skopeo login` | `deploy/odh/openshift-mcp-server.yaml` |
+| API version of the manifest | `mcp.x-k8s.io/v1`, the operator's stored version. A cluster that serves only `v1alpha1` gets a copy with that `apiVersion`; the fields used exist in both | `docs/odh.md`, The manifest |
+| Reading `v1alpha1` | Through the operator module's own `ConvertTo`, which maps `Ready` to `Available` and `Verified`, then `status.address.url` as the endpoint, since `v1alpha1` has no `verifiedEndpointURL` and no gateway binding | `discovery/mcpserver/v1alpha1.go` |
+| Listing scope | Each named namespace on its own, the cluster only when none is named, so a Role is enough for a pod | `discovery/mcpserver.List` |
+| `network.ingressFrom` | Not set. The operator restricts to the listed peers under either posture when it is set, and the operator's namespace differs between OpenShift AI and ODH | `deploy/odh/openshift-mcp-server.yaml` |
+| `scope.tenant` | The `MCPServer`'s namespace unless `-tenant` names another; the schema requires one and the platform has none | `examples/agent/profiles.go` |
+| `scope.user` | The `-user` string on a laptop (`caller` in the recordings); in a pod, `system:serviceaccount:<namespace>:<account>`, the identity whose token is forwarded | `deploy/odh/cwa-run` |
+| The pod | A Deployment whose pod runs once and then idles, so `oc cp` and reruns work on the same pod; the image built on the cluster from the checkout; the model the on-cluster vLLM server, the Messages API through a Secret the deployer creates | `deploy/odh/agent.yaml` |
+| Cleanup | By kind and name, since `oc delete -f` on the `v1` manifest fails where only `v1alpha1` is served | `deploy/odh/cleanup.sh` |
+| What the operator's condition proves | Reachability and HTTP speech only, for a `require_oauth` server: the unauthenticated handshake gets `401` and the operator counts it as reachable. A host that wants a verified handshake runs its own `initialize` with a token | `docs/odh.md`, Open points |
