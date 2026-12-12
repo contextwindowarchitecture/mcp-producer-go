@@ -28,6 +28,10 @@ var testRoute = cwa.Route{
 
 var testAllowed = map[string][]string{"test": {"pods_table", "resources_get"}}
 
+func init() {
+	profiles["test"] = func(settings) profile { return profile{route: testRoute, allowed: testAllowed} }
+}
+
 // scripted answers from a list and fails when it runs out.
 type scripted struct{ responses []model.Response }
 
@@ -71,7 +75,7 @@ func TestLoopRecordReplay(t *testing.T) {
 		}},
 		{StopReason: "end_turn", Text: "api-7f9c restarts because of the probe."},
 	}}
-	s := settings{Provider: "scripted", Model: "m", Effort: "low", MaxTokens: 100, Budget: 8000, MaxCalls: 5}
+	s := settings{Provider: "scripted", Model: "m", Effort: "low", MaxTokens: 100, Budget: 8000, MaxCalls: 5, Profile: "test"}
 	a, err := newAgent(ctx, testRoute, testAllowed, &clock{}, &model.Recorder{Inner: script, Dir: dir}, dir, s, testTransport(t))
 	if err != nil {
 		t.Fatal(err)
@@ -114,7 +118,7 @@ func TestLoopRecordReplay(t *testing.T) {
 			t.Error(err)
 		}
 	}
-	diffs, err := replayRun(ctx, testRoute, testAllowed, dir, t.TempDir())
+	diffs, err := replayRun(ctx, dir, t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -155,7 +159,7 @@ func TestRecordedRuns(t *testing.T) {
 	for _, runFile := range dirs {
 		dir := filepath.Dir(runFile)
 		t.Run(dir, func(t *testing.T) {
-			diffs, err := replayRun(context.Background(), agentRoute, allowed, dir, t.TempDir())
+			diffs, err := replayRun(context.Background(), dir, t.TempDir())
 			if err != nil {
 				t.Fatal(err)
 			}

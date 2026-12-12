@@ -2,8 +2,11 @@ package main
 
 import (
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -126,6 +129,46 @@ func commandTransport(line, root string) (*mcp.CommandTransport, error) {
 	cmd := exec.Command(parts[0], parts[1:]...)
 	cmd.Stderr = os.Stderr
 	return &mcp.CommandTransport{Command: cmd}, nil
+}
+
+// httpTransport reaches a Streamable HTTP server. The bearer token read
+// from tokenFile goes on every request, so a passthrough server runs each
+// call as that caller; the CA from caFile is trusted for TLS. Both are
+// optional.
+func httpTransport(endpoint, tokenFile, caFile string) (*mcp.StreamableClientTransport, error) {
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	if caFile != "" {
+		pem, err := os.ReadFile(caFile)
+		if err != nil {
+			return nil, err
+		}
+		pool := x509.NewCertPool()
+		if !pool.AppendCertsFromPEM(pem) {
+			return nil, fmt.Errorf("%s holds no certificate", caFile)
+		}
+		transport.TLSClientConfig = &tls.Config{RootCAs: pool, MinVersion: tls.VersionTLS12}
+	}
+	var rt http.RoundTripper = transport
+	if tokenFile != "" {
+		raw, err := os.ReadFile(tokenFile)
+		if err != nil {
+			return nil, err
+		}
+		rt = bearer{token: strings.TrimSpace(string(raw)), next: transport}
+	}
+	return &mcp.StreamableClientTransport{Endpoint: endpoint, HTTPClient: &http.Client{Transport: rt}}, nil
+}
+
+// bearer sets the Authorization header on every request.
+type bearer struct {
+	token string
+	next  http.RoundTripper
+}
+
+func (b bearer) RoundTrip(req *http.Request) (*http.Response, error) {
+	req = req.Clone(req.Context())
+	req.Header.Set("Authorization", "Bearer "+b.token)
+	return b.next.RoundTrip(req)
 }
 
 // replayTransport serves a recorded server in memory: the recorded tools

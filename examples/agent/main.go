@@ -16,10 +16,16 @@
 //	go run . -record runs/2026-12-11/anthropic
 //	go run . -replay runs/2026-12-11/anthropic
 //
-// The default servers are the reference filesystem server over npx and the
-// git server over uvx, both confined to the checkout -root names. The
-// credentials for the model come from the operator's shell (ant auth login,
-// or ANTHROPIC_API_KEY); the agent takes none.
+// Two profiles. checkout, the default: the reference filesystem server over
+// npx and the git server over uvx, both confined to the checkout -root
+// names. cluster: the openshift-mcp-server the MCP lifecycle operator
+// deployed, over Streamable HTTP at -mcp-url with the caller's token from
+// -mcp-token-file:
+//
+//	go run . -profile cluster -mcp-url http://localhost:18080/mcp -mcp-token-file /path/to/token -record runs/2026-12-12/cluster-anthropic
+//
+// The credentials for the model come from the operator's shell (ant auth
+// login, or ANTHROPIC_API_KEY); the agent takes none.
 package main
 
 import (
@@ -35,36 +41,20 @@ import (
 
 	"github.com/contextwindowarchitecture/mcp-producer-go/examples/agent/model"
 	"github.com/contextwindowarchitecture/mcp-producer-go/examples/internal/cwa"
-	"github.com/contextwindowarchitecture/mcp-producer-go/producer"
 )
-
-// agentRoute is the route the example runs: two mcp producers, the
-// filesystem server as fs and the git server as git, both limited to
-// evidence.tool_results.
-var agentRoute = cwa.Route{
-	Name: "checkout-qa", Version: "poc/v1",
-	Tenant: "example", User: "operator", Task: "answer",
-	Instructions: "You answer questions about one Git checkout. The user message holds what earlier tool calls observed, under observation, each with the id of the call that made it; your own earlier turns, under history; the state of the loop, under task; and the question, under query. " +
-		"Call a tool when the observations do not answer the question. When they do, answer in plain text and call no tool.",
-	Producers: []cwa.Producer{
-		{ID: "fs", Slots: []string{producer.SlotToolResults}},
-		{ID: "git", Slots: []string{producer.SlotToolResults}},
-	},
-	ProfileID: "checkout-tool-agent",
-}
-
-// allowed are the tools the stub policy admits per producer: read-only
-// tools of each server.
-var allowed = map[string][]string{
-	"fs":  {"list_allowed_directories", "list_directory", "directory_tree", "read_text_file", "search_files"},
-	"git": {"git_log", "git_show"},
-}
 
 func main() {
 	var (
-		root     = flag.String("root", ".", "the checkout the servers are confined to")
-		fsCmd    = flag.String("fs-cmd", "npx -y @modelcontextprotocol/server-filesystem {root}", "command serving the filesystem server over stdio")
-		gitCmd   = flag.String("git-cmd", "uvx mcp-server-git --repository {root}", "command serving the git server over stdio")
+		prof     = flag.String("profile", "checkout", "checkout or cluster")
+		root     = flag.String("root", ".", "checkout: the checkout the servers are confined to")
+		fsCmd    = flag.String("fs-cmd", "npx -y @modelcontextprotocol/server-filesystem {root}", "checkout: command serving the filesystem server over stdio")
+		gitCmd   = flag.String("git-cmd", "uvx mcp-server-git --repository {root}", "checkout: command serving the git server over stdio")
+		mcpURL   = flag.String("mcp-url", "http://localhost:18080/mcp", "cluster: the server's Streamable HTTP endpoint, or a port-forward to it")
+		mcpToken = flag.String("mcp-token-file", "", "cluster: a file holding the caller's bearer token, sent on every request")
+		mcpCA    = flag.String("mcp-ca-file", "", "cluster: a PEM file with the CA that signed the server's certificate")
+		mcpID    = flag.String("mcp-producer", "cwa-poc/openshift-mcp-server", "cluster: the producer id, the MCPServer's <namespace>/<name>")
+		user     = flag.String("user", "caller", "cluster: scope.user, the caller whose token is forwarded")
+		tenant   = flag.String("tenant", "", "cluster: scope.tenant; the producer's namespace when empty")
 		provider = flag.String("provider", "anthropic", "model provider: anthropic or openai")
 		modelID  = flag.String("model", "claude-opus-5-5", "model id")
 		effort   = flag.String("effort", "medium", "effort level; empty sends none")
@@ -84,7 +74,7 @@ func main() {
 	defer cancel()
 
 	if *replay != "" {
-		diffs, err := replayRun(ctx, agentRoute, allowed, *replay, *out)
+		diffs, err := replayRun(ctx, *replay, *out)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
@@ -100,7 +90,17 @@ func main() {
 		return
 	}
 
-	t := defaultTask
+	var p profile
+	switch *prof {
+	case "checkout":
+		p = checkoutProfile()
+	case "cluster":
+		p = clusterProfile(*mcpID, *user, *tenant)
+	default:
+		fmt.Fprintln(os.Stderr, "-profile must be checkout or cluster")
+		os.Exit(2)
+	}
+	t := p.task
 	if *taskFile != "" {
 		if err := readJSON(*taskFile, &t); err != nil {
 			fmt.Fprintln(os.Stderr, err)
@@ -130,13 +130,20 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	a, err := newAgent(ctx, agentRoute, allowed, &clock{}, &model.Recorder{Inner: m, Dir: dir}, dir, settings{
+	s := settings{
 		Provider: *provider, Model: *modelID, Effort: *effort, MaxTokens: *maxTok, Budget: *budget, MaxCalls: *maxCalls,
-	}, func(id string) (mcp.Transport, error) {
-		switch id {
-		case "fs":
+		Profile: *prof,
+	}
+	if *prof == "cluster" {
+		s.ProducerID, s.User, s.Tenant = *mcpID, *user, p.route.Tenant
+	}
+	a, err := newAgent(ctx, p.route, p.allowed, &clock{}, &model.Recorder{Inner: m, Dir: dir}, dir, s, func(id string) (mcp.Transport, error) {
+		switch {
+		case *prof == "cluster":
+			return httpTransport(*mcpURL, *mcpToken, *mcpCA)
+		case id == "fs":
 			return commandTransport(*fsCmd, absRoot)
-		case "git":
+		case id == "git":
 			return commandTransport(*gitCmd, absRoot)
 		}
 		return nil, fmt.Errorf("no server %s", id)
@@ -187,10 +194,14 @@ func (a *agent) close() {
 }
 
 // replayRun runs the recorded run again from its own files and returns the
-// files that differ.
-func replayRun(ctx context.Context, route cwa.Route, allow map[string][]string, recorded, out string) ([]string, error) {
+// files that differ. The profile comes from run.json.
+func replayRun(ctx context.Context, recorded, out string) ([]string, error) {
 	var sum runSummary
 	if err := readJSON(filepath.Join(recorded, "run.json"), &sum); err != nil {
+		return nil, err
+	}
+	p, err := profileFor(sum.Settings)
+	if err != nil {
 		return nil, err
 	}
 	clk, err := loadClock(filepath.Join(recorded, "clock.json"))
@@ -206,7 +217,7 @@ func replayRun(ctx context.Context, route cwa.Route, allow map[string][]string, 
 			return nil, err
 		}
 	}
-	a, err := newAgent(ctx, route, allow, clk, &model.Recorder{Inner: rp, Dir: out}, out, sum.Settings, func(id string) (mcp.Transport, error) {
+	a, err := newAgent(ctx, p.route, p.allowed, clk, &model.Recorder{Inner: rp, Dir: out}, out, sum.Settings, func(id string) (mcp.Transport, error) {
 		return replayTransport(ctx, recorded, id)
 	})
 	if err != nil {

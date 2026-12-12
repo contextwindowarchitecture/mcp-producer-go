@@ -87,16 +87,17 @@ The route policy is the `odh-agent-loop` draft and the profile the specification
 
 ## The example agent
 
-`examples/agent` is the host with a model in the loop, in its own module so the library's `go.mod` carries no model SDK. It runs the reference filesystem server over `npx` and the git server over `uvx`, both confined to one checkout, and asks the model a question about that checkout's conformance cases and commit history. Per model call it takes each server's batch, freezes a snapshot with the grant, the task state, the model's earlier turns and the question, runs `assembler-go`, sends the payload with the admitted tools native, and runs every tool call the model asks for through the guard and the client, so the next call sees the results as observations. It stops when the model answers without a tool call.
+`examples/agent` is the host with a model in the loop, in its own module so the library's `go.mod` carries no model SDK. It runs the reference filesystem server over `npx` and the git server over `uvx`, both confined to one checkout, and asks the model a question about that checkout's conformance cases and commit history. With `-profile cluster` it connects instead to the `openshift-mcp-server` the MCP lifecycle operator deployed, over Streamable HTTP with the caller's bearer token, as producer `<namespace>/<name>`, and asks about that namespace (`profiles.go`; `docs/odh.md` describes the path). Per model call it takes each server's batch, freezes a snapshot with the grant, the task state, the model's earlier turns and the question, runs `assembler-go`, sends the payload with the admitted tools native, and runs every tool call the model asks for through the guard and the client, so the next call sees the results as observations. It stops when the model answers without a tool call.
 
 ```sh
 cd examples/agent
 go run . -root ../.. -record runs/$(date -u +%F)/anthropic   # needs ant auth login, or ANTHROPIC_API_KEY, in this shell
 go run . -replay runs/<date>/anthropic                       # needs nothing: replays the recording and compares every file
 go run . -root ../.. -provider openai -base-url http://localhost:8000/v1 -model <id> -token-env MODEL_TOKEN
+go run . -profile cluster -mcp-url http://localhost:18080/mcp -mcp-token-file <file> -record runs/$(date -u +%F)/cluster-anthropic   # oc port-forward to the server; oc whoami -t > <file>
 ```
 
-A run writes every snapshot, payload, trace, request and response, each server's exchanges and the clock under its directory; `-replay` runs the loop again from those files alone and reports any file that differs. The runs under `examples/agent/runs/` are the worked examples of `docs/how-it-works.md`; `docs/hosting.md` lists what the agent needed that the library did not give.
+A run writes every snapshot, payload, trace, request and response, each server's exchanges and the clock under its directory; `-replay` runs the loop again from those files alone and reports any file that differs. The runs under `examples/agent/runs/` are the worked examples of `docs/how-it-works.md`, and `runs/2026-12-12/` holds the two runs against a cluster; `docs/hosting.md` lists what the agent needed that the library did not give.
 
 ## Discovery on Open Data Hub
 

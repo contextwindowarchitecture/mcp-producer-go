@@ -32,6 +32,13 @@ type settings struct {
 	MaxTokens int    `json:"max_tokens"`
 	Budget    int    `json:"budget"`
 	MaxCalls  int    `json:"max_calls"`
+	// Profile names the profile (profiles.go); empty is checkout. For the
+	// cluster profile, ProducerID, User and Tenant rebuild its route on
+	// replay.
+	Profile    string `json:"profile,omitempty"`
+	ProducerID string `json:"producer_id,omitempty"`
+	User       string `json:"user,omitempty"`
+	Tenant     string `json:"tenant,omitempty"`
 }
 
 // agent is the host with a model in the loop.
