@@ -53,6 +53,8 @@ jobs:
           node-version: 22
       - run: npm ci --prefix svg/tools
       - run: cd svg/tools && npx puppeteer browsers install chrome
+      # Ubuntu 24.04 runners restrict unprivileged user namespaces through AppArmor, and Chrome's sandbox needs them.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: node svg/tools/svgcheck.cjs svg/how-it-works.svg svg/slides/*.svg
 
   signoff:

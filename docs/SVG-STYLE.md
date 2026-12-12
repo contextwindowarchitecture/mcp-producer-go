@@ -264,7 +264,7 @@ Install once:
 npm install --prefix svg/tools
 ```
 
-`npm install` also downloads the Chrome build that puppeteer uses, through puppeteer's install script. An npm that does not run install scripts leaves Chrome out; then download it with `(cd svg/tools && npx puppeteer browsers install chrome)`, which is what CI does. To use an installed Chrome instead, set `PUPPETEER_SKIP_DOWNLOAD=1` before installing and `PUPPETEER_EXECUTABLE_PATH` to the Chrome binary before running.
+`npm install` also downloads the Chrome build that puppeteer uses, through puppeteer's install script. An npm that does not run install scripts leaves Chrome out; then download it with `(cd svg/tools && npx puppeteer browsers install chrome)`, which is what CI does. On Ubuntu 24.04 and other distributions that restrict unprivileged user namespaces, Chrome's sandbox cannot start; CI lifts the restriction with `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`. To use an installed Chrome instead, set `PUPPETEER_SKIP_DOWNLOAD=1` before installing and `PUPPETEER_EXECUTABLE_PATH` to the Chrome binary before running.
 
 Check the diagram and the slides:
 
