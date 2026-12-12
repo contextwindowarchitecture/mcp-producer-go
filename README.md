@@ -2,13 +2,48 @@
 
 mcp-producer-go is a Go library that turns the results a Model Context Protocol (MCP) client receives into Context Window Architecture (CWA) producer batches, for applications that assemble model context with a CWA assembler.
 
-Status: candidate reference implementation. The mapper, tool-definition proposals, the allow-list stub policy, a fixture corpus of 31 cases with its runner, the go-sdk binding, an example host that freezes a snapshot and runs `assembler-go` on it, and the `MCPServer` discovery package for Open Data Hub are in place with their tests. Three runs against an OpenShift AI 3.5.6 cluster are recorded under `examples/agent/runs/2026-12-12/`, one of them from a pod the repository's manifest deploys (`docs/odh.md`).
+[![ci](https://github.com/contextwindowarchitecture/mcp-producer-go/actions/workflows/ci.yml/badge.svg)](https://github.com/contextwindowarchitecture/mcp-producer-go/actions/workflows/ci.yml)
+![Go 1.26+](https://img.shields.io/badge/go-1.26%2B-00ADD8)
+![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)
+
+**Status:** candidate reference implementation. The mapper, tool-definition proposals, the allow-list stub policy, a fixture corpus of 31 cases with its runner, the go-sdk binding, an example host that freezes a snapshot and runs `assembler-go` on it, and the `MCPServer` discovery package for Open Data Hub are in place with their tests. Three runs against an OpenShift AI 3.5.6 cluster are recorded under `examples/agent/runs/2026-12-12/`, one of them from a pod the repository's manifest deploys.
+
+| If you want to | Go to |
+| :-- | :-- |
+| Understand CWA and this producer from nothing | [`docs/start-here.md`](docs/start-here.md), a reading order with times |
+| Put the producer in an application | [How an application uses it](#how-an-application-uses-it) |
+| Run the tests and the fixtures | [Checks](#checks), [Fixtures](#fixtures) |
+| See it work with a model in the loop | [The example agent](#the-example-agent) |
+| Deploy it beside a server on OpenShift AI | [On the cluster](#on-the-cluster), [`docs/odh.md`](docs/odh.md) |
+| Read the design, or present it | [`docs/how-it-works.md`](docs/how-it-works.md), the [slides](svg/slides/README.md) |
+
+<p align="center"><img src="svg/slides/02-where.svg" alt="Where a producer sits in CWA: the producers, the application's freeze, the assembler, the payload and the trace, with this library as the producer of kind mcp" width="900"></p>
+
+## Contents
+
+- [How an application uses it](#how-an-application-uses-it)
+- [Repository layout](#repository-layout)
+- [Prerequisites](#prerequisites)
+- [Checks](#checks)
+- [Fixtures](#fixtures)
+- [The example host](#the-example-host)
+- [The example agent](#the-example-agent)
+  - [On the cluster](#on-the-cluster)
+- [Discovery on Open Data Hub](#discovery-on-open-data-hub)
+- [Upstream](#upstream)
+- [The embedded contract](#the-embedded-contract)
+- [Documents](#documents)
+- [License](#license)
 
 ## How an application uses it
 
 The library attaches to an MCP client as sending middleware from the official Go SDK, `github.com/modelcontextprotocol/go-sdk`. Each `tools/call` and `resources/read` result the client receives becomes one `evidence.tool_results` or `evidence.knowledge` item, and the items for one model call are returned as one batch, `{ items, excluded }`, valid against the published `producer_batch.schema.json`. A host that uses another MCP client calls the mapper directly with the decoded JSON-RPC result. The rules come from `guides/mcp.md` in the specification repository; the choices the guide leaves open are in `docs/decisions.md`.
 
-With the Go SDK the whole producer is two calls, `gosdk.Attach` before `Connect` and `binding.Batch()` at the freeze:
+<p align="center"><img src="svg/how-it-works.svg" alt="The path from a JSON-RPC result to the model request: the client, the binding, the mapper, the policy, the freeze and the assembler" width="900"></p>
+
+### With the Go SDK
+
+Two calls: `gosdk.Attach` before `Connect`, and `binding.Batch()` at the freeze.
 
 ```go
 client := mcp.NewClient(&mcp.Implementation{Name: "agent", Version: "1"}, gosdk.ClientOptions(nil))
@@ -20,7 +55,11 @@ batch, report := binding.Batch()             // the items of this model call
 err = producer.Validate(batch)
 ```
 
-`docs/hosting.md` covers the binding, including what the SDK's own result cache means for it. A host with another MCP client uses the mapper, package `producer`, directly:
+`docs/hosting.md` covers the binding, including what the SDK's own result cache means for it.
+
+### With another MCP client
+
+The mapper, package `producer`, takes the decoded result directly.
 
 ```go
 m := producer.New(
@@ -38,9 +77,33 @@ batch.Add(items...)
 err = producer.Validate(batch)
 ```
 
-`MapResource` does the same for one `resources/read`, with `Read.Purpose` choosing between `evidence.tool_results` and `evidence.knowledge`, and `ResourceItems` emits the resources embedded in a `prompts/get` result. `Call.ID` is the host's id for the model's tool call and becomes the item's id; a read's or prompt's items take the host's id plus `#` and the entry index. `suppressed` lists content the mapper did not emit and why: user-only blocks, images and audio without a `Describer`, JSON-RPC errors, `input_required` results and results with no text. The application adds `producer: { id, kind: "mcp" }` when it freezes the snapshot.
+- `MapResource` does the same for one `resources/read`, with `Read.Purpose` choosing between `evidence.tool_results` and `evidence.knowledge`; `ResourceItems` emits the resources embedded in a `prompts/get` result.
+- `Call.ID` is the host's id for the model's tool call and becomes the item's id; a read's or prompt's items take the host's id plus `#` and the entry index.
+- `suppressed` lists content the mapper did not emit and why: user-only blocks, images and audio without a `Describer`, JSON-RPC errors, `input_required` results and results with no text.
+- The application adds `producer: { id, kind: "mcp" }` when it freezes the snapshot.
 
-Tool definitions from `tools/list` never become items of this producer. Package `capability` turns each into a `Proposal`, the canonical definition the model would see with its hash, and the application's capability policy decides; package `capability/allowlist` is a stub policy for tests and examples that admits listed tools, pins the hash it reviewed and returns the snapshot's grant. `producer.Validate` refuses a batch that carries a `governance.capabilities` item, so a host cannot bypass the policy by accident.
+### Tool definitions
+
+Tool definitions from `tools/list` never become items of this producer. Package `capability` turns each into a `Proposal`, the canonical definition the model would see with its hash, and the application's capability policy decides. Package `capability/allowlist` is a stub policy for tests and examples: it admits listed tools, pins the hash it reviewed and returns the snapshot's grant. `producer.Validate` refuses a batch that carries a `governance.capabilities` item, so a host cannot bypass the policy by accident.
+
+## Repository layout
+
+| Path | What it holds |
+| :-- | :-- |
+| `producer/` | The mapper: `Context`, `Call`, `Read`, `Options`, `Hooks`, `MapCall`, `MapResource`, `Validate`; `producer/wire/` holds the MCP wire types |
+| `capability/` | `Proposal`, the `Policy` interface, and the `allowlist` stub |
+| `gosdk/` | `Attach`: the binding to `github.com/modelcontextprotocol/go-sdk` as client middleware |
+| `canon/` | RFC 8785 canonical JSON and the `sha256:` helpers |
+| `conformance/` | 31 cases, the runner, the report and the in-process test server |
+| `cmd/mcp-producer/` | `map`, `report` and `probe` |
+| `internal/contract/` | The schemas, codes and defaults embedded from the specification, pinned by `cwa.lock.json` |
+| `examples/host/` | The application around the producer against the test server, with the round trip through `assembler-go` in its tests |
+| `examples/agent/` | A host with a model in the loop, its own module; `runs/` holds the recorded runs CI replays |
+| `discovery/mcpserver/` | Finds `MCPServer` objects the MCP lifecycle operator manages, its own module |
+| `deploy/odh/` | The server manifest, the agent manifest, the pod entrypoint and the cleanup script; the `Dockerfile` at the root builds the agent image |
+| `docs/` | The documents listed under [Documents](#documents) |
+| `svg/` | The diagram, the ten slides, the style template and the checker |
+| `upstream/` | What this repository proposes to the specification and to the operator |
 
 ## Prerequisites
 
@@ -57,9 +120,17 @@ MCP_EVERYTHING_URL=http://localhost:3001/mcp go test ./gosdk -run TestEverything
 (cd discovery/mcpserver && gofmt -l . && go vet ./... && go test ./...)
 ```
 
-The fourth line runs the cross-check against `npx -y @modelcontextprotocol/server-everything@2.4.1 streamableHttp`; without the variable the test is skipped. The agent module's tests replay every run kept under `examples/agent/runs/` without a model, a server or a network.
+- `gofmt -l .` prints nothing when every file is formatted.
+- The fourth line runs the cross-check against `npx -y @modelcontextprotocol/server-everything@2.4.1 streamableHttp`; without the variable the test is skipped.
+- The agent module's tests replay every run kept under `examples/agent/runs/` without a model, a server or a network.
 
-`gofmt -l .` prints nothing when every file is formatted. CI runs the three commands and the agent module's checks on Go 1.26 and 1.27, the discovery module's checks on Go 1.27, and checks that every commit carries a `Signed-off-by` line.
+CI (`.github/workflows/ci.yml`) runs these on every push:
+
+| Job | What it runs |
+| :-- | :-- |
+| `go 1.26.x`, `go 1.27.x` | The three root commands and the agent module's checks; the discovery module's checks on 1.27 |
+| `diagrams follow docs/SVG-STYLE.md` | `svg/tools/svgcheck.cjs` on the diagram and the ten slides |
+| `every commit is signed off` | A `Signed-off-by` line on every commit in the push |
 
 ## Fixtures
 
@@ -83,11 +154,24 @@ go run ./examples/host
 go run ./examples/host -url http://localhost:3001/mcp -allow get-structured-content -call get-structured-content -args '{"location":"Chicago"}'
 ```
 
-The route policy is the `odh-agent-loop` draft and the profile the specification's `tool-agent` placement. The host's tests run the round trip and show, through the assembler, what each of its checks does to this producer's batches: producer rows ahead of assembler rows in the trace, `producer_slot_not_allowed`, `untrusted_content_unmarked`, `tier_upgrade_not_allowed`, a rejected snapshot when one producer heads two batches, `superseded` for two reads of one object under `supersede: source` and none for two pages of one list, and a `token_budget` that takes the head variant and then `over_budget`. `docs/hosting.md` describes the round trip.
+The route policy is the `odh-agent-loop` draft and the profile the specification's `tool-agent` placement. The host's tests run the round trip and show, through the assembler, what each of its checks does to this producer's batches:
+
+- producer rows ahead of assembler rows in the trace;
+- `producer_slot_not_allowed`, `untrusted_content_unmarked` and `tier_upgrade_not_allowed`;
+- a rejected snapshot when one producer heads two batches;
+- `superseded` for two reads of one object under `supersede: source`, and none for two pages of one list;
+- a `token_budget` that takes the head variant and then `over_budget`.
+
+`docs/hosting.md` describes the round trip.
 
 ## The example agent
 
-`examples/agent` is the host with a model in the loop, in its own module so the library's `go.mod` carries no model SDK. It runs the reference filesystem server over `npx` and the git server over `uvx`, both confined to one checkout, and asks the model a question about that checkout's conformance cases and commit history. With `-profile cluster` it connects instead to the `openshift-mcp-server` the MCP lifecycle operator deployed, over Streamable HTTP with the caller's bearer token, as producer `<namespace>/<name>`, and asks about that namespace (`profiles.go`; `docs/odh.md` describes the path). Per model call it takes each server's batch, freezes a snapshot with the grant, the task state, the model's earlier turns and the question, runs `assembler-go`, sends the payload with the admitted tools native, and runs every tool call the model asks for through the guard and the client, so the next call sees the results as observations. It stops when the model answers without a tool call.
+`examples/agent` is the host with a model in the loop, in its own module so the library's `go.mod` carries no model SDK. Per model call it takes each server's batch, freezes a snapshot with the grant, the task state, the model's earlier turns and the question, runs `assembler-go`, sends the payload with the admitted tools native, and runs every tool call the model asks for through the guard and the client, so the next call sees the results as observations. It stops when the model answers without a tool call.
+
+| Profile | Servers | Question |
+| :-- | :-- | :-- |
+| `checkout` (default) | The reference filesystem server over `npx` and the git server over `uvx`, both confined to one checkout | About that checkout's conformance cases and commit history |
+| `cluster` | The `openshift-mcp-server` the MCP lifecycle operator deployed, over Streamable HTTP with the caller's bearer token, as producer `<namespace>/<name>` | About that namespace (`profiles.go`; `docs/odh.md` describes the path) |
 
 ```sh
 cd examples/agent
@@ -116,6 +200,8 @@ A run writes every snapshot, payload, trace, request and response, each server's
 
 `deploy/odh/agent.yaml` runs the agent as a pod in the server's namespace, so no port-forward is needed and the caller is the pod's service account: a Role that reads what the five allowed tools read and lists `MCPServer` objects, a binary `BuildConfig`, and a Deployment whose entrypoint (`deploy/odh/cwa-run`) discovers the server through `discovery/mcpserver`, lists its tools through the producer, runs the agent once with the service account's token and records under `/runs`, then keeps the pod up. The model defaults to a vLLM server on the same cluster; the file's header says how to point it at the Messages API with a Secret you create. The `Dockerfile` builds the agent, the `mcp-producer` command and the discovery list from this checkout.
 
+<p align="center"><img src="svg/slides/10-pod-path.svg" alt="The agent as a pod: the build, the Deployment, the service account and its Role, the entrypoint's three steps, the API server, the server and the model" width="900"></p>
+
 ```sh
 oc apply -f deploy/odh/agent.yaml
 oc -n cwa-poc start-build cwa-agent --from-dir=. --follow
@@ -141,7 +227,13 @@ The Deployment sets the entrypoint's environment:
 
 ## Discovery on Open Data Hub
 
-`discovery/mcpserver` is a separate module (own `go.mod`, Go 1.27) that finds the servers the MCP lifecycle operator manages: `MCPServer` objects with the opt-in label whose `Accepted`, `Available` and `Verified` conditions are `True` and whose `status.verifiedEndpointURL` is set. `List` reads them once, each named namespace on its own so that a Role suffices; `Reconciler` watches them under a controller-runtime manager. Where the cluster serves only `mcp.x-k8s.io/v1alpha1`, as OpenShift AI 3.5 does, both read that version and convert it. `cmd/list` prints what `List` returns, or with `-producer <namespace>/<name>` only that server's endpoint, from a kubeconfig or from a pod's service account. The producer id is `<namespace>/<name>`; `status.serverInfo` is never identity. `deploy/odh/openshift-mcp-server.yaml` deploys `openshift-mcp-server` with the label, `read_only`, `stateless` and per-caller `passthrough` authentication; `docs/odh.md` describes the path.
+`discovery/mcpserver` is a separate module (own `go.mod`, Go 1.27) that finds the servers the MCP lifecycle operator manages: `MCPServer` objects with the opt-in label whose `Accepted`, `Available` and `Verified` conditions are `True` and whose `status.verifiedEndpointURL` is set.
+
+- `List` reads them once, each named namespace on its own so that a Role suffices; `Reconciler` watches them under a controller-runtime manager.
+- Where the cluster serves only `mcp.x-k8s.io/v1alpha1`, as OpenShift AI 3.5 does, both read that version and convert it.
+- `cmd/list` prints what `List` returns, or with `-producer <namespace>/<name>` only that server's endpoint, from a kubeconfig or from a pod's service account.
+- The producer id is `<namespace>/<name>`; `status.serverInfo` is never identity.
+- `deploy/odh/openshift-mcp-server.yaml` deploys `openshift-mcp-server` with the label, `read_only`, `stateless` and per-caller `passthrough` authentication; `docs/odh.md` describes the path.
 
 ```sh
 cd discovery/mcpserver && go test ./...
@@ -163,14 +255,17 @@ Commit the refreshed files and the lock together.
 
 ## Documents
 
-- `docs/how-it-works.md`: the path from a JSON-RPC result to the model request, each package's part, every hook and why it is one, the SDK's cache, what a host supplies, and the recorded run as the worked example; written for a reader who knows MCP and has not read the specification. Its diagram is `svg/how-it-works.svg`, drawn from `how-it-works.mmd`.
-- `svg/slides/`: ten SVG slides that present the producer in reading order, each standing alone; `svg/slides/README.md` lists them. They supplement `docs/how-it-works.md`.
-- `docs/SVG-STYLE.md`: how the diagram and the slides are drawn: `svg/sno.svg` is the template whose `<style>` and `<defs>` every file carries, `svg/example.svg` the visual reference, and `svg/tools/svgcheck.cjs` the checker CI runs (`npm install --prefix svg/tools` once, then `node svg/tools/svgcheck.cjs svg/how-it-works.svg svg/slides/*.svg`).
-- `docs/decisions.md`: the defaults this library takes where `guides/mcp.md` leaves a choice open, and the item-field defaults it carries from the guide.
-- `docs/fixtures.md`: the fixture file layout, the built-in hooks a case may name, and how to regenerate expectations.
-- `docs/hosting.md`: binding to the Go SDK, the SDK's cache, the round trip through `assembler-go`, the model in the loop with its recording, replay and findings, and the result shapes of `openshift-mcp-server` and `server-everything`.
-- `docs/odh.md`: the operator path on Open Data Hub: the `MCPServer` manifest, the discovery package and identity under `passthrough`.
-- `guides/mcp.md` and `guides/producers.md` in the specification repository: the rules this library implements.
+| Document | What it covers |
+| :-- | :-- |
+| [`docs/start-here.md`](docs/start-here.md) | A reading order for a new visitor, the terms, where each open question meets its decision, and how to contribute |
+| [`docs/how-it-works.md`](docs/how-it-works.md) | The path from a JSON-RPC result to the model request, each package's part, every hook and why it is one, the SDK's cache, what a host supplies, and the recorded run as the worked example; for a reader who knows MCP and has not read the specification. Its diagram is `svg/how-it-works.svg`, drawn from `how-it-works.mmd` |
+| [`svg/slides/`](svg/slides/README.md) | Ten SVG slides that present the producer in reading order, each standing alone; they supplement `docs/how-it-works.md` |
+| [`docs/SVG-STYLE.md`](docs/SVG-STYLE.md) | How the diagram and the slides are drawn: `svg/sno.svg` is the template whose `<style>` and `<defs>` every file carries, `svg/example.svg` the visual reference, and `svg/tools/svgcheck.cjs` the checker CI runs (`npm install --prefix svg/tools` once, then `node svg/tools/svgcheck.cjs svg/how-it-works.svg svg/slides/*.svg`) |
+| [`docs/decisions.md`](docs/decisions.md) | The defaults this library takes where `guides/mcp.md` leaves a choice open, the item-field defaults it carries from the guide, and the choices the cluster run settled |
+| [`docs/fixtures.md`](docs/fixtures.md) | The fixture file layout, the built-in hooks a case may name, and how to regenerate expectations |
+| [`docs/hosting.md`](docs/hosting.md) | Binding to the Go SDK, the SDK's cache, the round trip through `assembler-go`, the model in the loop with its recording, replay and findings, and the result shapes of `openshift-mcp-server` and `server-everything` |
+| [`docs/odh.md`](docs/odh.md) | The operator path on Open Data Hub and OpenShift AI: the `MCPServer` manifest, the discovery package, identity under `passthrough`, the cluster run and cleanup |
+| `guides/mcp.md`, `guides/producers.md` | In the specification repository: the rules this library implements |
 
 ## License
 
