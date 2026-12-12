@@ -97,7 +97,21 @@ go run . -root ../.. -provider openai -base-url http://localhost:8000/v1 -model 
 go run . -profile cluster -mcp-url http://localhost:18080/mcp -mcp-token-file <file> -record runs/$(date -u +%F)/cluster-anthropic   # oc port-forward to the server; oc whoami -t > <file>
 ```
 
-A run writes every snapshot, payload, trace, request and response, each server's exchanges and the clock under its directory; `-replay` runs the loop again from those files alone and reports any file that differs. The runs under `examples/agent/runs/` are the worked examples of `docs/how-it-works.md`, and `runs/2026-12-12/` holds the two runs against a cluster; `docs/hosting.md` lists what the agent needed that the library did not give.
+A run writes every snapshot, payload, trace, request and response, each server's exchanges and the clock under its directory; `-replay` runs the loop again from those files alone and reports any file that differs. The runs under `examples/agent/runs/` are the worked examples of `docs/how-it-works.md`, and `runs/2026-12-12/` holds the three runs against a cluster; `docs/hosting.md` lists what the agent needed that the library did not give.
+
+### On the cluster
+
+`deploy/odh/agent.yaml` runs the agent as a pod in the server's namespace, so no port-forward is needed and the caller is the pod's service account: a Role that reads what the five allowed tools read and lists `MCPServer` objects, a binary `BuildConfig`, and a Deployment whose entrypoint (`deploy/odh/cwa-run`) discovers the server through `discovery/mcpserver`, lists its tools through the producer, runs the agent once with the service account's token and records under `/runs`, then keeps the pod up. The model defaults to a vLLM server on the same cluster; the file's header says how to point it at the Messages API with a Secret you create. The `Dockerfile` builds the agent, the `mcp-producer` command and the discovery list from this checkout.
+
+```sh
+oc apply -f deploy/odh/agent.yaml
+oc -n cwa-poc start-build cwa-agent --from-dir=. --follow
+oc -n cwa-poc logs deploy/cwa-agent                                   # discovery, the tool list, the run and its check
+oc -n cwa-poc cp $(oc -n cwa-poc get pod -l app.kubernetes.io/name=cwa-agent -o jsonpath='{.items[0].metadata.name}'):/runs ./runs-from-pod
+oc -n cwa-poc exec deploy/cwa-agent -- cwa-run once                   # run again in the same pod
+```
+
+`runs/2026-12-12/pod-openai` is one such run, copied out and replayed in CI like the others.
 
 ## Discovery on Open Data Hub
 

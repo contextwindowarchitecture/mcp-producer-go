@@ -1,0 +1,15 @@
+[
+  {
+    "Key": {
+      "Namespace": "cwa-poc",
+      "Name": "openshift-mcp-server"
+    },
+    "ProducerID": "cwa-poc/openshift-mcp-server",
+    "Endpoint": "http://openshift-mcp-server.cwa-poc.svc.cluster.local:8080/mcp",
+    "TLS": null,
+    "Stateless": true,
+    "ServerInfo": {},
+    "Generation": 1,
+    "APIVersion": "v1alpha1"
+  }
+]

@@ -120,6 +120,8 @@ What the agent needed that the library or the specification did not give, and wh
 | 13 | Two runs of the same task differ in the model's second step: `search_files` for `**/case.json` in the first, `directory_tree` in the second, whose result is larger. Everything a run records is replayable; nothing makes two live runs alike. The assembler's estimate stayed 37 to 44 percent under the provider's count in both | Documented here. A comparison across runs reads `run.json`, not the snapshots |
 | 14 | The snapshot schema requires `scope.tenant` (`minLength: 1`). The first cluster run was refused by the assembler before its first model call, with the route's tenant empty as `docs/odh.md` had suggested for ODH, which has no tenant. The schema leaves no way to send none; the choice is the host's and the route policy's | Fixed in `profiles.go`: the cluster profile takes the `MCPServer`'s namespace as the tenant unless `-tenant` names another; `docs/odh.md` corrected |
 | 15 | Against the same server, the same five tools and the same question, `claude-opus-5-5` and `qwen3-8b` made the same three tool calls with near-identical arguments and received the same items: the producer and the loop did not differ between providers. The 8B model's answer omitted the pod status, the first part of a three-part question | Reported by the check in `run.json`; the recording holds the payload it answered from. No change |
+| 16 | A Role grants nothing at the cluster scope, and `List` with `Namespaces` set listed the cluster and filtered afterwards, so the first pod run was refused before discovery. `List` now lists each named namespace on its own; `TestListNamespaced` refuses cluster-scope lists the way the API server does. A `Reconciler` under a manager needs the same restriction in the manager's cache options, which is the host's to set | Fixed in `discovery/mcpserver` |
+| 17 | From the pod, `qwen3-8b` passed the check that it failed through the port-forward, with the same settings and the same question: three calls, the status in the answer. Whether a small model keeps an observed fact in its answer varies between runs; the check records it and the recording keeps it, and nothing in the producer or the assembler differed | Documented; the check stays a finding, not a pass criterion |
 
 ### The live runs
 
@@ -147,7 +149,7 @@ Total: 41,568 uncached input, 8,565 cached, 4,146 output tokens.
 
 ### The cluster runs
 
-Both under `runs/2026-12-12/`, profile `cluster`: `kubernetes-mcp-server` v0.2.0 deployed by `deploy/odh/openshift-mcp-server.yaml` on an OpenShift AI 3.5.6 cluster, reached through `oc port-forward` with the caller's token; producer `cwa-poc/openshift-mcp-server`, five allowed tools, `scope.tenant` `cwa-poc`, `scope.user` `caller`. The task asks about the namespace the server runs in: the pods and their status, the server pod's image, service account and port, and the Services (`profiles.go`).
+Three under `runs/2026-12-12/`, profile `cluster`: `kubernetes-mcp-server` v0.2.0 deployed by `deploy/odh/openshift-mcp-server.yaml` on an OpenShift AI 3.5.6 cluster; producer `cwa-poc/openshift-mcp-server`, five allowed tools, `scope.tenant` `cwa-poc`. The first two were reached through `oc port-forward` with the caller's token and `scope.user` `caller`; the third ran as a pod in the namespace (`deploy/odh/agent.yaml`) with the pod's service account as the caller. The task asks about the namespace the server runs in: the pods and their status, the server pod's image, service account and port, and the Services (`profiles.go`).
 
 `cluster-anthropic`: `claude-opus-5-5`, effort `medium`, 16,000 max output tokens, budget 60,000; three model calls in 7 seconds, stop `end_turn`, the check passed. The answer gave the pod as Running, the image by digest, the service account, the port and the one Service with its selector.
 
@@ -170,7 +172,17 @@ Total: 5,330 uncached input, 6,150 cached, 586 output tokens.
 
 Total: 13,614 input and 275 output tokens; the endpoint reports no cache fields.
 
-`runs/2026-12-12/cluster/` holds the probe's `tools/list` from the same server, one batch built from a `pods_list_in_namespace` result through the producer middleware, and the `discovery/mcpserver` listing of the `MCPServer`.
+`pod-openai`: the same `qwen3-8b` and the same settings, from the pod `deploy/odh/agent.yaml` runs in `cwa-poc`. The entrypoint found the server through `discovery/mcpserver` as the service account, listed its tools through the producer, and ran the agent with the service account's token; `scope.user` is `system:serviceaccount:cwa-poc:cwa-agent`. Three model calls in 23 seconds, stop `stop`, the check passed: this time the answer carried the pod status (finding 17).
+
+| Call | Items in | Counted by the assembler | Provider input | Provider output | Tool calls |
+| --: | --: | --: | --: | --: | :-- |
+| 1 | 8 | 1,899 | 2,019 | 34 | `pods_list_in_namespace` cwa-poc |
+| 2 | 10 | 2,366 | 2,692 | 85 | `pods_get` the server's pod, `resources_list` Service in cwa-poc |
+| 3 | 13 | 4,036 | 5,186 | 274 | none: the answer |
+
+Total: 9,897 input and 393 output tokens.
+
+`runs/2026-12-12/cluster/` holds the probe's `tools/list` from the same server, one batch built from a `pods_list_in_namespace` result through the producer middleware, and the `discovery/mcpserver` listing of the `MCPServer`; `runs/2026-12-12/pod/` holds the listing and the `tools/list` the pod made as the service account.
 
 ## Result shapes: `openshift-mcp-server`
 

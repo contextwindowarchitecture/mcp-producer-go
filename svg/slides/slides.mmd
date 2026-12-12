@@ -119,14 +119,14 @@ flowchart LR
 title: 07-status.svg
 ---
 flowchart LR
-  %% Run from a laptop: both cluster runs went through oc port-forward; the agent has not run as a pod in the namespace.
+  %% Restricted posture: the pod run went through the open-posture policy; ingressFrom with the operator's namespace is not exercised.
   %% Listing: waits on issue 18, which proposes conformance/producer/ in the specification repository.
-  RP["mcp-producer-go<br/>github.com/contextwindowarchitecture/mcp-producer-go<br/>31 conformance cases · CI green<br/>four recorded runs, replayed in CI"]
+  RP["mcp-producer-go<br/>github.com/contextwindowarchitecture/mcp-producer-go<br/>31 conformance cases · CI green<br/>five recorded runs, replayed in CI"]
   D["discussion 17<br/>filed 2026-12-11, awaiting a reply"]
   IS["issues 18 to 25<br/>one per open question of guides/mcp.md,<br/>and isError with structuredContent<br/>filed 2026-12-11"]
   OP["operator note<br/>kubernetes-sigs/mcp-lifecycle-operator<br/>opt-in label: drafted, not filed"]
   LI["listing pull request<br/>implementations/ in the specification repository"]
-  M10["M10: a run on OpenShift AI<br/>made 2026-12-12 against a v1alpha1 operator<br/>two runs, four fixtures recorded"]
+  M10["M10: a run on OpenShift AI<br/>made 2026-12-12 against a v1alpha1 operator<br/>three runs, one from a pod; four fixtures"]
   M13["M13: producers in Python, TypeScript, Rust<br/>gates met; waits on the review of this producer"]
   RP --> D --> IS --> LI
   RP --> OP

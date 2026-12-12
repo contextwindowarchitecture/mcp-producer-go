@@ -1,0 +1,166 @@
+{
+  "model": "qwen3-8b",
+  "max_tokens": 4000,
+  "system": [
+    "You answer questions about one OpenShift cluster through its read-only tools. The user message holds what earlier tool calls observed, under observation, each with the id of the call that made it; your own earlier turns, under history; the state of the loop, under task; and the question, under query. Call a tool when the observations do not answer the question. When they do, answer in plain text and call no tool."
+  ],
+  "tools": [
+    {
+      "name": "events_list",
+      "description": "List Kubernetes events (warnings, errors, state changes) for debugging and troubleshooting in the current cluster from all namespaces. Use limit and continue to retrieve a large list one page at a time.",
+      "inputSchema": {
+        "properties": {
+          "continue": {
+            "description": "Opaque token from the continue field of the previous page. Send it unchanged with the same limit, namespace, and selectors to retrieve the next page. Omit on the first call.",
+            "type": "string"
+          },
+          "fieldSelector": {
+            "description": "Optional Kubernetes field selector to filter events by field values (e.g. 'type=Warning', 'involvedObject.name=my-pod'). Supported fields: involvedObject.kind, involvedObject.name, involvedObject.namespace, involvedObject.uid, involvedObject.apiVersion, involvedObject.resourceVersion, involvedObject.fieldPath, reason, reportingComponent, source, type. See https://kubernetes.io/docs/concepts/overview/working-with-objects/field-selectors/",
+            "pattern": "^[.\\-A-Za-z0-9]+([=!,]{1,2}[./\\-A-Za-z0-9]+)+$",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Maximum number of items to return. Omit or set to 0 to list everything, which fails if the response exceeds max_backend_response_bytes. Retry with a smaller limit when that happens. The API may return fewer items than requested.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "namespace": {
+            "description": "Optional Namespace to retrieve the events from. If not provided, will list events from all namespaces",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "pods_get",
+      "description": "Get a Kubernetes Pod in the current or provided namespace with the provided name",
+      "inputSchema": {
+        "properties": {
+          "name": {
+            "description": "Name of the Pod",
+            "type": "string"
+          },
+          "namespace": {
+            "description": "Namespace to get the Pod from",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "pods_list_in_namespace",
+      "description": "List all the Kubernetes pods in the specified namespace in the current cluster. Use limit and continue to retrieve a large list one page at a time.",
+      "inputSchema": {
+        "properties": {
+          "continue": {
+            "description": "Opaque token from the continue field of the previous page. Send it unchanged with the same limit, namespace, and selectors to retrieve the next page. Omit on the first call.",
+            "type": "string"
+          },
+          "fieldSelector": {
+            "description": "Optional Kubernetes field selector to filter pods by field values (e.g. 'status.phase=Running', 'spec.nodeName=node1'). Supported fields: metadata.name, metadata.namespace, spec.nodeName, spec.restartPolicy, spec.schedulerName, spec.serviceAccountName, status.phase (Pending/Running/Succeeded/Failed/Unknown), status.podIP, status.nominatedNodeName. Note: CrashLoopBackOff is a container state, not a pod phase, so it cannot be filtered directly. See https://kubernetes.io/docs/concepts/overview/working-with-objects/field-selectors/",
+            "pattern": "^[.\\-A-Za-z0-9]+([=!,]{1,2}[./\\-A-Za-z0-9]+)+$",
+            "type": "string"
+          },
+          "labelSelector": {
+            "description": "Optional Kubernetes label selector (e.g. 'app=myapp,env=prod' or 'app in (myapp,yourapp)'), use this option when you want to filter the pods by label",
+            "pattern": "^([/_.\\-A-Za-z0-9=, ()!])+$",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Maximum number of items to return. Omit or set to 0 to list everything, which fails if the response exceeds max_backend_response_bytes. Retry with a smaller limit when that happens. The API may return fewer items than requested.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "namespace": {
+            "description": "Namespace to list pods from",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "resources_get",
+      "description": "Get a Kubernetes resource in the current cluster by providing its apiVersion, kind, optionally the namespace, and its name\n(common apiVersion and kind include: v1 Pod, v1 Service, v1 Node, apps/v1 Deployment, networking.k8s.io/v1 Ingress, route.openshift.io/v1 Route)",
+      "inputSchema": {
+        "properties": {
+          "apiVersion": {
+            "description": "apiVersion of the resource (examples of valid apiVersion are: v1, apps/v1, networking.k8s.io/v1)",
+            "type": "string"
+          },
+          "kind": {
+            "description": "kind of the resource (examples of valid kind are: Pod, Service, Deployment, Ingress)",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name of the resource",
+            "type": "string"
+          },
+          "namespace": {
+            "description": "Optional Namespace to retrieve the namespaced resource from (ignored in case of cluster scoped resources). If not provided, will get resource from configured namespace",
+            "type": "string"
+          }
+        },
+        "required": [
+          "apiVersion",
+          "kind",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "resources_list",
+      "description": "List Kubernetes resources and objects in the current cluster by providing their apiVersion and kind and optionally the namespace and label selector. Use limit and continue to retrieve a large list one page at a time.\n(common apiVersion and kind include: v1 Pod, v1 Service, v1 Node, apps/v1 Deployment, networking.k8s.io/v1 Ingress, route.openshift.io/v1 Route)",
+      "inputSchema": {
+        "properties": {
+          "apiVersion": {
+            "description": "apiVersion of the resources (examples of valid apiVersion are: v1, apps/v1, networking.k8s.io/v1)",
+            "type": "string"
+          },
+          "continue": {
+            "description": "Opaque token from the continue field of the previous page. Send it unchanged with the same limit, namespace, and selectors to retrieve the next page. Omit on the first call.",
+            "type": "string"
+          },
+          "fieldSelector": {
+            "description": "Optional Kubernetes field selector to filter resources by field values (e.g. 'status.phase=Running', 'metadata.name=myresource'). Supported fields vary by resource type. For Pods: metadata.name, metadata.namespace, spec.nodeName, spec.restartPolicy, spec.schedulerName, spec.serviceAccountName, status.phase (Pending/Running/Succeeded/Failed/Unknown), status.podIP, status.nominatedNodeName. See https://kubernetes.io/docs/concepts/overview/working-with-objects/field-selectors/",
+            "pattern": "^[.\\-A-Za-z0-9]+([=!,]{1,2}[./\\-A-Za-z0-9]+)+$",
+            "type": "string"
+          },
+          "kind": {
+            "description": "kind of the resources (examples of valid kind are: Pod, Service, Deployment, Ingress)",
+            "type": "string"
+          },
+          "labelSelector": {
+            "description": "Optional Kubernetes label selector (e.g. 'app=myapp,env=prod' or 'app in (myapp,yourapp)'), use this option when you want to filter the resources by label",
+            "pattern": "^([/_.\\-A-Za-z0-9=, ()!])+$",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Maximum number of items to return. Omit or set to 0 to list everything, which fails if the response exceeds max_backend_response_bytes. Retry with a smaller limit when that happens. The API may return fewer items than requested.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "namespace": {
+            "description": "Optional Namespace to retrieve the namespaced resources from (ignored in case of cluster scoped resources). If not provided, will list resources from all namespaces",
+            "type": "string"
+          }
+        },
+        "required": [
+          "apiVersion",
+          "kind"
+        ],
+        "type": "object"
+      }
+    }
+  ],
+  "user": "\u003chistory id=\"turn:2\" speaker=\"assistant\"\u003e\ntool_use chatcmpl-tool-9b2dbb2b510d6625 pods_list_in_namespace {\"namespace\":\"cwa-poc\",\"limit\":100}\n\u003c/history\u003e\n\u003chistory id=\"turn:3\" speaker=\"assistant\"\u003e\ntool_use chatcmpl-tool-870de9444310e35c pods_get {\"name\":\"openshift-mcp-server-5f6bbf9b85-shfz4\",\"namespace\":\"cwa-poc\"}\ntool_use chatcmpl-tool-a0cfffd04dd36243 resources_list {\"apiVersion\":\"v1\",\"kind\":\"Service\",\"namespace\":\"cwa-poc\"}\n\u003c/history\u003e\n\u003ctask id=\"task:state\"\u003e\nModel call 3 of at most 12.\n\u003c/task\u003e\n\u003cobservation id=\"chatcmpl-tool-870de9444310e35c\"\u003e\n{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"annotations\":{\"k8s.ovn.org/pod-networks\":\"{\\\"default\\\":{\\\"ip_addresses\\\":[\\\"10.131.2.93/23\\\"],\\\"mac_address\\\":\\\"0a:58:0a:83:02:5d\\\",\\\"gateway_ips\\\":[\\\"10.131.2.1\\\"],\\\"routes\\\":[{\\\"dest\\\":\\\"10.128.0.0/14\\\",\\\"nextHop\\\":\\\"10.131.2.1\\\"},{\\\"dest\\\":\\\"172.30.0.0/16\\\",\\\"nextHop\\\":\\\"10.131.2.1\\\"},{\\\"dest\\\":\\\"169.254.0.5/32\\\",\\\"nextHop\\\":\\\"10.131.2.1\\\"},{\\\"dest\\\":\\\"100.64.0.0/16\\\",\\\"nextHop\\\":\\\"10.131.2.1\\\"}],\\\"ip_address\\\":\\\"10.131.2.93/23\\\",\\\"gateway_ip\\\":\\\"10.131.2.1\\\",\\\"role\\\":\\\"primary\\\"}}\",\"k8s.v1.cni.cncf.io/network-status\":\"[{\\n    \\\"name\\\": \\\"ovn-kubernetes\\\",\\n    \\\"interface\\\": \\\"eth0\\\",\\n    \\\"ips\\\": [\\n        \\\"10.131.2.93\\\"\\n    ],\\n    \\\"mac\\\": \\\"0a:58:0a:83:02:5d\\\",\\n    \\\"default\\\": true,\\n    \\\"dns\\\": {}\\n}]\",\"mcp.x-k8s.io/config-hash\":\"1d46a5f0b6f559027f313f755ccfb666161085b72ec57a92c189369384ab218f\",\"openshift.io/scc\":\"restricted-v2\",\"seccomp.security.alpha.kubernetes.io/pod\":\"runtime/default\",\"security.openshift.io/validated-scc-subject-type\":\"user\"},\"creationTimestamp\":\"2026-12-12T01:25:26Z\",\"generateName\":\"openshift-mcp-server-5f6bbf9b85-\",\"generation\":1,\"labels\":{\"app\":\"mcp-server\",\"mcp-server\":\"openshift-mcp-server\",\"pod-template-hash\":\"5f6bbf9b85\"},\"name\":\"openshift-mcp-server-5f6bbf9b85-shfz4\",\"namespace\":\"cwa-poc\",\"ownerReferences\":[{\"apiVersion\":\"apps/v1\",\"blockOwnerDeletion\":true,\"controller\":true,\"kind\":\"ReplicaSet\",\"name\":\"openshift-mcp-server-5f6bbf9b85\",\"uid\":\"4bbffc47-8427-4889-85ec-4dad02a4ec40\"}],\"resourceVersion\":\"1297977075\",\"uid\":\"b3ee1f96-2cb2-434e-b72f-c7f52279df74\"},\"spec\":{\"containers\":[{\"args\":[\"--config\",\"/etc/kubernetes-mcp-server/config.toml\"],\"env\":[{\"name\":\"TLS_MIN_VERSION\",\"value\":\"VersionTLS12\"},{\"name\":\"TLS_CIPHER_SUITES\",\"value\":\"TLS_AES_128_GCM_SHA256,TLS_AES_256_GCM_SHA384,TLS_CHACHA20_POLY1305_SHA256,TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256,TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256\"}],\"image\":\"quay.io/containers/kubernetes_mcp_server@sha256:2435ffc744a763df4df29369b222ff4dac98a23ac10493ecf464b7ececd483e0\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"mcp-server\",\"ports\":[{\"containerPort\":8080,\"name\":\"mcp\",\"protocol\":\"TCP\"}],\"readinessProbe\":{\"failureThreshold\":3,\"periodSeconds\":10,\"successThreshold\":1,\"tcpSocket\":{\"port\":8080},\"timeoutSeconds\":1},\"resources\":{},\"securityContext\":{\"allowPrivilegeEscalation\":false,\"capabilities\":{\"drop\":[\"ALL\"]},\"readOnlyRootFilesystem\":true,\"runAsNonRoot\":true,\"runAsUser\":1001130000,\"seccompProfile\":{\"type\":\"RuntimeDefault\"}},\"terminationMessagePath\":\"/dev/termination-log\",\"terminationMessagePolicy\":\"File\",\"volumeMounts\":[{\"mountPath\":\"/etc/kubernetes-mcp-server\",\"name\":\"vol-0\",\"readOnly\":true},{\"mountPath\":\"/var/run/secrets/kubernetes.io/serviceaccount\",\"name\":\"kube-api-access-jqh8s\",\"readOnly\":true}]}],\"dnsPolicy\":\"ClusterFirst\",\"enableServiceLinks\":true,\"imagePullSecrets\":[{\"name\":\"openshift-mcp-server-dockercfg-pg5nd\"}],\"nodeName\":\"worker02\",\"preemptionPolicy\":\"PreemptLowerPriority\",\"priority\":0,\"restartPolicy\":\"Always\",\"schedulerName\":\"default-scheduler\",\"securityContext\":{\"fsGroup\":1001130000,\"seLinuxOptions\":{\"level\":\"s0:c34,c4\"},\"seccompProfile\":{\"type\":\"RuntimeDefault\"}},\"serviceAccount\":\"openshift-mcp-server\",\"serviceAccountName\":\"openshift-mcp-server\",\"terminationGracePeriodSeconds\":30,\"tolerations\":[{\"effect\":\"NoExecute\",\"key\":\"node.kubernetes.io/not-ready\",\"operator\":\"Exists\",\"tolerationSeconds\":300},{\"effect\":\"NoExecute\",\"key\":\"node.kubernetes.io/unreachable\",\"operator\":\"Exists\",\"tolerationSeconds\":300}],\"volumes\":[{\"configMap\":{\"defaultMode\":420,\"name\":\"openshift-mcp-server-config\"},\"name\":\"vol-0\"},{\"name\":\"kube-api-access-jqh8s\",\"projected\":{\"defaultMode\":420,\"sources\":[{\"serviceAccountToken\":{\"expirationSeconds\":3607,\"path\":\"token\"}},{\"configMap\":{\"items\":[{\"key\":\"ca.crt\",\"path\":\"ca.crt\"}],\"name\":\"kube-root-ca.crt\"}},{\"downwardAPI\":{\"items\":[{\"fieldRef\":{\"apiVersion\":\"v1\",\"fieldPath\":\"metadata.namespace\"},\"path\":\"namespace\"}]}},{\"configMap\":{\"items\":[{\"key\":\"service-ca.crt\",\"path\":\"service-ca.crt\"}],\"name\":\"openshift-service-ca.crt\"}}]}}]},\"status\":{\"conditions\":[{\"lastProbeTime\":null,\"lastTransitionTime\":\"2026-12-12T01:25:29Z\",\"observedGeneration\":1,\"status\":\"True\",\"type\":\"PodReadyToStartContainers\"},{\"lastProbeTime\":null,\"lastTransitionTime\":\"2026-12-12T01:25:26Z\",\"observedGeneration\":1,\"status\":\"True\",\"type\":\"Initialized\"},{\"lastProbeTime\":null,\"lastTransitionTime\":\"2026-12-12T01:25:29Z\",\"observedGeneration\":1,\"status\":\"True\",\"type\":\"Ready\"},{\"lastProbeTime\":null,\"lastTransitionTime\":\"2026-12-12T01:25:29Z\",\"observedGeneration\":1,\"status\":\"True\",\"type\":\"ContainersReady\"},{\"lastProbeTime\":null,\"lastTransitionTime\":\"2026-12-12T01:25:26Z\",\"observedGeneration\":1,\"status\":\"True\",\"type\":\"PodScheduled\"}],\"containerStatuses\":[{\"containerID\":\"cri-o://b93768285362eff14e65a43890d748ce36063f47ffad4e8cf89cc4cde03fac54\",\"image\":\"quay.io/containers/kubernetes_mcp_server@sha256:2435ffc744a763df4df29369b222ff4dac98a23ac10493ecf464b7ececd483e0\",\"imageID\":\"quay.io/containers/kubernetes_mcp_server@sha256:2435ffc744a763df4df29369b222ff4dac98a23ac10493ecf464b7ececd483e0\",\"lastState\":{},\"name\":\"mcp-server\",\"ready\":true,\"resources\":{},\"restartCount\":0,\"started\":true,\"state\":{\"running\":{\"startedAt\":\"2026-12-12T01:25:29Z\"}},\"user\":{\"linux\":{\"gid\":0,\"supplementalGroups\":[0,1001130000],\"uid\":1001130000}},\"volumeMounts\":[{\"mountPath\":\"/etc/kubernetes-mcp-server\",\"name\":\"vol-0\",\"readOnly\":true,\"recursiveReadOnly\":\"Disabled\"},{\"mountPath\":\"/var/run/secrets/kubernetes.io/serviceaccount\",\"name\":\"kube-api-access-jqh8s\",\"readOnly\":true,\"recursiveReadOnly\":\"Disabled\"}]}],\"hostIP\":\"10.0.10.61\",\"hostIPs\":[{\"ip\":\"10.0.10.61\"}],\"observedGeneration\":1,\"phase\":\"Running\",\"podIP\":\"10.131.2.93\",\"podIPs\":[{\"ip\":\"10.131.2.93\"}],\"qosClass\":\"BestEffort\",\"startTime\":\"2026-12-12T01:25:26Z\"}}\n\u003c/observation\u003e\n\u003cobservation id=\"chatcmpl-tool-9b2dbb2b510d6625\"\u003e\n{\"columns\":[\"Name\",\"Namespace\",\"Status\",\"Age\",\"Labels\",\"apiVersion\",\"kind\"],\"items\":[{\"Age\":\"10m\",\"IP\":\"10.128.2.141\",\"Labels\":\"openshift.io/build.name=cwa-agent-1\",\"Name\":\"cwa-agent-1-build\",\"Namespace\":\"cwa-poc\",\"Node\":\"worker05\",\"Nominated Node\":\"\u0026lt;none\u0026gt;\",\"Readiness Gates\":\"\u0026lt;none\u0026gt;\",\"Ready\":\"0/1\",\"Restarts\":\"0\",\"Status\":\"Completed\",\"apiVersion\":\"v1\",\"kind\":\"Pod\"},{\"Age\":\"6m48s\",\"IP\":\"10.128.2.142\",\"Labels\":\"openshift.io/build.name=cwa-agent-2\",\"Name\":\"cwa-agent-2-build\",\"Namespace\":\"cwa-poc\",\"Node\":\"worker05\",\"Nominated Node\":\"\u0026lt;none\u0026gt;\",\"Readiness Gates\":\"\u0026lt;none\u0026gt;\",\"Ready\":\"0/1\",\"Restarts\":\"0\",\"Status\":\"Completed\",\"apiVersion\":\"v1\",\"kind\":\"Pod\"},{\"Age\":\"2m27s\",\"IP\":\"10.129.4.177\",\"Labels\":\"openshift.io/build.name=cwa-agent-3\",\"Name\":\"cwa-agent-3-build\",\"Namespace\":\"cwa-poc\",\"Node\":\"worker01\",\"Nominated Node\":\"\u0026lt;none\u0026gt;\",\"Readiness Gates\":\"\u0026lt;none\u0026gt;\",\"Ready\":\"0/1\",\"Restarts\":\"0\",\"Status\":\"Completed\",\"apiVersion\":\"v1\",\"kind\":\"Pod\"},{\"Age\":\"4s\",\"IP\":\"10.128.2.144\",\"Labels\":\"app.kubernetes.io/name=cwa-agent,pod-template-hash=7549cf59cb\",\"Name\":\"cwa-agent-7549cf59cb-9qddk\",\"Namespace\":\"cwa-poc\",\"Node\":\"worker05\",\"Nominated Node\":\"\u0026lt;none\u0026gt;\",\"Readiness Gates\":\"\u0026lt;none\u0026gt;\",\"Ready\":\"1/1\",\"Restarts\":\"0\",\"Status\":\"Running\",\"apiVersion\":\"v1\",\"kind\":\"Pod\"},{\"Age\":\"55m\",\"IP\":\"10.131.2.93\",\"Labels\":\"app=mcp-server,mcp-server=openshift-mcp-server,pod-template-hash=5f6bbf9b85\",\"Name\":\"openshift-mcp-server-5f6bbf9b85-shfz4\",\"Namespace\":\"cwa-poc\",\"Node\":\"worker02\",\"Nominated Node\":\"\u0026lt;none\u0026gt;\",\"Readiness Gates\":\"\u0026lt;none\u0026gt;\",\"Ready\":\"1/1\",\"Restarts\":\"0\",\"Status\":\"Running\",\"apiVersion\":\"v1\",\"kind\":\"Pod\"}]}\n\u003c/observation\u003e\n\u003cobservation id=\"chatcmpl-tool-a0cfffd04dd36243\"\u003e\n{\"items\":[{\"Age\":\"55m\",\"Cluster-IP\":\"172.30.165.97\",\"External-IP\":\"\u0026lt;none\u0026gt;\",\"Labels\":\"app=mcp-server,mcp-server=openshift-mcp-server\",\"Name\":\"openshift-mcp-server\",\"Namespace\":\"cwa-poc\",\"Port(s)\":\"8080/TCP\",\"Selector\":\"mcp-server=openshift-mcp-server\",\"Type\":\"ClusterIP\",\"apiVersion\":\"v1\",\"kind\":\"Service\"}]}\n\u003c/observation\u003e\n\u003cquery id=\"turn:1\"\u003e\nIn the namespace cwa-poc: list the pods with their status; for the pod whose name starts with openshift-mcp-server, give the full image reference it runs, the service account it uses and its container port; then name every Service in the namespace. Answer in plain text once you have what you need.\n\u003c/query\u003e\n"
+}

@@ -100,7 +100,7 @@ Under a pod service account instead, with `require_oauth = false`, every call ru
 
 ## Probing a deployed server
 
-From a pod in the agent namespace, or through a port-forward to the Service:
+From a pod in the namespace (`deploy/odh/agent.yaml` runs `cwa-run`, which does this as the pod's service account), or through a port-forward to the Service:
 
 ```sh
 oc whoami -t > /tmp/token
@@ -122,6 +122,7 @@ On 2026-12-12, against OpenShift 4.22.22 with OpenShift AI 3.5.6, `DataScienceCl
 | `cmd/list -namespace cwa-poc` | One `Server`: `cwa-poc/openshift-mcp-server`, the address above, `Stateless: true`, `APIVersion: v1alpha1` |
 | Probe through `oc port-forward` with `oc whoami -t` | 14 tools listed, `_meta.io.modelcontextprotocol/serverInfo.name` `kubernetes-mcp-server` with an empty version; `pods_list_in_namespace`, `resources_get` and a paged listing recorded into the four cases |
 | The agent, cluster profile | Two recorded runs, one with the Messages API and one with `qwen3-8b` served by vLLM on the same cluster (`docs/hosting.md`, The cluster runs) |
+| `deploy/odh/agent.yaml`, image built by `start-build --from-dir` | The agent as a pod in `cwa-poc`. The first run failed at discovery: `List` asked the cluster scope, which the Role does not grant (`docs/hosting.md`, finding 16). After the fix, the pod discovered the server as `system:serviceaccount:cwa-poc:cwa-agent`, listed 14 tools through the producer, and ran `qwen3-8b` to a passing check in 23 seconds: `runs/2026-12-12/pod-openai`. The operator's open-posture NetworkPolicy admitted the pod |
 
 What the run corrected in this document and in mapping.md: the module operator does not set the restricted posture; the manifest carries no `ingressFrom`; `scope.tenant` cannot be left unset; the image is the upstream release; OpenShift AI 3.5 serves `v1alpha1`, and the discovery package reads both versions.
 
@@ -130,4 +131,4 @@ What the run corrected in this document and in mapping.md: the module operator d
 1. The label name. `mcp.opendatahub.io/cwa-producer` matches the group ODH uses on `MCPServer` objects; it is the package default and `Options.Label` overrides it until ODH's maintainers settle it (mapping.md, open question 1).
 2. `scope.tenant`: the schema requires one and the platform has none. Whether the specification should let a route declare no tenant, or whether the namespace is the right value, is for the specification repository (open question 2).
 3. The operator's `Verified` (and `v1alpha1` `Ready`) is `True` after a `401`, with an empty `serverInfo`. For a `require_oauth` server the condition proves reachability and HTTP speech only; a host that wants a verified handshake runs its own `initialize` with a token.
-4. A run in a pod. Both runs went through `oc port-forward` from a laptop; the agent has not run as a pod in the namespace, so the in-cluster path from an agent pod to the Service, and a restricted-posture `ingressFrom` with the operator's namespace, are not exercised.
+4. The restricted posture. The pod run went through the open posture's NetworkPolicy; a restricted-posture cluster, where the manifest must list the agent pod and the operator's namespace in `ingressFrom`, is not exercised.

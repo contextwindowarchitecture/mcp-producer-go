@@ -1,0 +1,326 @@
+{
+  "budget": {
+    "input": 10000,
+    "margin_percent": 10,
+    "reserved_output": 4000
+  },
+  "compressed": [],
+  "conflicts": [],
+  "context": {
+    "assembly_time": "2026-12-12T02:20:31.5859661Z",
+    "renderer": "cwa-messages/v1",
+    "route_policy_version": "poc/v1",
+    "snapshot_digest": "2e44289e8fc2d81d3d4ed98005c2836b295e43f78278c0fc32d5fc88d5e589ae",
+    "spec": "cwa/draft",
+    "tokenizer": "estimate-utf8/v1"
+  },
+  "defaults_filled": [
+    {
+      "field": "token_budget",
+      "item_id": "chatcmpl-tool-870de9444310e35c"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "chatcmpl-tool-870de9444310e35c"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "chatcmpl-tool-9b2dbb2b510d6625"
+    },
+    {
+      "field": "variants",
+      "item_id": "chatcmpl-tool-9b2dbb2b510d6625"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "chatcmpl-tool-9b2dbb2b510d6625"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "chatcmpl-tool-a0cfffd04dd36243"
+    },
+    {
+      "field": "variants",
+      "item_id": "chatcmpl-tool-a0cfffd04dd36243"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "chatcmpl-tool-a0cfffd04dd36243"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "policy:cluster-qa"
+    },
+    {
+      "field": "variants",
+      "item_id": "policy:cluster-qa"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "policy:cluster-qa"
+    },
+    {
+      "field": "lineage",
+      "item_id": "policy:cluster-qa"
+    },
+    {
+      "field": "eligibility",
+      "item_id": "policy:cluster-qa"
+    },
+    {
+      "field": "injection_risk",
+      "item_id": "policy:cluster-qa"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "task:state"
+    },
+    {
+      "field": "variants",
+      "item_id": "task:state"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "task:state"
+    },
+    {
+      "field": "eligibility",
+      "item_id": "task:state"
+    },
+    {
+      "field": "injection_risk",
+      "item_id": "task:state"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "tool:cwa-poc/openshift-mcp-server/events_list"
+    },
+    {
+      "field": "variants",
+      "item_id": "tool:cwa-poc/openshift-mcp-server/events_list"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "tool:cwa-poc/openshift-mcp-server/events_list"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "tool:cwa-poc/openshift-mcp-server/pods_get"
+    },
+    {
+      "field": "variants",
+      "item_id": "tool:cwa-poc/openshift-mcp-server/pods_get"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "tool:cwa-poc/openshift-mcp-server/pods_get"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "tool:cwa-poc/openshift-mcp-server/pods_list_in_namespace"
+    },
+    {
+      "field": "variants",
+      "item_id": "tool:cwa-poc/openshift-mcp-server/pods_list_in_namespace"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "tool:cwa-poc/openshift-mcp-server/pods_list_in_namespace"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "tool:cwa-poc/openshift-mcp-server/resources_get"
+    },
+    {
+      "field": "variants",
+      "item_id": "tool:cwa-poc/openshift-mcp-server/resources_get"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "tool:cwa-poc/openshift-mcp-server/resources_get"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "tool:cwa-poc/openshift-mcp-server/resources_list"
+    },
+    {
+      "field": "variants",
+      "item_id": "tool:cwa-poc/openshift-mcp-server/resources_list"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "tool:cwa-poc/openshift-mcp-server/resources_list"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "turn:1"
+    },
+    {
+      "field": "variants",
+      "item_id": "turn:1"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "turn:1"
+    },
+    {
+      "field": "lineage",
+      "item_id": "turn:1"
+    },
+    {
+      "field": "eligibility",
+      "item_id": "turn:1"
+    },
+    {
+      "field": "injection_risk",
+      "item_id": "turn:1"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "turn:2"
+    },
+    {
+      "field": "variants",
+      "item_id": "turn:2"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "turn:2"
+    },
+    {
+      "field": "eligibility",
+      "item_id": "turn:2"
+    },
+    {
+      "field": "injection_risk",
+      "item_id": "turn:2"
+    },
+    {
+      "field": "token_budget",
+      "item_id": "turn:3"
+    },
+    {
+      "field": "variants",
+      "item_id": "turn:3"
+    },
+    {
+      "field": "conflict_policy",
+      "item_id": "turn:3"
+    },
+    {
+      "field": "eligibility",
+      "item_id": "turn:3"
+    },
+    {
+      "field": "injection_risk",
+      "item_id": "turn:3"
+    }
+  ],
+  "excluded": [],
+  "included": [
+    {
+      "eligibility": "route-policy",
+      "item_id": "policy:cluster-qa",
+      "slot": "governance.instructions",
+      "source_version": "1",
+      "tokens": 104
+    },
+    {
+      "eligibility": "allow-list poc/v1 route cluster-qa admits tool:cwa-poc/openshift-mcp-server/events_list",
+      "item_id": "tool:cwa-poc/openshift-mcp-server/events_list",
+      "slot": "governance.capabilities",
+      "source_version": "poc/v1+sha256:5e9c46d32478e7dbd5e435933ff7543dec2e8f64523c0ca9cc90e6b76b2eed81",
+      "tokens": 373
+    },
+    {
+      "eligibility": "allow-list poc/v1 route cluster-qa admits tool:cwa-poc/openshift-mcp-server/pods_get",
+      "item_id": "tool:cwa-poc/openshift-mcp-server/pods_get",
+      "slot": "governance.capabilities",
+      "source_version": "poc/v1+sha256:35f08dd6286bbe0b8468e7bb3d1fe8805bef0e528ddcee19a81c682869722d34",
+      "tokens": 79
+    },
+    {
+      "eligibility": "allow-list poc/v1 route cluster-qa admits tool:cwa-poc/openshift-mcp-server/pods_list_in_namespace",
+      "item_id": "tool:cwa-poc/openshift-mcp-server/pods_list_in_namespace",
+      "slot": "governance.capabilities",
+      "source_version": "poc/v1+sha256:a5747ec29d9553aca20672541303b3b2c633a7b188a0f395e6f34cbb1218f7d6",
+      "tokens": 433
+    },
+    {
+      "eligibility": "allow-list poc/v1 route cluster-qa admits tool:cwa-poc/openshift-mcp-server/resources_get",
+      "item_id": "tool:cwa-poc/openshift-mcp-server/resources_get",
+      "slot": "governance.capabilities",
+      "source_version": "poc/v1+sha256:80828e940e04305f9c66850d2ecd6e32c7bc4242d5f24f146ed847c33b811a36",
+      "tokens": 236
+    },
+    {
+      "eligibility": "allow-list poc/v1 route cluster-qa admits tool:cwa-poc/openshift-mcp-server/resources_list",
+      "item_id": "tool:cwa-poc/openshift-mcp-server/resources_list",
+      "slot": "governance.capabilities",
+      "source_version": "poc/v1+sha256:4eeb468b8a4ab8cd6b423470122f1250690b22a28218a60472d6db90238f1c61",
+      "tokens": 577
+    },
+    {
+      "eligibility": "route-policy",
+      "item_id": "turn:2",
+      "slot": "interaction.history",
+      "source_version": "1",
+      "tokens": 25
+    },
+    {
+      "eligibility": "route-policy",
+      "item_id": "turn:3",
+      "slot": "interaction.history",
+      "source_version": "1",
+      "tokens": 59
+    },
+    {
+      "eligibility": "route-policy",
+      "item_id": "task:state",
+      "slot": "state.task",
+      "source_version": "1",
+      "tokens": 7
+    },
+    {
+      "eligibility": "cwa-poc/openshift-mcp-server pods_get result",
+      "item_id": "chatcmpl-tool-870de9444310e35c",
+      "slot": "evidence.tool_results",
+      "source_version": "sha256:0882f77be9030612eff9cdb4464196ddb6a8e99078ef68041be9dc6441b45fbf",
+      "tokens": 1488
+    },
+    {
+      "eligibility": "cwa-poc/openshift-mcp-server pods_list_in_namespace result",
+      "item_id": "chatcmpl-tool-9b2dbb2b510d6625",
+      "slot": "evidence.tool_results",
+      "source_version": "sha256:c5cb0f9bd33f7a05d6a4309a4b2ba8be2c968150e08c0f84d8843d3adc057b84",
+      "tokens": 413
+    },
+    {
+      "eligibility": "cwa-poc/openshift-mcp-server resources_list result",
+      "item_id": "chatcmpl-tool-a0cfffd04dd36243",
+      "slot": "evidence.tool_results",
+      "source_version": "sha256:4a2e8a907d3bfa26a6fd1edc09f96ee98d8cab006cbebc90c1020a92d8c3258f",
+      "tokens": 79
+    },
+    {
+      "eligibility": "route-policy",
+      "item_id": "turn:1",
+      "slot": "interaction.query",
+      "source_version": "1",
+      "tokens": 75
+    }
+  ],
+  "profile": {
+    "id": "cluster-tool-agent",
+    "version": 1
+  },
+  "refused": {
+    "bool": false,
+    "reason": null
+  },
+  "result": {
+    "hash": "c15e697991a4a5ece7a4a1c4d9da7a6989830ee79b2089d7289270dd8f7a6ced",
+    "input_tokens": 4036
+  },
+  "trace_id": "2e44289e8fc2d81d3d4ed98005c2836b295e43f78278c0fc32d5fc88d5e589ae"
+}

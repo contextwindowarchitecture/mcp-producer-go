@@ -1,0 +1,48 @@
+{
+  "text": "The pods in the namespace `cwa-poc` are as follows:\n\n1. **cwa-agent-1-build** - Status: Completed\n2. **cwa-agent-2-build** - Status: Completed\n3. **cwa-agent-3-build** - Status: Completed\n4. **cwa-agent-7549cf59cb-9qddk** - Status: Running\n5. **openshift-mcp-server-5f6bbf9b85-shfz4** - Status: Running\n\nFor the pod **openshift-mcp-server-5f6bbf9b85-shfz4**:\n- Full image reference: `quay.io/containers/kubernetes_mcp_server@sha256:2435ffc744a763df4df29369b222ff4dac98a23ac10493ecf464b7ececd483e0`\n- Service account: `openshift-mcp-server`\n- Container port: `8080/TCP`\n\nThe Service in the namespace `cwa-poc` is:\n- **openshift-mcp-server** (Type: ClusterIP, Port: 8080/TCP)",
+  "tool_calls": null,
+  "stop_reason": "stop",
+  "usage": {
+    "input": 5186,
+    "output": 274,
+    "cache_read": 0,
+    "cache_write": 0
+  },
+  "raw": {
+    "id": "chatcmpl-8605a36f4b3cb331",
+    "object": "chat.completion",
+    "created": 1797042031,
+    "model": "qwen3-8b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "The pods in the namespace `cwa-poc` are as follows:\n\n1. **cwa-agent-1-build** - Status: Completed\n2. **cwa-agent-2-build** - Status: Completed\n3. **cwa-agent-3-build** - Status: Completed\n4. **cwa-agent-7549cf59cb-9qddk** - Status: Running\n5. **openshift-mcp-server-5f6bbf9b85-shfz4** - Status: Running\n\nFor the pod **openshift-mcp-server-5f6bbf9b85-shfz4**:\n- Full image reference: `quay.io/containers/kubernetes_mcp_server@sha256:2435ffc744a763df4df29369b222ff4dac98a23ac10493ecf464b7ececd483e0`\n- Service account: `openshift-mcp-server`\n- Container port: `8080/TCP`\n\nThe Service in the namespace `cwa-poc` is:\n- **openshift-mcp-server** (Type: ClusterIP, Port: 8080/TCP)",
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "reasoning": null
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null,
+        "token_ids": null,
+        "routed_experts": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": "vllm-0.24.0+rhaiv.13-tp2-e39c2c45",
+    "usage": {
+      "prompt_tokens": 5186,
+      "total_tokens": 5460,
+      "completion_tokens": 274,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "prompt_text": null,
+    "kv_transfer_params": null
+  }
+}

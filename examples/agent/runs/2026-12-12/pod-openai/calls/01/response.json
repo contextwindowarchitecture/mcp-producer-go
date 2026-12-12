@@ -1,0 +1,67 @@
+{
+  "text": "",
+  "tool_calls": [
+    {
+      "id": "chatcmpl-tool-9b2dbb2b510d6625",
+      "name": "pods_list_in_namespace",
+      "input": {
+        "namespace": "cwa-poc",
+        "limit": 100
+      }
+    }
+  ],
+  "stop_reason": "tool_calls",
+  "usage": {
+    "input": 2019,
+    "output": 34,
+    "cache_read": 0,
+    "cache_write": 0
+  },
+  "raw": {
+    "id": "chatcmpl-bde04cab81537373",
+    "object": "chat.completion",
+    "created": 1797042025,
+    "model": "qwen3-8b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [
+            {
+              "id": "chatcmpl-tool-9b2dbb2b510d6625",
+              "type": "function",
+              "function": {
+                "name": "pods_list_in_namespace",
+                "arguments": "{\"namespace\": \"cwa-poc\", \"limit\": 100}"
+              }
+            }
+          ],
+          "reasoning": null
+        },
+        "logprobs": null,
+        "finish_reason": "tool_calls",
+        "stop_reason": null,
+        "token_ids": null,
+        "routed_experts": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": "vllm-0.24.0+rhaiv.13-tp2-e39c2c45",
+    "usage": {
+      "prompt_tokens": 2019,
+      "total_tokens": 2053,
+      "completion_tokens": 34,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "prompt_text": null,
+    "kv_transfer_params": null
+  }
+}

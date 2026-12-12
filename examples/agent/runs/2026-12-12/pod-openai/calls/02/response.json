@@ -1,0 +1,84 @@
+{
+  "text": "",
+  "tool_calls": [
+    {
+      "id": "chatcmpl-tool-870de9444310e35c",
+      "name": "pods_get",
+      "input": {
+        "name": "openshift-mcp-server-5f6bbf9b85-shfz4",
+        "namespace": "cwa-poc"
+      }
+    },
+    {
+      "id": "chatcmpl-tool-a0cfffd04dd36243",
+      "name": "resources_list",
+      "input": {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "namespace": "cwa-poc"
+      }
+    }
+  ],
+  "stop_reason": "tool_calls",
+  "usage": {
+    "input": 2692,
+    "output": 85,
+    "cache_read": 0,
+    "cache_write": 0
+  },
+  "raw": {
+    "id": "chatcmpl-9452fa4ae4101538",
+    "object": "chat.completion",
+    "created": 1797042026,
+    "model": "qwen3-8b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [
+            {
+              "id": "chatcmpl-tool-870de9444310e35c",
+              "type": "function",
+              "function": {
+                "name": "pods_get",
+                "arguments": "{\"name\": \"openshift-mcp-server-5f6bbf9b85-shfz4\", \"namespace\": \"cwa-poc\"}"
+              }
+            },
+            {
+              "id": "chatcmpl-tool-a0cfffd04dd36243",
+              "type": "function",
+              "function": {
+                "name": "resources_list",
+                "arguments": "{\"apiVersion\": \"v1\", \"kind\": \"Service\", \"namespace\": \"cwa-poc\"}"
+              }
+            }
+          ],
+          "reasoning": null
+        },
+        "logprobs": null,
+        "finish_reason": "tool_calls",
+        "stop_reason": null,
+        "token_ids": null,
+        "routed_experts": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": "vllm-0.24.0+rhaiv.13-tp2-e39c2c45",
+    "usage": {
+      "prompt_tokens": 2692,
+      "total_tokens": 2777,
+      "completion_tokens": 85,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "prompt_text": null,
+    "kv_transfer_params": null
+  }
+}
