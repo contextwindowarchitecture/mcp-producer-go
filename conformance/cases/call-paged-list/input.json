@@ -1,87 +1,147 @@
 {
   "calls": [
     {
-      "arguments": {},
+      "arguments": {
+        "limit": 2,
+        "namespace": "mortgage-cwa"
+      },
       "id": "c1",
-      "received_at": "2026-12-11T06:57:08Z",
+      "received_at": "2026-12-12T01:32:41Z",
       "result": {
         "_meta": {
           "io.modelcontextprotocol/serverInfo": {
-            "name": "mcp-producer-testserver",
-            "version": "0.1.0"
+            "name": "kubernetes-mcp-server",
+            "title": "kubernetes-mcp-server",
+            "version": "",
+            "websiteUrl": "https://github.com/containers/kubernetes-mcp-server"
           }
         },
         "content": [
           {
-            "text": "NAMESPACE\tNAME\tREADY\tSTATUS\ncwa-poc\tapi-7f9c\t1/1\tRunning\ncwa-poc\tdb-0\t1/1\tRunning",
+            "text": "# continue: eyJ2IjoibWV0YS5rOHMuaW8vdjEiLCJydiI6MTI5ODAwOTk5MSwic3RhcnQiOiIvbWNwLXdlYXRoZXItODVjOThjYzljNS14ZmRsMlx1MDAwMCJ9\n# remainingItemCount: 5\nNAMESPACE      APIVERSION   KIND   NAME                               READY   STATUS    RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES   LABELS\nmortgage-cwa   v1           Pod    mcp-risk-server-67c56bc9c5-9mc5q   1/1     Running   0          11d   10.128.2.56   worker05   <none>           <none>            app.kubernetes.io/component=mcp-risk-server,app.kubernetes.io/instance=mortgage-ai,app.kubernetes.io/name=mortgage-ai,pod-template-hash=67c56bc9c5\nmortgage-cwa   v1           Pod    mcp-weather-85c98cc9c5-xfdl2       1/1     Running   0          11d   10.129.2.11   worker04   <none>           <none>            app.kubernetes.io/component=mcp-weather,app.kubernetes.io/instance=mortgage-ai,app.kubernetes.io/name=mortgage-ai,pod-template-hash=85c98cc9c5\n",
             "type": "text"
           }
         ],
         "resultType": "complete",
         "structuredContent": {
           "columns": [
-            "NAMESPACE",
-            "NAME",
-            "READY",
-            "STATUS"
+            "Name",
+            "Namespace",
+            "Status",
+            "Age",
+            "Labels",
+            "apiVersion",
+            "kind"
           ],
-          "continue": "page2",
+          "continue": "eyJ2IjoibWV0YS5rOHMuaW8vdjEiLCJydiI6MTI5ODAwOTk5MSwic3RhcnQiOiIvbWNwLXdlYXRoZXItODVjOThjYzljNS14ZmRsMlx1MDAwMCJ9",
           "items": [
             {
-              "NAME": "api-7f9c",
-              "NAMESPACE": "cwa-poc",
-              "READY": "1/1",
-              "STATUS": "Running"
+              "Age": "11d",
+              "IP": "10.128.2.56",
+              "Labels": "app.kubernetes.io/component=mcp-risk-server,app.kubernetes.io/instance=mortgage-ai,app.kubernetes.io/name=mortgage-ai,pod-template-hash=67c56bc9c5",
+              "Name": "mcp-risk-server-67c56bc9c5-9mc5q",
+              "Namespace": "mortgage-cwa",
+              "Node": "worker05",
+              "Nominated Node": "<none>",
+              "Readiness Gates": "<none>",
+              "Ready": "1/1",
+              "Restarts": "0",
+              "Status": "Running",
+              "apiVersion": "v1",
+              "kind": "Pod"
             },
             {
-              "NAME": "db-0",
-              "NAMESPACE": "cwa-poc",
-              "READY": "1/1",
-              "STATUS": "Running"
+              "Age": "11d",
+              "IP": "10.129.2.11",
+              "Labels": "app.kubernetes.io/component=mcp-weather,app.kubernetes.io/instance=mortgage-ai,app.kubernetes.io/name=mortgage-ai,pod-template-hash=85c98cc9c5",
+              "Name": "mcp-weather-85c98cc9c5-xfdl2",
+              "Namespace": "mortgage-cwa",
+              "Node": "worker04",
+              "Nominated Node": "<none>",
+              "Readiness Gates": "<none>",
+              "Ready": "1/1",
+              "Restarts": "0",
+              "Status": "Running",
+              "apiVersion": "v1",
+              "kind": "Pod"
             }
-          ]
+          ],
+          "remainingItemCount": 5
         }
       },
-      "tool": "pods_table"
+      "tool": "pods_list_in_namespace"
     },
     {
       "arguments": {
-        "continue": "page2"
+        "continue": "eyJ2IjoibWV0YS5rOHMuaW8vdjEiLCJydiI6MTI5ODAwOTk5MSwic3RhcnQiOiIvbWNwLXdlYXRoZXItODVjOThjYzljNS14ZmRsMlx1MDAwMCJ9",
+        "limit": 2,
+        "namespace": "mortgage-cwa"
       },
       "id": "c2",
-      "received_at": "2026-12-11T06:57:08Z",
+      "received_at": "2026-12-12T01:32:42Z",
       "result": {
         "_meta": {
           "io.modelcontextprotocol/serverInfo": {
-            "name": "mcp-producer-testserver",
-            "version": "0.1.0"
+            "name": "kubernetes-mcp-server",
+            "title": "kubernetes-mcp-server",
+            "version": "",
+            "websiteUrl": "https://github.com/containers/kubernetes-mcp-server"
           }
         },
         "content": [
           {
-            "text": "NAMESPACE\tNAME\tREADY\tSTATUS\ncwa-poc\tworker-5d\t0/1\tPending",
+            "text": "# continue: eyJ2IjoibWV0YS5rOHMuaW8vdjEiLCJydiI6MTI5ODAwOTk5MSwic3RhcnQiOiIvbW9ydGdhZ2UtYWktZGItMFx1MDAwMCJ9\n# remainingItemCount: 3\nNAMESPACE      APIVERSION   KIND   NAME                            READY   STATUS    RESTARTS      AGE   IP            NODE       NOMINATED NODE   READINESS GATES   LABELS\nmortgage-cwa   v1           Pod    mortgage-ai-api-5c648db-cmmq6   1/1     Running   2 (11d ago)   11d   10.128.2.55   worker05   <none>           <none>            app.kubernetes.io/component=api,app.kubernetes.io/instance=mortgage-ai,app.kubernetes.io/name=mortgage-ai,monitoring.opendatahub.io/scrape=true,pod-template-hash=5c648db\nmortgage-cwa   v1           Pod    mortgage-ai-db-0                1/1     Running   0             11d   10.130.0.39   worker06   <none>           <none>            app.kubernetes.io/component=database,app.kubernetes.io/instance=mortgage-ai,app.kubernetes.io/name=mortgage-ai,apps.kubernetes.io/pod-index=0,controller-revision-hash=mortgage-ai-db-86f74cf87c,statefulset.kubernetes.io/pod-name=mortgage-ai-db-0\n",
             "type": "text"
           }
         ],
         "resultType": "complete",
         "structuredContent": {
           "columns": [
-            "NAMESPACE",
-            "NAME",
-            "READY",
-            "STATUS"
+            "Name",
+            "Namespace",
+            "Status",
+            "Age",
+            "Labels",
+            "apiVersion",
+            "kind"
           ],
+          "continue": "eyJ2IjoibWV0YS5rOHMuaW8vdjEiLCJydiI6MTI5ODAwOTk5MSwic3RhcnQiOiIvbW9ydGdhZ2UtYWktZGItMFx1MDAwMCJ9",
           "items": [
             {
-              "NAME": "worker-5d",
-              "NAMESPACE": "cwa-poc",
-              "READY": "0/1",
-              "STATUS": "Pending"
+              "Age": "11d",
+              "IP": "10.128.2.55",
+              "Labels": "app.kubernetes.io/component=api,app.kubernetes.io/instance=mortgage-ai,app.kubernetes.io/name=mortgage-ai,monitoring.opendatahub.io/scrape=true,pod-template-hash=5c648db",
+              "Name": "mortgage-ai-api-5c648db-cmmq6",
+              "Namespace": "mortgage-cwa",
+              "Node": "worker05",
+              "Nominated Node": "<none>",
+              "Readiness Gates": "<none>",
+              "Ready": "1/1",
+              "Restarts": "2 (11d ago)",
+              "Status": "Running",
+              "apiVersion": "v1",
+              "kind": "Pod"
+            },
+            {
+              "Age": "11d",
+              "IP": "10.130.0.39",
+              "Labels": "app.kubernetes.io/component=database,app.kubernetes.io/instance=mortgage-ai,app.kubernetes.io/name=mortgage-ai,apps.kubernetes.io/pod-index=0,controller-revision-hash=mortgage-ai-db-86f74cf87c,statefulset.kubernetes.io/pod-name=mortgage-ai-db-0",
+              "Name": "mortgage-ai-db-0",
+              "Namespace": "mortgage-cwa",
+              "Node": "worker06",
+              "Nominated Node": "<none>",
+              "Readiness Gates": "<none>",
+              "Ready": "1/1",
+              "Restarts": "0",
+              "Status": "Running",
+              "apiVersion": "v1",
+              "kind": "Pod"
             }
-          ]
+          ],
+          "remainingItemCount": 3
         }
       },
-      "tool": "pods_table"
+      "tool": "pods_list_in_namespace"
     }
   ],
   "context": {
@@ -97,7 +157,7 @@
   "prompts": [],
   "reads": [],
   "recorded_from": {
-    "server": "mcp-producer-testserver",
-    "version": "0.1.0"
+    "server": "kubernetes-mcp-server",
+    "version": ""
   }
 }

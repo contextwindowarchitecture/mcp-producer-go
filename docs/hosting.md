@@ -1,6 +1,6 @@
 # Hosting
 
-What a host does with this library, and the result shapes of the two servers the fixtures and tests use. The facts about `openshift-mcp-server` come from its source at commit `40f8c6c3`; those about `@modelcontextprotocol/server-everything` from version 2.4.1 over Streamable HTTP.
+What a host does with this library, and the result shapes of the two servers the fixtures and tests use. The facts about `openshift-mcp-server` come from its source at commit `40f8c6c3` and, for the four recorded cases `docs/fixtures.md` names, from `kubernetes-mcp-server` v0.2.0 running on a cluster; those about `@modelcontextprotocol/server-everything` from version 2.4.1 over Streamable HTTP.
 
 ## Binding to the Go SDK
 

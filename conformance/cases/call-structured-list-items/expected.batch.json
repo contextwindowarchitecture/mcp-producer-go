@@ -3,9 +3,9 @@
   "items": [
     {
       "authority": "observation",
-      "body": "{\"columns\":[\"NAMESPACE\",\"NAME\",\"READY\",\"STATUS\"],\"continue\":\"page2\",\"items\":[{\"NAME\":\"api-7f9c\",\"NAMESPACE\":\"cwa-poc\",\"READY\":\"1/1\",\"STATUS\":\"Running\"},{\"NAME\":\"db-0\",\"NAMESPACE\":\"cwa-poc\",\"READY\":\"1/1\",\"STATUS\":\"Running\"}]}",
-      "eligibility": "ocp-mcp pods_table result",
-      "freshness": "2026-12-11T06:57:07Z",
+      "body": "{\"columns\":[\"Name\",\"Namespace\",\"Status\",\"Age\",\"Labels\",\"apiVersion\",\"kind\"],\"items\":[{\"Age\":\"7m14s\",\"IP\":\"10.131.2.93\",\"Labels\":\"app=mcp-server,mcp-server=openshift-mcp-server,pod-template-hash=5f6bbf9b85\",\"Name\":\"openshift-mcp-server-5f6bbf9b85-shfz4\",\"Namespace\":\"cwa-poc\",\"Node\":\"worker02\",\"Nominated Node\":\"\u003cnone\u003e\",\"Readiness Gates\":\"\u003cnone\u003e\",\"Ready\":\"1/1\",\"Restarts\":\"0\",\"Status\":\"Running\",\"apiVersion\":\"v1\",\"kind\":\"Pod\"}]}",
+      "eligibility": "ocp-mcp pods_list_in_namespace result",
+      "freshness": "2026-12-12T01:32:40Z",
       "id": "c1",
       "injection_risk": "untrusted_content",
       "lineage": "verbatim",
@@ -14,8 +14,8 @@
         "user": "u_91"
       },
       "slot": "evidence.tool_results",
-      "source": "mcp:pods_table?44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "source_version": "sha256:0445f3d8be12f4e0f75eeadb1ef0773c773186abc61fe8010bd21679ad9b24bd",
+      "source": "mcp:pods_list_in_namespace?80c8dc490fc147a52fdf126393e65466117c231bb4ea7d856c9a7daeec22b0f6",
+      "source_version": "sha256:16e63de6288853b3944dd5c5b47b22a2d9e80a7b0ffd82ff0553d395b6694f1c",
       "trust": "unverified"
     },
     {

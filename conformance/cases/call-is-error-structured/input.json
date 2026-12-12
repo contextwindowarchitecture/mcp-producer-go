@@ -1,19 +1,26 @@
 {
   "calls": [
     {
-      "arguments": {},
+      "arguments": {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "name": "api-7f9c",
+        "namespace": "cwa-poc"
+      },
       "id": "c1",
-      "received_at": "2026-12-11T06:57:07Z",
+      "received_at": "2026-12-12T01:33:07Z",
       "result": {
         "_meta": {
           "io.modelcontextprotocol/serverInfo": {
-            "name": "mcp-producer-testserver",
-            "version": "0.1.0"
+            "name": "kubernetes-mcp-server",
+            "title": "kubernetes-mcp-server",
+            "version": "",
+            "websiteUrl": "https://github.com/containers/kubernetes-mcp-server"
           }
         },
         "content": [
           {
-            "text": "failed to get pod: pods \"api-7f9c\" not found",
+            "text": "failed to get resource: deployments.apps \"api-7f9c\" not found",
             "type": "text"
           }
         ],
@@ -24,7 +31,7 @@
           "reason": "NotFound"
         }
       },
-      "tool": "is_error_structured"
+      "tool": "resources_get"
     },
     {
       "arguments": {
@@ -34,17 +41,19 @@
         "namespace": "cwa-poc"
       },
       "id": "c2",
-      "received_at": "2026-12-11T06:57:07Z",
+      "received_at": "2026-12-12T01:32:41Z",
       "result": {
         "_meta": {
           "io.modelcontextprotocol/serverInfo": {
-            "name": "mcp-producer-testserver",
-            "version": "0.1.0"
+            "name": "kubernetes-mcp-server",
+            "title": "kubernetes-mcp-server",
+            "version": "",
+            "websiteUrl": "https://github.com/containers/kubernetes-mcp-server"
           }
         },
         "content": [
           {
-            "text": "failed to get pod: pods \"api-missing\" not found",
+            "text": "failed to get resource: pods \"api-missing\" not found",
             "type": "text"
           }
         ],
@@ -71,7 +80,7 @@
   "prompts": [],
   "reads": [],
   "recorded_from": {
-    "server": "mcp-producer-testserver",
-    "version": "0.1.0"
+    "server": "kubernetes-mcp-server",
+    "version": ""
   }
 }

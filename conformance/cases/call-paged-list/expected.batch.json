@@ -3,9 +3,9 @@
   "items": [
     {
       "authority": "observation",
-      "body": "{\"columns\":[\"NAMESPACE\",\"NAME\",\"READY\",\"STATUS\"],\"continue\":\"page2\",\"items\":[{\"NAME\":\"api-7f9c\",\"NAMESPACE\":\"cwa-poc\",\"READY\":\"1/1\",\"STATUS\":\"Running\"},{\"NAME\":\"db-0\",\"NAMESPACE\":\"cwa-poc\",\"READY\":\"1/1\",\"STATUS\":\"Running\"}]}",
-      "eligibility": "ocp-mcp pods_table result",
-      "freshness": "2026-12-11T06:57:08Z",
+      "body": "{\"columns\":[\"Name\",\"Namespace\",\"Status\",\"Age\",\"Labels\",\"apiVersion\",\"kind\"],\"continue\":\"eyJ2IjoibWV0YS5rOHMuaW8vdjEiLCJydiI6MTI5ODAwOTk5MSwic3RhcnQiOiIvbWNwLXdlYXRoZXItODVjOThjYzljNS14ZmRsMlx1MDAwMCJ9\",\"items\":[{\"Age\":\"11d\",\"IP\":\"10.128.2.56\",\"Labels\":\"app.kubernetes.io/component=mcp-risk-server,app.kubernetes.io/instance=mortgage-ai,app.kubernetes.io/name=mortgage-ai,pod-template-hash=67c56bc9c5\",\"Name\":\"mcp-risk-server-67c56bc9c5-9mc5q\",\"Namespace\":\"mortgage-cwa\",\"Node\":\"worker05\",\"Nominated Node\":\"\u003cnone\u003e\",\"Readiness Gates\":\"\u003cnone\u003e\",\"Ready\":\"1/1\",\"Restarts\":\"0\",\"Status\":\"Running\",\"apiVersion\":\"v1\",\"kind\":\"Pod\"},{\"Age\":\"11d\",\"IP\":\"10.129.2.11\",\"Labels\":\"app.kubernetes.io/component=mcp-weather,app.kubernetes.io/instance=mortgage-ai,app.kubernetes.io/name=mortgage-ai,pod-template-hash=85c98cc9c5\",\"Name\":\"mcp-weather-85c98cc9c5-xfdl2\",\"Namespace\":\"mortgage-cwa\",\"Node\":\"worker04\",\"Nominated Node\":\"\u003cnone\u003e\",\"Readiness Gates\":\"\u003cnone\u003e\",\"Ready\":\"1/1\",\"Restarts\":\"0\",\"Status\":\"Running\",\"apiVersion\":\"v1\",\"kind\":\"Pod\"}],\"remainingItemCount\":5}",
+      "eligibility": "ocp-mcp pods_list_in_namespace result",
+      "freshness": "2026-12-12T01:32:41Z",
       "id": "c1",
       "injection_risk": "untrusted_content",
       "lineage": "verbatim",
@@ -14,15 +14,15 @@
         "user": "u_91"
       },
       "slot": "evidence.tool_results",
-      "source": "mcp:pods_table?44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "source_version": "sha256:0445f3d8be12f4e0f75eeadb1ef0773c773186abc61fe8010bd21679ad9b24bd",
+      "source": "mcp:pods_list_in_namespace?1666bac5fb5acbcd02a7a322129119e0e3006eb329059eb5e17e0ad56b02920d",
+      "source_version": "sha256:d21fb966718591902e127a9157b7af6e54b0da75819199088f20470af2856320",
       "trust": "unverified"
     },
     {
       "authority": "observation",
-      "body": "{\"columns\":[\"NAMESPACE\",\"NAME\",\"READY\",\"STATUS\"],\"items\":[{\"NAME\":\"worker-5d\",\"NAMESPACE\":\"cwa-poc\",\"READY\":\"0/1\",\"STATUS\":\"Pending\"}]}",
-      "eligibility": "ocp-mcp pods_table result",
-      "freshness": "2026-12-11T06:57:08Z",
+      "body": "{\"columns\":[\"Name\",\"Namespace\",\"Status\",\"Age\",\"Labels\",\"apiVersion\",\"kind\"],\"continue\":\"eyJ2IjoibWV0YS5rOHMuaW8vdjEiLCJydiI6MTI5ODAwOTk5MSwic3RhcnQiOiIvbW9ydGdhZ2UtYWktZGItMFx1MDAwMCJ9\",\"items\":[{\"Age\":\"11d\",\"IP\":\"10.128.2.55\",\"Labels\":\"app.kubernetes.io/component=api,app.kubernetes.io/instance=mortgage-ai,app.kubernetes.io/name=mortgage-ai,monitoring.opendatahub.io/scrape=true,pod-template-hash=5c648db\",\"Name\":\"mortgage-ai-api-5c648db-cmmq6\",\"Namespace\":\"mortgage-cwa\",\"Node\":\"worker05\",\"Nominated Node\":\"\u003cnone\u003e\",\"Readiness Gates\":\"\u003cnone\u003e\",\"Ready\":\"1/1\",\"Restarts\":\"2 (11d ago)\",\"Status\":\"Running\",\"apiVersion\":\"v1\",\"kind\":\"Pod\"},{\"Age\":\"11d\",\"IP\":\"10.130.0.39\",\"Labels\":\"app.kubernetes.io/component=database,app.kubernetes.io/instance=mortgage-ai,app.kubernetes.io/name=mortgage-ai,apps.kubernetes.io/pod-index=0,controller-revision-hash=mortgage-ai-db-86f74cf87c,statefulset.kubernetes.io/pod-name=mortgage-ai-db-0\",\"Name\":\"mortgage-ai-db-0\",\"Namespace\":\"mortgage-cwa\",\"Node\":\"worker06\",\"Nominated Node\":\"\u003cnone\u003e\",\"Readiness Gates\":\"\u003cnone\u003e\",\"Ready\":\"1/1\",\"Restarts\":\"0\",\"Status\":\"Running\",\"apiVersion\":\"v1\",\"kind\":\"Pod\"}],\"remainingItemCount\":3}",
+      "eligibility": "ocp-mcp pods_list_in_namespace result",
+      "freshness": "2026-12-12T01:32:42Z",
       "id": "c2",
       "injection_risk": "untrusted_content",
       "lineage": "verbatim",
@@ -31,8 +31,8 @@
         "user": "u_91"
       },
       "slot": "evidence.tool_results",
-      "source": "mcp:pods_table?a2d8d1984f60adea9492dc90e2e47a5a2cf2397e03ca448be368138c743cb132",
-      "source_version": "sha256:76bc7543741429da234c0026be27b747659659cfc020815ba8ce4a2b880d7eeb",
+      "source": "mcp:pods_list_in_namespace?d4c0e5b5510bb57f0bfe2733d74343723b50c5c6d4391ac405485b2cd0cccab4",
+      "source_version": "sha256:69062956e82c43836b7aaf85dac6cb2e292b0ea3337ded1bc5cbc2436c197b86",
       "trust": "unverified"
     }
   ]
