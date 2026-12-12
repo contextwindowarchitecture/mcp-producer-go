@@ -8,7 +8,11 @@ import (
 	"sync"
 
 	mcpv1 "github.com/kubernetes-sigs/mcp-lifecycle-operator/api/v1"
+	mcpv1alpha1 "github.com/kubernetes-sigs/mcp-lifecycle-operator/api/v1alpha1"
+	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/builder"
@@ -93,6 +97,10 @@ type Server struct {
 	ServerInfo *mcpv1.MCPServerInfo
 	// Generation is the object generation the status describes.
 	Generation int64
+	// APIVersion is the version the object was read as: VersionV1, or
+	// VersionV1alpha1 when the cluster serves only that and the object was
+	// converted (FromV1alpha1). Set by List and Reconciler, not Ready.
+	APIVersion string
 }
 
 // Ready reports whether s passes the discovery gate and, when it does, the
@@ -140,21 +148,55 @@ func Ready(s *mcpv1.MCPServer, opts Options) (Server, bool, string) {
 	return out, true, ""
 }
 
-// List returns the ready servers the client can see, sorted by key.
+// List returns the ready servers the client can see, sorted by key. It
+// lists v1 and, when the cluster does not serve it, v1alpha1 converted
+// through FromV1alpha1. The client's scheme must register the version the
+// cluster serves.
 func List(ctx context.Context, c client.Reader, opts Options) ([]Server, error) {
 	var list mcpv1.MCPServerList
-	if err := c.List(ctx, &list, client.MatchingLabels{opts.label(): "true"}); err != nil {
+	var out []Server
+	err := c.List(ctx, &list, client.MatchingLabels{opts.label(): "true"})
+	switch {
+	case err == nil:
+		for i := range list.Items {
+			if s, ok, _ := Ready(&list.Items[i], opts); ok {
+				s.APIVersion = VersionV1
+				out = append(out, s)
+			}
+		}
+	case unserved(err):
+		var alpha mcpv1alpha1.MCPServerList
+		if err := c.List(ctx, &alpha, client.MatchingLabels{opts.label(): "true"}); err != nil {
+			return nil, fmt.Errorf("mcpserver: list v1alpha1: %w", err)
+		}
+		for i := range alpha.Items {
+			converted, err := FromV1alpha1(&alpha.Items[i])
+			if err != nil {
+				return nil, err
+			}
+			if s, ok, _ := Ready(converted, opts); ok {
+				s.APIVersion = VersionV1alpha1
+				out = append(out, s)
+			}
+		}
+	default:
 		return nil, fmt.Errorf("mcpserver: list: %w", err)
 	}
-	out := []Server{}
-	for i := range list.Items {
-		if s, ok, _ := Ready(&list.Items[i], opts); ok {
-			out = append(out, s)
-		}
+	if out == nil {
+		out = []Server{}
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Key.String() < out[j].Key.String() })
 	return out, nil
 }
+
+// unserved reports whether an error says the API server, or a fake
+// client's scheme, does not know mcp.x-k8s.io/v1.
+func unserved(err error) bool {
+	return meta.IsNoMatchError(err) || runtime.IsNotRegisteredError(err)
+}
+
+// groupKind is MCPServer's group and kind, whatever the version.
+var groupKind = schema.GroupKind{Group: mcpv1.GroupVersion.Group, Kind: "MCPServer"}
 
 // EventType says what changed for a server.
 type EventType string
@@ -183,6 +225,11 @@ type Reconciler struct {
 	Client  client.Reader
 	Options Options
 	Handler func(Event)
+	// Version is the API version to watch and read: VersionV1 (the default
+	// when empty) or VersionV1alpha1. SetupWithManager sets it from the
+	// manager's REST mapper when empty, so a host need not know which build
+	// of the operator the cluster runs.
+	Version string
 
 	mu    sync.Mutex
 	ready map[types.NamespacedName]Server
@@ -193,6 +240,17 @@ type Reconciler struct {
 func (r *Reconciler) SetupWithManager(mgr ctrl.Manager) error {
 	if r.Client == nil {
 		r.Client = mgr.GetClient()
+	}
+	if r.Version == "" {
+		mapping, err := mgr.GetRESTMapper().RESTMapping(groupKind)
+		if err != nil {
+			return fmt.Errorf("mcpserver: which version the cluster serves: %w", err)
+		}
+		r.Version = mapping.GroupVersionKind.Version
+	}
+	var watched client.Object = &mcpv1.MCPServer{}
+	if r.Version == VersionV1alpha1 {
+		watched = &mcpv1alpha1.MCPServer{}
 	}
 	labelled, err := predicate.LabelSelectorPredicate(metav1.LabelSelector{MatchLabels: map[string]string{r.Options.label(): "true"}})
 	if err != nil {
@@ -209,14 +267,13 @@ func (r *Reconciler) SetupWithManager(mgr ctrl.Manager) error {
 	}
 	return ctrl.NewControllerManagedBy(mgr).
 		Named("cwa-mcpserver-discovery").
-		For(&mcpv1.MCPServer{}, builder.WithPredicates(predicate.Or(labelled, deletions))).
+		For(watched, builder.WithPredicates(predicate.Or(labelled, deletions))).
 		Complete(r)
 }
 
 // Reconcile reads one MCPServer and reports the change in its readiness.
 func (r *Reconciler) Reconcile(ctx context.Context, req reconcile.Request) (reconcile.Result, error) {
-	var s mcpv1.MCPServer
-	err := r.Client.Get(ctx, req.NamespacedName, &s)
+	s, err := r.get(ctx, req.NamespacedName)
 	switch {
 	case client.IgnoreNotFound(err) != nil:
 		return reconcile.Result{}, err
@@ -224,7 +281,8 @@ func (r *Reconciler) Reconcile(ctx context.Context, req reconcile.Request) (reco
 		r.drop(req.NamespacedName, "deleted")
 		return reconcile.Result{}, nil
 	}
-	server, ok, reason := Ready(&s, r.Options)
+	server, ok, reason := Ready(s, r.Options)
+	server.APIVersion = r.version()
 	if !ok {
 		r.drop(req.NamespacedName, reason)
 		return reconcile.Result{}, nil
@@ -243,6 +301,29 @@ func (r *Reconciler) Reconcile(ctx context.Context, req reconcile.Request) (reco
 		r.emit(Event{Type: Updated, Server: server})
 	}
 	return reconcile.Result{}, nil
+}
+
+func (r *Reconciler) version() string {
+	if r.Version == "" {
+		return VersionV1
+	}
+	return r.Version
+}
+
+// get reads one MCPServer as the watched version and returns it as v1.
+func (r *Reconciler) get(ctx context.Context, key types.NamespacedName) (*mcpv1.MCPServer, error) {
+	if r.version() == VersionV1alpha1 {
+		var alpha mcpv1alpha1.MCPServer
+		if err := r.Client.Get(ctx, key, &alpha); err != nil {
+			return nil, err
+		}
+		return FromV1alpha1(&alpha)
+	}
+	var s mcpv1.MCPServer
+	if err := r.Client.Get(ctx, key, &s); err != nil {
+		return nil, err
+	}
+	return &s, nil
 }
 
 // Servers returns the servers currently ready, sorted by key.
