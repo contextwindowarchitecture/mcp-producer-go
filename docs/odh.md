@@ -111,6 +111,10 @@ go run ./cmd/mcp-producer probe -url ... -token-file /tmp/token -record conforma
 
 `-ca-file` adds the CA when `spec.transport.tls` is enabled. The recordings replaced the test server's imitations in the four cases shaped like this server's results (`docs/fixtures.md`, Recording), and `examples/agent/runs/2026-12-12/cluster/` keeps the server's `tools/list`, one batch built from a real result and the discovery listing.
 
+## Cleaning up
+
+`deploy/odh/cleanup.sh` deletes the agent's Deployment, BuildConfig, ImageStream, Role, RoleBinding, ServiceAccount and optional Secret, then the `MCPServer`, its ConfigMap and ServiceAccount, and waits for the operator to remove the server's Deployment. It deletes by kind and name because `oc delete -f` on the `v1` manifest fails where only `v1alpha1` is served. `--namespace` deletes the namespace instead.
+
 ## The run
 
 On 2026-12-12, against OpenShift 4.22.22 with OpenShift AI 3.5.6, `DataScienceCluster` component `mcplifecycleoperator: Managed`, logged in as a cluster admin:
