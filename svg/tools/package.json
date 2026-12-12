@@ -1,0 +1,11 @@
+{
+  "name": "svg-tools",
+  "private": true,
+  "description": "Checks the diagrams under svg/ against docs/SVG-STYLE.md and renders them",
+  "scripts": {
+    "check": "node svgcheck.cjs"
+  },
+  "dependencies": {
+    "puppeteer": "25.16.0"
+  }
+}

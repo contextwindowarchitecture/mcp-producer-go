@@ -113,6 +113,8 @@ oc -n cwa-poc exec deploy/cwa-agent -- cwa-run once                   # run agai
 
 `runs/2026-12-12/pod-openai` is one such run, copied out and replayed in CI like the others.
 
+`deploy/odh/cleanup.sh` removes everything the two manifests and the build created, by kind and name so that it works under either API version; `--namespace` removes the namespace instead.
+
 ## Discovery on Open Data Hub
 
 `discovery/mcpserver` is a separate module (own `go.mod`, Go 1.27) that finds the servers the MCP lifecycle operator manages: `MCPServer` objects with the opt-in label whose `Accepted`, `Available` and `Verified` conditions are `True` and whose `status.verifiedEndpointURL` is set. `List` reads them once; `Reconciler` watches them under a controller-runtime manager. The producer id is `<namespace>/<name>`; `status.serverInfo` is never identity. `deploy/odh/openshift-mcp-server.yaml` deploys `openshift-mcp-server` with the label, `read_only`, `stateless` and per-caller `passthrough` authentication; `docs/odh.md` describes the path.
@@ -139,6 +141,7 @@ Commit the refreshed files and the lock together.
 
 - `docs/how-it-works.md`: the path from a JSON-RPC result to the model request, each package's part, every hook and why it is one, the SDK's cache, what a host supplies, and the recorded run as the worked example; written for a reader who knows MCP and has not read the specification. Its diagram is `svg/how-it-works.svg`, drawn from `how-it-works.mmd`.
 - `svg/slides/`: nine SVG slides that present the producer in reading order, each standing alone; `svg/slides/README.md` lists them. They supplement `docs/how-it-works.md`.
+- `docs/SVG-STYLE.md`: how the diagram and the slides are drawn: `svg/sno.svg` is the template whose `<style>` and `<defs>` every file carries, `svg/example.svg` the visual reference, and `svg/tools/svgcheck.cjs` the checker CI runs (`npm install --prefix svg/tools` once, then `node svg/tools/svgcheck.cjs svg/how-it-works.svg svg/slides/*.svg`).
 - `docs/decisions.md`: the defaults this library takes where `guides/mcp.md` leaves a choice open, and the item-field defaults it carries from the guide.
 - `docs/fixtures.md`: the fixture file layout, the built-in hooks a case may name, and how to regenerate expectations.
 - `docs/hosting.md`: binding to the Go SDK, the SDK's cache, the round trip through `assembler-go`, the model in the loop with its recording, replay and findings, and the result shapes of `openshift-mcp-server` and `server-everything`.

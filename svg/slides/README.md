@@ -20,4 +20,4 @@ Check the slides:
 node svg/tools/svgcheck.cjs svg/slides/*.svg
 ```
 
-The checker is the one `docs/SVG-STYLE.md` names, with `sno.svg` beside it as the template. The figures on slide 6 come from `examples/agent/runs/2026-12-11/anthropic-2`, those on slide 9 from the two runs under `examples/agent/runs/2026-12-12/`, both as tabled in `docs/hosting.md`; slide 8 follows `docs/odh.md`.
+The checker is `svg/tools/svgcheck.cjs`, which `docs/SVG-STYLE.md` describes, with `svg/sno.svg` as the template; `npm install --prefix svg/tools` once before the first run. The figures on slide 6 come from `examples/agent/runs/2026-12-11/anthropic-2`, those on slide 9 from the two runs under `examples/agent/runs/2026-12-12/`, both as tabled in `docs/hosting.md`; slide 8 follows `docs/odh.md`.

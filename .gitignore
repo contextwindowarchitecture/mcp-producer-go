@@ -5,3 +5,4 @@
 *.out
 /bin/
 /dist/
+svg/tools/node_modules/

@@ -1,4 +1,4 @@
-# gofmt, go vet and go test on the oldest and newest supported Go, the agent module on both, the discovery module on Go 1.27, and a Signed-off-by line on every commit.
+# gofmt, go vet and go test on the oldest and newest supported Go, the agent module on both, the discovery module on Go 1.27, the SVG checker on the diagram and the slides, and a Signed-off-by line on every commit.
 name: ci
 
 on:
@@ -42,6 +42,18 @@ jobs:
           test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
           go vet ./...
           go test ./...
+
+  svg:
+    name: diagrams follow docs/SVG-STYLE.md
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci --prefix svg/tools
+      - run: cd svg/tools && npx puppeteer browsers install chrome
+      - run: node svg/tools/svgcheck.cjs svg/how-it-works.svg svg/slides/*.svg
 
   signoff:
     name: every commit is signed off
