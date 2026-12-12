@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1262 910" width="1262" height="910" role="img" aria-labelledby="title desc">
   <title id="title">Status and upstream</title>
-  <desc id="desc">Slide 7 of 7. A CONSTRAINTS band holds a risk row, no cluster run yet: nothing has run against OpenShift AI, and M10 gates nothing; and one row, listing, which waits on issue 18, the proposal of conformance/producer/ in the specification repository. Cards: 1 mcp-producer-go at github.com/contextwindowarchitecture/mcp-producer-go, 31 conformance cases, CI green, two recorded runs replayed in CI; 2 discussion 17, filed 2026-12-11, awaiting a reply; 3 issues 18 to 25, one per open question of guides/mcp.md and isError with structuredContent, filed 2026-12-11; 4 operator note for kubernetes-sigs/mcp-lifecycle-operator on the opt-in label, drafted, not filed; 5 listing pull request under implementations/ in the specification repository; 6 M10, a run on OpenShift AI, not made; 7 M13, producers in Python, TypeScript and Rust, gated on the run, the write-up and these slides. Arrows: the repository leads to the discussion, the discussion to the issues, the issues to the listing; the repository leads to the operator note, to M10 and to M13. The legend names the leads-to arrow and the roles this repository, upstream, milestone and open risk.</desc>
+  <desc id="desc">Slide 7 of 9. A CONSTRAINTS band holds a risk row, run from a laptop: both cluster runs went through oc port-forward, and the agent has not run as a pod in the namespace; and one row, listing, which waits on issue 18, the proposal of conformance/producer/ in the specification repository. Cards: 1 mcp-producer-go at github.com/contextwindowarchitecture/mcp-producer-go, 31 conformance cases, CI green, four recorded runs replayed in CI; 2 discussion 17, filed 2026-12-11, awaiting a reply; 3 issues 18 to 25, one per open question of guides/mcp.md and isError with structuredContent, filed 2026-12-11; 4 operator note for kubernetes-sigs/mcp-lifecycle-operator on the opt-in label, drafted, not filed; 5 listing pull request under implementations/ in the specification repository; 6 M10, a run on OpenShift AI, made 2026-12-12 against a v1alpha1 operator, two runs and four fixtures recorded; 7 M13, producers in Python, TypeScript and Rust, gates met, waiting on the review of this producer. Arrows: the repository leads to the discussion, the discussion to the issues, the issues to the listing; the repository leads to the operator note, to M10 and to M13. The legend names the leads-to arrow and the roles this repository, upstream, milestone and open risk.</desc>
 
   <style>
     .bg { fill: #ffffff; stroke: #d0d7de; }
@@ -77,14 +77,14 @@
   <rect class="bg" x="0.5" y="0.5" width="1261" height="909" rx="16"/>
   <!-- Title -->
   <text class="t h1" x="40" y="46">Status and upstream</text>
-  <text class="m b" x="40" y="68">What exists on 2026-12-11, what is filed, and what waits.</text>
+  <text class="m b" x="40" y="68">What exists on 2026-12-12, what is filed, and what waits.</text>
   <!-- ===== Constraints band ===== -->
   <text class="m lbl" x="40" y="90">CONSTRAINTS</text>
   <rect class="frame" x="40" y="98" width="1182" height="98" rx="12"/>
   <rect class="deny" x="56" y="112" width="1150" height="30" rx="8" stroke-dasharray="6 4"/>
   <circle cx="74" cy="127" r="8" fill="none" class="x"/>
   <line x1="68.5" y1="132.5" x2="79.5" y2="121.5" class="x"/>
-  <text class="t h2" x="92" y="132">No cluster run yet: nothing has run against OpenShift AI, and M10 gates nothing</text>
+  <text class="t h2" x="92" y="132">Run from a laptop: both cluster runs went through oc port-forward; the agent has not run as a pod in the namespace</text>
   <text class="t b k" x="56" y="166">Listing</text>
   <text class="m b" x="140" y="166">waits on issue 18, which proposes conformance/producer/ in the specification repository</text>
   <!-- 1 mcp-producer-go -->
@@ -94,7 +94,7 @@
   <line class="rule" x1="52" y1="310" x2="388" y2="310"/>
   <text class="t b" x="52" y="332">github.com/contextwindowarchitecture/mcp-producer-go</text>
   <text class="t b" x="52" y="350">31 conformance cases · CI green</text>
-  <text class="t b" x="52" y="368">two recorded runs, replayed in CI</text>
+  <text class="t b" x="52" y="368">four recorded runs, replayed in CI</text>
   <!-- 2 discussion 17 -->
   <rect class="src" x="474" y="270" width="340" height="112" rx="12"/>
   <circle class="badge-src" cx="492" cy="290" r="10"/><text class="badge-t" x="492" y="294" text-anchor="middle">2</text>
@@ -128,13 +128,14 @@
   <circle class="badge-gate" cx="492" cy="592" r="10"/><text class="badge-t" x="492" y="596" text-anchor="middle">6</text>
   <text class="t h2" x="508" y="597">M10: a run on OpenShift AI</text>
   <line class="rule" x1="486" y1="612" x2="802" y2="612"/>
-  <text class="t b" x="486" y="634">not made</text>
+  <text class="t b" x="486" y="634">made 2026-12-12 against a v1alpha1 operator</text>
+  <text class="t b" x="486" y="652">two runs, four fixtures recorded</text>
   <!-- 7 M13: producers in Python, TypeScript, Rust -->
   <rect class="gate" x="474" y="714" width="340" height="94" rx="12"/>
   <circle class="badge-gate" cx="492" cy="734" r="10"/><text class="badge-t" x="492" y="738" text-anchor="middle">7</text>
   <text class="t h2" x="508" y="739">M13: producers in Python, TypeScript, Rust</text>
   <line class="rule" x1="486" y1="754" x2="802" y2="754"/>
-  <text class="t b" x="486" y="776">gated on the run, the write-up, these slides</text>
+  <text class="t b" x="486" y="776">gates met; waits on the review of this producer</text>
   <!-- Edges -->
   <path class="flow" d="M400 308 H472" marker-end="url(#a-flow)"/>
   <path class="flow" d="M814 308 H846" marker-end="url(#a-flow)"/>

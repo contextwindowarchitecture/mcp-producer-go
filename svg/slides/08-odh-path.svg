@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1262 660" width="1262" height="660" role="img" aria-labelledby="title desc">
+  <title id="title">The Open Data Hub path</title>
+  <desc id="desc">Slide 8 of 9. A CONSTRAINTS band holds three rows: identity, cluster_auth_mode passthrough, the caller's bearer token on every request, scope.user the caller and scope.tenant the namespace, since the snapshot schema requires one; API versions, the operator stores v1 and OpenShift AI 3.5 serves v1alpha1 with Accepted and Ready and address.url, and discovery/mcpserver reads both; posture, open by default, and ingressFrom restricts ingress to the listed peers under either posture. Cards in two rows: 1 MCPServer object cwa-poc/openshift-mcp-server with the opt-in label, the image pinned by digest and stateless true; 2 mcp-lifecycle-operator, Deployment, Service and NetworkPolicy, an initialize handshake where a 401 counts as reachable; 3 API server, authorizes each tool call as the caller; 4 discovery/mcpserver, List, Reconciler and FromV1alpha1, giving Server with ProducerID, Endpoint, Stateless and APIVersion; 5 host, mcp.Client with gosdk.Attach, the token on every request, through a port-forward or in the cluster; 6 openshift-mcp-server, require_oauth, passthrough, read_only, 14 tools, stateless. Arrows: the object to the operator labelled spec; the operator back to the object labelled status, Accepted, Ready, address.url; the object down to discovery labelled opt-in label; discovery to the host labelled Server, endpoint and id; the host to the server labelled tools/list, tools/call, the caller's token; the server up to the API server labelled the caller's token. The legend names the data path arrow and the roles cluster and operator, this repository, and server.</desc>
+
+  <style>
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .frame { fill: #f6f8fa; stroke: #d0d7de; }
+    .t { fill: #1f2328; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .m { fill: #59636e; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .c { fill: #1f2328; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .h1 { font-size: 24px; font-weight: 700; }
+    .h2 { font-size: 14px; font-weight: 650; }
+    .lbl { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; }
+    .b { font-size: 12px; }
+    .s { font-size: 11px; }
+    .k { font-weight: 650; }
+
+    .src  { fill: #e6f6f4; stroke: #1f8f84; }
+    .gate { fill: #fff4e0; stroke: #c27c0e; }
+    .core { fill: #ecf2ff; stroke: #3b6fd8; }
+    .out  { fill: #f3ecff; stroke: #7a4fd6; }
+    .store{ fill: #eaf7ec; stroke: #2e8b46; }
+    .deny { fill: #fdecec; stroke: #d1242f; }
+    .user { fill: #f6f8fa; stroke: #6e7781; }
+
+    /* badge fills are darker than card strokes so the white digit reaches 4.5:1 */
+    .badge-src  { fill: #1c8278; }
+    .badge-gate { fill: #a3680c; }
+    .badge-core { fill: #3b6fd8; }
+    .badge-out  { fill: #7a4fd6; }
+    .badge-store{ fill: #2c8543; }
+    .badge-t    { fill: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; }
+
+    .flow  { stroke: #57606a; stroke-width: 1.8; fill: none; }
+    .ctl   { stroke: #6e7781; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+    .link  { stroke: #6e7781; stroke-width: 1.6; fill: none; }
+    .rule  { stroke: #d0d7de; stroke-width: 1; }
+    .ah-flow { fill: #57606a; }
+    .ah-ctl  { fill: #6e7781; }
+    .x { stroke: #d1242f; stroke-width: 2; }
+
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; stroke: #30363d; }
+      .frame { fill: #151b23; stroke: #30363d; }
+      .t, .c { fill: #e6edf3; }
+      .m { fill: #9198a1; }
+      .src  { fill: #0f2a28; stroke: #3fb8a9; }
+      .gate { fill: #2e2310; stroke: #e3a33b; }
+      .core { fill: #14213d; stroke: #6d9bff; }
+      .out  { fill: #251a40; stroke: #a888ff; }
+      .store{ fill: #112a19; stroke: #4cc06a; }
+      .deny { fill: #3a1417; stroke: #ff6b6b; }
+      .user { fill: #161b22; stroke: #6e7681; }
+      .badge-src  { fill: #3fb8a9; }
+      .badge-gate { fill: #e3a33b; }
+      .badge-core { fill: #6d9bff; }
+      .badge-out  { fill: #a888ff; }
+      .badge-store{ fill: #4cc06a; }
+      .badge-t    { fill: #0d1117; }
+      .flow  { stroke: #8b949e; }
+      .ctl   { stroke: #768390; }
+      .link  { stroke: #768390; }
+      .rule  { stroke: #30363d; }
+      .ah-flow { fill: #8b949e; }
+      .ah-ctl  { fill: #768390; }
+      .x { stroke: #ff6b6b; }
+    }
+  </style>
+
+  <defs>
+    <marker id="a-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-flow" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="a-ctl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah-ctl" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <!-- Content source: slides.mmd, the block titled 08-odh-path.svg. Edit both together. -->
+  <!-- Canvas -->
+  <rect class="bg" x="0.5" y="0.5" width="1261" height="659" rx="16"/>
+  <!-- Title -->
+  <text class="t h1" x="40" y="46">The Open Data Hub path</text>
+  <text class="m b" x="40" y="68">The same library, with the server found through the MCP lifecycle operator and every call made as the caller.</text>
+  <!-- ===== Constraints band ===== -->
+  <text class="m lbl" x="40" y="90">CONSTRAINTS</text>
+  <rect class="frame" x="40" y="98" width="1182" height="124" rx="12"/>
+  <text class="t b k" x="56" y="128">Identity</text>
+  <text class="m b" x="170" y="128">cluster_auth_mode passthrough: the caller's bearer token on every request; scope.user the caller, scope.tenant the namespace (the snapshot schema requires one)</text>
+  <line class="rule" x1="56" y1="142" x2="1206" y2="142"/>
+  <text class="t b k" x="56" y="160">API versions</text>
+  <text class="m b" x="170" y="160">the operator stores v1; OpenShift AI 3.5 serves v1alpha1 (Accepted, Ready, address.url); discovery/mcpserver reads both</text>
+  <line class="rule" x1="56" y1="174" x2="1206" y2="174"/>
+  <text class="t b k" x="56" y="192">Posture</text>
+  <text class="m b" x="170" y="192">open by default; ingressFrom restricts ingress to the listed peers under either posture</text>
+  <!-- 1 MCPServer object -->
+  <rect class="src" x="40" y="270" width="340" height="112" rx="12"/>
+  <circle class="badge-src" cx="58" cy="290" r="10"/><text class="badge-t" x="58" y="294" text-anchor="middle">1</text>
+  <text class="t h2" x="74" y="295">MCPServer object</text>
+  <line class="rule" x1="52" y1="310" x2="368" y2="310"/>
+  <text class="t b" x="52" y="332">cwa-poc/openshift-mcp-server</text>
+  <text class="t b" x="52" y="350">label mcp.opendatahub.io/cwa-producer</text>
+  <text class="t b" x="52" y="368">image pinned by digest · stateless true</text>
+  <!-- 2 mcp-lifecycle-operator -->
+  <rect class="src" x="470" y="270" width="330" height="112" rx="12"/>
+  <circle class="badge-src" cx="488" cy="290" r="10"/><text class="badge-t" x="488" y="294" text-anchor="middle">2</text>
+  <text class="t h2" x="504" y="295">mcp-lifecycle-operator</text>
+  <line class="rule" x1="482" y1="310" x2="788" y2="310"/>
+  <text class="t b" x="482" y="332">Deployment · Service · NetworkPolicy</text>
+  <text class="t b" x="482" y="350">initialize handshake;</text>
+  <text class="t b" x="482" y="368">a 401 counts as reachable</text>
+  <!-- 3 API server -->
+  <rect class="src" x="890" y="270" width="332" height="112" rx="12"/>
+  <circle class="badge-src" cx="908" cy="290" r="10"/><text class="badge-t" x="908" y="294" text-anchor="middle">3</text>
+  <text class="t h2" x="924" y="295">API server</text>
+  <line class="rule" x1="902" y1="310" x2="1210" y2="310"/>
+  <text class="t b" x="902" y="332">authorizes each tool call</text>
+  <text class="t b" x="902" y="350">as the caller</text>
+  <!-- 4 discovery/mcpserver -->
+  <rect class="core" x="40" y="430" width="340" height="112" rx="12"/>
+  <circle class="badge-core" cx="58" cy="450" r="10"/><text class="badge-t" x="58" y="454" text-anchor="middle">4</text>
+  <text class="t h2" x="74" y="455">discovery/mcpserver</text>
+  <line class="rule" x1="52" y1="470" x2="368" y2="470"/>
+  <text class="t b" x="52" y="492">List · Reconciler · FromV1alpha1</text>
+  <text class="t b" x="52" y="510">Server{ProducerID, Endpoint,</text>
+  <text class="t b" x="52" y="528">Stateless, APIVersion}</text>
+  <!-- 5 host -->
+  <rect class="core" x="470" y="430" width="330" height="112" rx="12"/>
+  <circle class="badge-core" cx="488" cy="450" r="10"/><text class="badge-t" x="488" y="454" text-anchor="middle">5</text>
+  <text class="t h2" x="504" y="455">host</text>
+  <line class="rule" x1="482" y1="470" x2="788" y2="470"/>
+  <text class="t b" x="482" y="492">mcp.Client + gosdk.Attach</text>
+  <text class="t b" x="482" y="510">the token on every request</text>
+  <text class="t b" x="482" y="528">port-forward, or a pod in the cluster</text>
+  <!-- 6 openshift-mcp-server -->
+  <rect class="store" x="890" y="430" width="332" height="112" rx="12"/>
+  <circle class="badge-store" cx="908" cy="450" r="10"/><text class="badge-t" x="908" y="454" text-anchor="middle">6</text>
+  <text class="t h2" x="924" y="455">openshift-mcp-server</text>
+  <line class="rule" x1="902" y1="470" x2="1210" y2="470"/>
+  <text class="t b" x="902" y="492">require_oauth · passthrough</text>
+  <text class="t b" x="902" y="510">read_only · 14 tools · stateless</text>
+  <!-- Edges -->
+  <path class="flow" d="M380 300 H468" marker-end="url(#a-flow)"/>
+  <text class="m s" x="392" y="292">spec</text>
+  <path class="flow" d="M635 382 V406 H210 V384" marker-end="url(#a-flow)"/>
+  <text class="m s" x="240" y="400">status: Accepted, Ready, address.url</text>
+  <path class="flow" d="M120 382 V428" marker-end="url(#a-flow)"/>
+  <text class="m s" x="128" y="410">opt-in label</text>
+  <path class="flow" d="M380 486 H468" marker-end="url(#a-flow)"/>
+  <text class="m s" x="388" y="464">Server:</text>
+  <text class="m s" x="388" y="478">endpoint, id</text>
+  <path class="flow" d="M800 486 H888" marker-end="url(#a-flow)"/>
+  <text class="m s" x="806" y="448">tools/list,</text>
+  <text class="m s" x="806" y="462">tools/call,</text>
+  <text class="m s" x="806" y="476">caller's token</text>
+  <path class="flow" d="M1056 430 V384" marker-end="url(#a-flow)"/>
+  <text class="m s" x="1064" y="410">the caller's token</text>
+  <!-- ===== Legend ===== -->
+  <line class="rule" x1="40" y1="594" x2="1222" y2="594"/>
+  <path class="flow" d="M40 622 H76" marker-end="url(#a-flow)"/>
+  <text class="m s" x="86" y="626">data path</text>
+  <rect class="src" x="178" y="614" width="22" height="16" rx="4"/>
+  <text class="m s" x="208" y="626">cluster and operator</text>
+  <rect class="core" x="364" y="614" width="22" height="16" rx="4"/>
+  <text class="m s" x="394" y="626">this repository</text>
+  <rect class="store" x="521" y="614" width="22" height="16" rx="4"/>
+  <text class="m s" x="551" y="626">server</text>
+</svg>

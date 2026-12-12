@@ -124,7 +124,7 @@ Commit the refreshed files and the lock together.
 ## Documents
 
 - `docs/how-it-works.md`: the path from a JSON-RPC result to the model request, each package's part, every hook and why it is one, the SDK's cache, what a host supplies, and the recorded run as the worked example; written for a reader who knows MCP and has not read the specification. Its diagram is `svg/how-it-works.svg`, drawn from `how-it-works.mmd`.
-- `svg/slides/`: seven SVG slides that present the producer in reading order, each standing alone; `svg/slides/README.md` lists them. They supplement `docs/how-it-works.md`.
+- `svg/slides/`: nine SVG slides that present the producer in reading order, each standing alone; `svg/slides/README.md` lists them. They supplement `docs/how-it-works.md`.
 - `docs/decisions.md`: the defaults this library takes where `guides/mcp.md` leaves a choice open, and the item-field defaults it carries from the guide.
 - `docs/fixtures.md`: the fixture file layout, the built-in hooks a case may name, and how to regenerate expectations.
 - `docs/hosting.md`: binding to the Go SDK, the SDK's cache, the round trip through `assembler-go`, the model in the loop with its recording, replay and findings, and the result shapes of `openshift-mcp-server` and `server-everything`.

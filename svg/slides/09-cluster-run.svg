@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1262 900" width="1262" height="900" role="img" aria-labelledby="title desc">
+  <title id="title">The run of M10</title>
+  <desc id="desc">Slide 9 of 9. A CONSTRAINTS band holds four rows: cluster, OpenShift 4.22.22, OpenShift AI 3.5.6, the MCP lifecycle operator serving v1alpha1, kubernetes-mcp-server v0.2.0 in cwa-poc; path, oc port-forward to the Service, oc whoami -t as the token, producer cwa-poc/openshift-mcp-server, five allowed tools; task, the pods and their status, the server pod's image, service account and port, the Services; outcome, claude-opus-5-5 three calls in 7 seconds and the check passed, qwen3-8b four calls in 20 seconds with the pod status omitted. A frame titled MESSAGES API, claude-opus-5-5 holds cards 1 to 3, one per call, with items, uncached input, output, cache write or read and the tools called, and card 4 the answer: Running, the image by digest, the service account, port 8080, one Service, check passed. A frame titled VLLM ON THE CLUSTER, qwen3-8b holds cards 5 to 8, one per call, with items, input, output and the tools called, and below it card 9 the answer: the image by digest, the service account, port 8080, the Service, the pod status omitted, check failed on Running. The legend names the data path arrow and the roles model call and answer.</desc>
+
+  <style>
+    .bg { fill: #ffffff; stroke: #d0d7de; }
+    .frame { fill: #f6f8fa; stroke: #d0d7de; }
+    .t { fill: #1f2328; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .m { fill: #59636e; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .c { fill: #1f2328; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .h1 { font-size: 24px; font-weight: 700; }
+    .h2 { font-size: 14px; font-weight: 650; }
+    .lbl { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; }
+    .b { font-size: 12px; }
+    .s { font-size: 11px; }
+    .k { font-weight: 650; }
+
+    .src  { fill: #e6f6f4; stroke: #1f8f84; }
+    .gate { fill: #fff4e0; stroke: #c27c0e; }
+    .core { fill: #ecf2ff; stroke: #3b6fd8; }
+    .out  { fill: #f3ecff; stroke: #7a4fd6; }
+    .store{ fill: #eaf7ec; stroke: #2e8b46; }
+    .deny { fill: #fdecec; stroke: #d1242f; }
+    .user { fill: #f6f8fa; stroke: #6e7781; }
+
+    /* badge fills are darker than card strokes so the white digit reaches 4.5:1 */
+    .badge-src  { fill: #1c8278; }
+    .badge-gate { fill: #a3680c; }
+    .badge-core { fill: #3b6fd8; }
+    .badge-out  { fill: #7a4fd6; }
+    .badge-store{ fill: #2c8543; }
+    .badge-t    { fill: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; }
+
+    .flow  { stroke: #57606a; stroke-width: 1.8; fill: none; }
+    .ctl   { stroke: #6e7781; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+    .link  { stroke: #6e7781; stroke-width: 1.6; fill: none; }
+    .rule  { stroke: #d0d7de; stroke-width: 1; }
+    .ah-flow { fill: #57606a; }
+    .ah-ctl  { fill: #6e7781; }
+    .x { stroke: #d1242f; stroke-width: 2; }
+
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; stroke: #30363d; }
+      .frame { fill: #151b23; stroke: #30363d; }
+      .t, .c { fill: #e6edf3; }
+      .m { fill: #9198a1; }
+      .src  { fill: #0f2a28; stroke: #3fb8a9; }
+      .gate { fill: #2e2310; stroke: #e3a33b; }
+      .core { fill: #14213d; stroke: #6d9bff; }
+      .out  { fill: #251a40; stroke: #a888ff; }
+      .store{ fill: #112a19; stroke: #4cc06a; }
+      .deny { fill: #3a1417; stroke: #ff6b6b; }
+      .user { fill: #161b22; stroke: #6e7681; }
+      .badge-src  { fill: #3fb8a9; }
+      .badge-gate { fill: #e3a33b; }
+      .badge-core { fill: #6d9bff; }
+      .badge-out  { fill: #a888ff; }
+      .badge-store{ fill: #4cc06a; }
+      .badge-t    { fill: #0d1117; }
+      .flow  { stroke: #8b949e; }
+      .ctl   { stroke: #768390; }
+      .link  { stroke: #768390; }
+      .rule  { stroke: #30363d; }
+      .ah-flow { fill: #8b949e; }
+      .ah-ctl  { fill: #768390; }
+      .x { stroke: #ff6b6b; }
+    }
+  </style>
+
+  <defs>
+    <marker id="a-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-flow" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="a-ctl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah-ctl" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <!-- Content source: slides.mmd, the block titled 09-cluster-run.svg. Edit both together. -->
+  <!-- Canvas -->
+  <rect class="bg" x="0.5" y="0.5" width="1261" height="899" rx="16"/>
+  <!-- Title -->
+  <text class="t h1" x="40" y="46">The run of M10</text>
+  <text class="m b" x="40" y="68">Two recorded runs against the server on an OpenShift AI 3.5.6 cluster: the Messages API, and a model the cluster serves.</text>
+  <!-- ===== Constraints band ===== -->
+  <text class="m lbl" x="40" y="90">CONSTRAINTS</text>
+  <rect class="frame" x="40" y="98" width="1182" height="156" rx="12"/>
+  <text class="t b k" x="56" y="128">Cluster</text>
+  <text class="m b" x="150" y="128">OpenShift 4.22.22 · OpenShift AI 3.5.6 · MCP lifecycle operator serving v1alpha1 · kubernetes-mcp-server v0.2.0 in cwa-poc</text>
+  <line class="rule" x1="56" y1="142" x2="1206" y2="142"/>
+  <text class="t b k" x="56" y="160">Path</text>
+  <text class="m b" x="150" y="160">oc port-forward to the Service · oc whoami -t as the token · producer cwa-poc/openshift-mcp-server · five allowed tools</text>
+  <line class="rule" x1="56" y1="174" x2="1206" y2="174"/>
+  <text class="t b k" x="56" y="192">Task</text>
+  <text class="m b" x="150" y="192">the pods and their status; the server pod's image, service account and port; the Services</text>
+  <line class="rule" x1="56" y1="206" x2="1206" y2="206"/>
+  <text class="t b k" x="56" y="224">Outcome</text>
+  <text class="m b" x="150" y="224">claude-opus-5-5: three calls in 7 s, the check passed · qwen3-8b: four calls in 20 s, the pod status omitted</text>
+  <rect class="frame" x="24" y="300" width="1214" height="152" rx="14"/>
+  <rect class="bg" x="40" y="290" width="262" height="20" rx="10"/>
+  <text class="m lbl" x="52" y="304">MESSAGES API, claude-opus-5-5</text>
+  <rect class="frame" x="24" y="492" width="1214" height="152" rx="14"/>
+  <rect class="bg" x="40" y="482" width="262" height="20" rx="10"/>
+  <text class="m lbl" x="52" y="496">VLLM ON THE CLUSTER, qwen3-8b</text>
+  <!-- 1 call 1 -->
+  <rect class="core" x="40" y="318" width="273" height="112" rx="12"/>
+  <circle class="badge-core" cx="58" cy="338" r="10"/><text class="badge-t" x="58" y="342" text-anchor="middle">1</text>
+  <text class="t h2" x="74" y="343">call 1</text>
+  <line class="rule" x1="52" y1="358" x2="301" y2="358"/>
+  <text class="t b" x="52" y="380">8 items · 202 uncached in · 176 out</text>
+  <text class="t b" x="52" y="398">cache write 3,075</text>
+  <text class="t b" x="52" y="416">pods_list_in_namespace · resources_list</text>
+  <!-- 2 call 2 -->
+  <rect class="core" x="343" y="318" width="273" height="112" rx="12"/>
+  <circle class="badge-core" cx="361" cy="338" r="10"/><text class="badge-t" x="361" y="342" text-anchor="middle">2</text>
+  <text class="t h2" x="377" y="343">call 2</text>
+  <line class="rule" x1="355" y1="358" x2="604" y2="358"/>
+  <text class="t b" x="355" y="380">11 items · 840 uncached in · 113 out</text>
+  <text class="t b" x="355" y="398">cache read 3,075</text>
+  <text class="t b" x="355" y="416">pods_get</text>
+  <!-- 3 call 3 -->
+  <rect class="core" x="646" y="318" width="273" height="112" rx="12"/>
+  <circle class="badge-core" cx="664" cy="338" r="10"/><text class="badge-t" x="664" y="342" text-anchor="middle">3</text>
+  <text class="t h2" x="680" y="343">call 3</text>
+  <line class="rule" x1="658" y1="358" x2="907" y2="358"/>
+  <text class="t b" x="658" y="380">13 items · 4,288 uncached in · 297 out</text>
+  <text class="t b" x="658" y="398">cache read 3,075</text>
+  <text class="t b" x="658" y="416">the answer, no tool call</text>
+  <!-- 4 answer -->
+  <rect class="store" x="949" y="318" width="273" height="112" rx="12"/>
+  <circle class="badge-store" cx="967" cy="338" r="10"/><text class="badge-t" x="967" y="342" text-anchor="middle">4</text>
+  <text class="t h2" x="983" y="343">answer</text>
+  <line class="rule" x1="961" y1="358" x2="1210" y2="358"/>
+  <text class="t b" x="961" y="380">Running · image by digest · service</text>
+  <text class="t b" x="961" y="398">account · port 8080 · one Service</text>
+  <text class="t b" x="961" y="416">check passed</text>
+  <!-- 5 call 1 -->
+  <rect class="core" x="40" y="510" width="273" height="112" rx="12"/>
+  <circle class="badge-core" cx="58" cy="530" r="10"/><text class="badge-t" x="58" y="534" text-anchor="middle">5</text>
+  <text class="t h2" x="74" y="535">call 1</text>
+  <line class="rule" x1="52" y1="550" x2="301" y2="550"/>
+  <text class="t b" x="52" y="572">8 items · 2,019 in · 33 out</text>
+  <text class="t b" x="52" y="590">pods_list_in_namespace, limit 50</text>
+  <!-- 6 call 2 -->
+  <rect class="core" x="343" y="510" width="273" height="112" rx="12"/>
+  <circle class="badge-core" cx="361" cy="530" r="10"/><text class="badge-t" x="361" y="534" text-anchor="middle">6</text>
+  <text class="t h2" x="377" y="535">call 2</text>
+  <line class="rule" x1="355" y1="550" x2="604" y2="550"/>
+  <text class="t b" x="355" y="572">10 items · 2,252 in · 48 out</text>
+  <text class="t b" x="355" y="590">pods_get</text>
+  <!-- 7 call 3 -->
+  <rect class="core" x="646" y="510" width="273" height="112" rx="12"/>
+  <circle class="badge-core" cx="664" cy="530" r="10"/><text class="badge-t" x="664" y="534" text-anchor="middle">7</text>
+  <text class="t h2" x="680" y="535">call 3</text>
+  <line class="rule" x1="658" y1="550" x2="907" y2="550"/>
+  <text class="t b" x="658" y="572">12 items · 4,576 in · 37 out</text>
+  <text class="t b" x="658" y="590">resources_list Service</text>
+  <!-- 8 call 4 -->
+  <rect class="core" x="949" y="510" width="273" height="112" rx="12"/>
+  <circle class="badge-core" cx="967" cy="530" r="10"/><text class="badge-t" x="967" y="534" text-anchor="middle">8</text>
+  <text class="t h2" x="983" y="535">call 4</text>
+  <line class="rule" x1="961" y1="550" x2="1210" y2="550"/>
+  <text class="t b" x="961" y="572">14 items · 4,767 in · 157 out</text>
+  <text class="t b" x="961" y="590">the answer, no tool call</text>
+  <!-- 9 answer -->
+  <rect class="store" x="949" y="684" width="273" height="112" rx="12"/>
+  <circle class="badge-store" cx="967" cy="704" r="10"/><text class="badge-t" x="967" y="708" text-anchor="middle">9</text>
+  <text class="t h2" x="983" y="709">answer</text>
+  <line class="rule" x1="961" y1="724" x2="1210" y2="724"/>
+  <text class="t b" x="961" y="746">image by digest · service account</text>
+  <text class="t b" x="961" y="764">port 8080 · the Service</text>
+  <text class="t b" x="961" y="782">pod status omitted: check failed on Running</text>
+  <!-- Edges -->
+  <path class="flow" d="M313 374 H341" marker-end="url(#a-flow)"/>
+  <path class="flow" d="M313 566 H341" marker-end="url(#a-flow)"/>
+  <path class="flow" d="M616 374 H644" marker-end="url(#a-flow)"/>
+  <path class="flow" d="M616 566 H644" marker-end="url(#a-flow)"/>
+  <path class="flow" d="M919 374 H947" marker-end="url(#a-flow)"/>
+  <path class="flow" d="M919 566 H947" marker-end="url(#a-flow)"/>
+  <path class="flow" d="M1085 622 V682" marker-end="url(#a-flow)"/>
+  <!-- ===== Legend ===== -->
+  <line class="rule" x1="40" y1="834" x2="1222" y2="834"/>
+  <path class="flow" d="M40 862 H76" marker-end="url(#a-flow)"/>
+  <text class="m s" x="86" y="866">data path</text>
+  <rect class="core" x="178" y="854" width="22" height="16" rx="4"/>
+  <text class="m s" x="208" y="866">model call</text>
+  <rect class="store" x="306" y="854" width="22" height="16" rx="4"/>
+  <text class="m s" x="336" y="866">answer</text>
+</svg>

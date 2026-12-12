@@ -119,16 +119,60 @@ flowchart LR
 title: 07-status.svg
 ---
 flowchart LR
-  %% No cluster run yet: nothing has run against OpenShift AI, and M10 gates nothing.
+  %% Run from a laptop: both cluster runs went through oc port-forward; the agent has not run as a pod in the namespace.
   %% Listing: waits on issue 18, which proposes conformance/producer/ in the specification repository.
-  RP["mcp-producer-go<br/>github.com/contextwindowarchitecture/mcp-producer-go<br/>31 conformance cases · CI green<br/>two recorded runs, replayed in CI"]
+  RP["mcp-producer-go<br/>github.com/contextwindowarchitecture/mcp-producer-go<br/>31 conformance cases · CI green<br/>four recorded runs, replayed in CI"]
   D["discussion 17<br/>filed 2026-12-11, awaiting a reply"]
   IS["issues 18 to 25<br/>one per open question of guides/mcp.md,<br/>and isError with structuredContent<br/>filed 2026-12-11"]
   OP["operator note<br/>kubernetes-sigs/mcp-lifecycle-operator<br/>opt-in label: drafted, not filed"]
   LI["listing pull request<br/>implementations/ in the specification repository"]
-  M10["M10: a run on OpenShift AI<br/>not made"]
-  M13["M13: producers in Python, TypeScript, Rust<br/>gated on the run, the write-up, these slides"]
+  M10["M10: a run on OpenShift AI<br/>made 2026-12-12 against a v1alpha1 operator<br/>two runs, four fixtures recorded"]
+  M13["M13: producers in Python, TypeScript, Rust<br/>gates met; waits on the review of this producer"]
   RP --> D --> IS --> LI
   RP --> OP
   RP --> M10
   RP --> M13
+
+---
+title: 08-odh-path.svg
+---
+flowchart LR
+  %% Identity: cluster_auth_mode passthrough: the caller's bearer token on every request; scope.user the caller, scope.tenant the namespace (the snapshot schema requires one).
+  %% API versions: the operator stores v1; OpenShift AI 3.5 serves v1alpha1 (Accepted, Ready, address.url); discovery/mcpserver reads both.
+  %% Posture: open by default; ingressFrom restricts ingress to the listed peers under either posture.
+  M["MCPServer object<br/>cwa-poc/openshift-mcp-server<br/>label mcp.opendatahub.io/cwa-producer<br/>image pinned by digest · stateless true"]
+  O["mcp-lifecycle-operator<br/>Deployment · Service · NetworkPolicy<br/>initialize handshake; a 401 counts as reachable"]
+  K["API server<br/>authorizes each tool call as the caller"]
+  D["discovery/mcpserver<br/>List · Reconciler · FromV1alpha1<br/>Server{ProducerID, Endpoint, Stateless, APIVersion}"]
+  H["host<br/>mcp.Client + gosdk.Attach<br/>the token on every request<br/>port-forward, or a pod in the cluster"]
+  S[("openshift-mcp-server<br/>require_oauth · passthrough<br/>read_only · 14 tools · stateless")]
+  M -->|"spec"| O
+  O -->|"status: Accepted, Ready, address.url"| M
+  M -->|"opt-in label"| D
+  D -->|"Server: endpoint, id"| H
+  H -->|"tools/list, tools/call, caller's token"| S
+  S -->|"the caller's token"| K
+
+---
+title: 09-cluster-run.svg
+---
+flowchart LR
+  %% Cluster: OpenShift 4.22.22 · OpenShift AI 3.5.6 · MCP lifecycle operator serving v1alpha1 · kubernetes-mcp-server v0.2.0 in cwa-poc.
+  %% Path: oc port-forward to the Service · oc whoami -t as the token · producer cwa-poc/openshift-mcp-server · five allowed tools.
+  %% Task: the pods and their status; the server pod's image, service account and port; the Services.
+  %% Outcome: claude-opus-5-5: three calls in 7 s, the check passed · qwen3-8b: four calls in 20 s, the pod status omitted.
+  subgraph A["MESSAGES API, claude-opus-5-5"]
+    A1["call 1<br/>8 items · 202 uncached in · 176 out<br/>cache write 3,075<br/>pods_list_in_namespace · resources_list"]
+    A2["call 2<br/>11 items · 840 uncached in · 113 out<br/>cache read 3,075<br/>pods_get"]
+    A3["call 3<br/>13 items · 4,288 uncached in · 297 out<br/>cache read 3,075<br/>the answer, no tool call"]
+    AA[("answer<br/>Running · image by digest · service account · port 8080 · one Service<br/>check passed")]
+    A1 --> A2 --> A3 --> AA
+  end
+  subgraph B["VLLM ON THE CLUSTER, qwen3-8b"]
+    B1["call 1<br/>8 items · 2,019 in · 33 out<br/>pods_list_in_namespace, limit 50"]
+    B2["call 2<br/>10 items · 2,252 in · 48 out<br/>pods_get"]
+    B3["call 3<br/>12 items · 4,576 in · 37 out<br/>resources_list Service"]
+    B4["call 4<br/>14 items · 4,767 in · 157 out<br/>the answer, no tool call"]
+    BA[("answer<br/>image by digest · service account · port 8080 · the Service<br/>pod status omitted: check failed on Running")]
+    B1 --> B2 --> B3 --> B4 --> BA
+  end
